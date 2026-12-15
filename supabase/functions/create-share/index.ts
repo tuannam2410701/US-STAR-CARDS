@@ -55,6 +55,16 @@ Deno.serve(async (req) => {
     const url = Deno.env.get("SUPABASE_URL")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(url, serviceKey, { auth: { persistSession: false } });
+    const forwarded = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(forwarded + (Deno.env.get("SHARE_RATE_LIMIT_SALT") || serviceKey)));
+    const ipHash = Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+    const windowStart = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const { count, error: countError } = await supabase.from("share_creation_events").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("created_at", windowStart);
+    if (countError) throw countError;
+    if ((count || 0) >= 10) return json({ error: "Bạn đã tạo quá nhiều link trong thời gian ngắn. Hãy thử lại sau." }, 429);
+    const { error: rateError } = await supabase.from("share_creation_events").insert({ ip_hash: ipHash });
+    if (rateError) throw rateError;
+    await supabase.from("share_creation_events").delete().lt("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
     const id = crypto.randomUUID();
     const portablePayload = await moveMedia(payload, "root", id, supabase);
     const { error } = await supabase.from("shared_collections").insert({ id, payload: portablePayload });
