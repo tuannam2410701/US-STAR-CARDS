@@ -27,7 +27,7 @@
       };
       const response=await fetch(config().url+"/functions/v1/create-share",{
         method:"POST",
-        headers:{apikey:config().anonKey,Authorization:"Bearer "+config().anonKey,"Content-Type":"application/json"},
+        headers:{apikey:config().anonKey,"Content-Type":"application/json"},
         body:JSON.stringify({payload})
       });
       const result=await response.json().catch(()=>({}));
@@ -54,7 +54,7 @@
     }
     try{
       const endpoint=config().url+"/rest/v1/shared_collections?id=eq."+encodeURIComponent(id)+"&select=payload,created_at,revoked_at";
-      const response=await fetch(endpoint,{headers:{apikey:config().anonKey,Authorization:"Bearer "+config().anonKey}});
+      const response=await fetch(endpoint,{headers:{apikey:config().anonKey}});
       if(!response.ok) throw new Error("Không thể tải dữ liệu chia sẻ.");
       const rows=await response.json();
       if(!rows.length||rows[0].revoked_at) throw new Error("Link chia sẻ không tồn tại hoặc đã bị thu hồi.");
@@ -62,7 +62,7 @@
       if(payload?.app!=="Starry Hollywood Cards"||!payload.managerData||!payload.state) throw new Error("Dữ liệu bộ sưu tập không hợp lệ.");
       window.sharedImportPayload=payload;
       const managed=payload.managerData;
-      const cards=(managed.custom||[]).concat(Object.values(managed.overrides||{}));
+      const cards=(window.baseCharacters||[]).filter(card=>!(managed.hidden||[]).includes(card.id)&&!(managed.deleted||[]).includes(card.id)).map(base=>({...base,...((managed.overrides||{})[base.id]||{})})).concat(managed.custom||[]);
       const total=Object.values(payload.state.owned||{}).reduce((sum,n)=>sum+(Number(n)||0),0);
       const unique=Object.values(payload.state.owned||{}).filter(n=>(Number(n)||0)>0).length;
       const safe=document.createElement("div");
@@ -76,7 +76,7 @@
         const item=document.createElement("article");item.className="shared-card-item";
         if(card.photo&&/^https:\/\//i.test(card.photo)){const img=document.createElement("img");img.src=card.photo;img.alt="";img.loading="lazy";item.append(img);}
         const title=document.createElement("strong");title.textContent=card.name||"Thẻ không tên";
-        const meta=document.createElement("span");meta.textContent=[card.style,card.photoYear].filter(Boolean).join(" · ");
+        const meta=document.createElement("span");meta.textContent=[card.style,card.photoYear,(Number(payload.state.owned?.[card.id])||0)>0?"Sở hữu ×"+(Number(payload.state.owned[card.id])||0):"Chưa sở hữu"].filter(Boolean).join(" · ");
         item.append(title,meta);list.append(item);
       });
       safe.append(list);section.replaceChildren(safe);
