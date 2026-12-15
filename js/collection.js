@@ -16,10 +16,10 @@ function renderCollectionOverview(){
  const overview=$("collectionOverview");if(!overview)return;
  const ownedCards=characters.filter(card=>(Number(state.owned[card.id])||0)>0),sourceCards=collectionMode==="library"?ownedCards:characters;
  const movies=new Set(sourceCards.map(card=>normalizedSearchKey(card.name)).filter(Boolean));
- const actors=new Set(sourceCards.map(card=>normalizedSearchKey(card.name)).filter(Boolean)),uniqueOwned=ownedCards.length,completion=characters.length?Math.round(uniqueOwned/characters.length*100):0;
+ const actors=new Set(sourceCards.map(card=>String(card.movie||"").trim()).filter(Boolean)),uniqueOwned=ownedCards.length,completion=characters.length?Math.round(uniqueOwned/characters.length*100):0;
  const stats=[
   {label:collectionMode==="library"?"Bộ sưu tập trong thư viện":"Bộ sưu tập trong kho",value:movies.size},
-  {label:collectionMode==="library"?"Nghệ sĩ đã có":"Nghệ sĩ trong kho",value:actors.size},
+  {label:"Năm sinh đã ghi nhận",value:actors.size},
   {label:collectionMode==="library"?"Thẻ trong thư viện":"Tổng biến thể thẻ",value:collectionMode==="library"?uniqueOwned:characters.length},
   {label:"Tiến độ sưu tầm",value:completion+"%"}
  ];
@@ -51,7 +51,7 @@ function renderCollection(){
   const progress=document.createElement("div");progress.className="film-progress";progress.setAttribute("role","progressbar");progress.setAttribute("aria-valuemin","0");progress.setAttribute("aria-valuemax",String(allCards.length));progress.setAttribute("aria-valuenow",String(ownedUnique));progress.setAttribute("aria-label","Tiến độ sưu tập "+movie);
   const fill=document.createElement("span");fill.style.width=(allCards.length?ownedUnique/allCards.length*100:0)+"%";progress.appendChild(fill);head.append(titleWrap,progress);set.appendChild(head);
   const stats=document.createElement("div");stats.className="film-rarity-stats";stats.setAttribute("aria-label","Số thẻ đã sở hữu theo độ hiếm của "+movie);
-  for(const rarity of Object.keys(rarityInfo)){const tierCards=allCards.filter(card=>card.rarity===rarity);if(!tierCards.length)continue;const ownedTier=tierCards.filter(card=>(Number(state.owned[card.id])||0)>0).length;const stat=document.createElement("span");stat.className="film-rarity-stat rarity-"+rarityCssKey(rarity);const tier=document.createElement("strong");tier.textContent=rarity;const quantity=document.createElement("small");quantity.textContent=ownedTier+" có";stat.append(tier,quantity);stats.appendChild(stat);}
+  for(const rarity of Object.keys(rarityInfo)){const tierCards=allCards.filter(card=>card.rarity===rarity);if(!tierCards.length)continue;const ownedTier=tierCards.filter(card=>(Number(state.owned[card.id])||0)>0).length;const stat=document.createElement("span");stat.className="film-rarity-stat rarity-"+rarityCssKey(rarity);const tier=document.createElement("strong");tier.textContent=rarity==="SSR"?"Đặc biệt":"Bình thường";const quantity=document.createElement("small");quantity.textContent=ownedTier+" có";stat.append(tier,quantity);stats.appendChild(stat);}
   set.appendChild(stats);const grid=document.createElement("div");grid.className="collection-grid";
   for(const card of cards){
    const owned=(Number(state.owned[card.id])||0)>0,info=rarityInfo[card.rarity]||rarityInfo.R,article=document.createElement("article");article.className="mini-card rarity-"+rarityCssKey(card.rarity||"SR")+(owned?"":" is-locked");
