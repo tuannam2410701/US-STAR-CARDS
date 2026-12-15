@@ -59,8 +59,8 @@ function normalizeCard(card,fallback={}){
   result.initials=result.initials||makeInitials(result.chinese,result.name);
   result.gender=result.gender||"other";
   result.style=result.style||"Khác";
-  const savedRarity=String(result.rarity||"SR").toUpperCase();
-  result.rarity=savedRarity==="N"?"R":(rarityInfo[savedRarity]?savedRarity:"SR");
+  const savedRarity=String(result.rarity||"R").toUpperCase();
+  result.rarity=["SSR","UR","LR","MR","SP","SSR+"].includes(savedRarity)?"SSR":"R";
   return result;
 }
 
