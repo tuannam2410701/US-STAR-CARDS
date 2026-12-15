@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="css/suggestions.css" />
   <link rel="stylesheet" href="css/leaderboard.css" />
   <link rel="stylesheet" href="css/collection-tools.css" />
+  <link rel="stylesheet" href="css/sharing.css" />
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -276,6 +277,14 @@
         <h2>Cài đặt</h2>
         
       </section>
+      <section class="sharing-card" aria-labelledby="shareSettingsTitle">
+        <span class="eyebrow left-eyebrow">YOUR COLLECTION · CLOUD SHARE</span>
+        <h3 id="shareSettingsTitle">Chia sẻ dữ liệu bằng đường link</h3>
+        <p>Tạo một bản sao trực tuyến của bộ sưu tập hiện tại, bao gồm dữ liệu thẻ, ảnh, âm thanh, số lượng sở hữu và mục yêu thích. Người nhận có thể xem và sao chép thành thư viện riêng.</p>
+        <div class="share-actions"><button class="primary-btn" id="createShareBtn" type="button">Tạo link chia sẻ</button></div>
+        <div class="share-link-wrap" id="shareLinkWrap" hidden><input id="shareLink" type="url" readonly aria-label="Đường link chia sẻ" /><button class="outline-btn" id="copyShareLinkBtn" type="button">Sao chép link</button></div>
+        <p class="share-status" id="shareStatus" role="status" aria-live="polite">Cần cấu hình Supabase để bật chia sẻ trực tuyến.</p>
+      </section>
       <section class="info-card ui-preferences-card" aria-labelledby="uiPreferencesTitle">
         <span>08</span><h3 id="uiPreferencesTitle">Tùy chỉnh giao diện</h3>
         
@@ -294,6 +303,12 @@
     <p>Thẻ mẫu không dùng ảnh người thật: mỗi thẻ hiển thị chữ cái đầu và màu theo lĩnh vực. Tên ca sĩ, rapper, diễn viên và tác phẩm chỉ mang tính tham khảo, trò chơi này là dự án người hâm mộ, không liên kết hay được bảo trợ bởi các nghệ sĩ nêu tên.</p>
     <p>Bạn có thể gắn ảnh của riêng mình cho thẻ ở mục Quản lý thẻ; ảnh chỉ lưu trên thiết bị này. Hãy chỉ dùng ảnh bạn có quyền sử dụng.</p>
       </details>
+    </section>
+    <section class="app-page" id="page-shared" data-app-page="shared" hidden>
+      <section class="info-page-heading"><p class="eyebrow left-eyebrow">STARRY · SHARED ARCHIVE</p><h2>Bộ sưu tập được chia sẻ</h2></section>
+      <section id="sharedCollectionContent" class="sharing-card" aria-live="polite"></section>
+      <p id="sharedCollectionError" class="shared-error" hidden></p>
+      <div class="shared-view-actions"><button class="primary-btn" id="copySharedCollectionBtn" type="button" hidden>Sao chép vào thư viện của tôi</button><button class="outline-btn" type="button" onclick="showAppPage('collection')">Quay về thư viện</button></div>
     </section>
   </main>
   <footer><span>US STAR CARDS</span><span>Made for movie &amp; music lovers <b>✦</b></span></footer>
@@ -355,5 +370,7 @@
   <script src="js/bulk-import.js"></script>
   <script src="js/main.js"></script>
   <script src="js/pwa.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/sharing.js"></script>
 </body>
 </html>
