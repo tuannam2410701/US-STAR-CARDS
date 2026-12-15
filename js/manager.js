@@ -104,6 +104,21 @@ async function usePastedPhoto(file){
     return false;
   }
 }
+async function usePastedPhoto(file){
+  if(!file)return false;
+  $("photoStatus").textContent="Đang xử lý ảnh dán…";
+  try{
+    pendingPhotoData=await fileToCompressedDataUrl(file);
+    buildPreview(pendingPhotoData,file.name||"Ảnh dán từ clipboard");
+    $("photoStatus").textContent="Ảnh đã dán sẵn sàng để lưu cho thẻ này.";
+    $("fieldPhoto").value="";
+    return true;
+  }catch(error){
+    $("photoStatus").textContent=error.message;
+    showToast(error.message);
+    return false;
+  }
+}
 function fileToAudioDataUrl(file){
   return new Promise((resolve,reject)=>{
     if(!file||!file.type.startsWith("audio/")){reject(new Error("Hãy chọn một tệp âm thanh hợp lệ."));return;}
