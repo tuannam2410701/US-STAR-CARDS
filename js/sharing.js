@@ -62,7 +62,7 @@
       if(payload?.app!=="Starry Hollywood Cards"||!payload.managerData||!payload.state) throw new Error("Dữ liệu bộ sưu tập không hợp lệ.");
       window.sharedImportPayload=payload;
       const managed=payload.managerData;
-      const cards=(window.baseCharacters||[]).filter(card=>!(managed.hidden||[]).includes(card.id)&&!(managed.deleted||[]).includes(card.id)).map(base=>({...base,...((managed.overrides||{})[base.id]||{})})).concat(managed.custom||[]);
+      const cards=baseCharacters.filter(card=>!(managed.hidden||[]).includes(card.id)&&!(managed.deleted||[]).includes(card.id)).map(base=>({...base,...((managed.overrides||{})[base.id]||{})})).concat(managed.custom||[]);
       const total=Object.values(payload.state.owned||{}).reduce((sum,n)=>sum+(Number(n)||0),0);
       const unique=Object.values(payload.state.owned||{}).filter(n=>(Number(n)||0)>0).length;
       const safe=document.createElement("div");
