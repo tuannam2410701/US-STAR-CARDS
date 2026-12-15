@@ -31,9 +31,7 @@ function displayStyleLabel(value){
 function getCharacterRelations(card){
   const targetName=normalizedSearchKey(card.name),targetMovie=normalizedSearchKey(card.movie);
   const sameActor=characters.filter(other=>other.id!==card.id&&targetName&&normalizedSearchKey(other.name)===targetName);
-  const coStars=!isGenericCollectionTitle(card.movie)&&targetMovie
-    ?characters.filter(other=>other.id!==card.id&&normalizedSearchKey(other.movie)===targetMovie&&normalizedSearchKey(other.name)!==targetName)
-    :[];
+  const coStars=[]; // Bộ sưu tập hiện được nhóm theo nghệ sĩ, không còn theo năm sinh.
   return {sameActor,coStars};
 }
 
@@ -51,7 +49,7 @@ function rarityCssKey(rarity){return String(rarity||"R").trim().toLowerCase().re
 function normalizeCard(card,fallback={}){
   const result={...fallback,...(card||{})};
   result.name=titleCaseName(result.name||"Chưa đặt tên");
-  result.movie=titleCaseName(String(result.movie||"").trim()||"Bộ sưu tập chân dung");
+  result.movie=String(result.movie||"").trim();if(!/^\\d{4}$/.test(result.movie))result.movie="";
   result.role=titleCaseName(String(result.role||"").trim());
   delete result.costume; // Ignore legacy outfit metadata; cards are no longer split by costume.
   delete result.quote; // Remove legacy character-description fields from normalized cards.
