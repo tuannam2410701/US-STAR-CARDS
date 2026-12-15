@@ -157,3 +157,8 @@
 
 /* Keep autocomplete suggestions while removing their duplicate explanatory note. */
 .field-suggestion-note{display:none!important;}
+
+/* Audio upload and preview for star cards */
+.audio-preview-wrap{margin-top:14px;padding:14px;border:1px solid var(--line,rgba(255,255,255,.14));border-radius:14px;background:var(--surface-soft,rgba(255,255,255,.035))}
+.audio-preview-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.audio-preview-wrap audio{display:block;width:100%;max-width:100%}

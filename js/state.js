@@ -25,6 +25,8 @@ function persistUiPreferences(){
 let pendingPhotoData = null;
 let editingId = null;
 let cachedEditPhoto = null;
+let pendingAudioData = null;
+let audioRemoved = false;
 let dbPromise = null;
 let currentDetailId = null;
 let currentUpgradeId = null;

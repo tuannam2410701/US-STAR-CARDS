@@ -2,9 +2,11 @@
 
 */
 
+let activeCardAudio=null;
+function stopCardAudio(){if(activeCardAudio){activeCardAudio.pause();activeCardAudio.currentTime=0;activeCardAudio=null;}}
 function showCharacterDetails(id,allowUnowned=false){
   const card=characters.find(item=>item.id===id);if(!card||(!allowUnowned&&!(state.owned[id]>0)))return;
-  currentDetailId=id;const dialog=$("characterDetailDialog"),visual=$("detailVisual"),photo=$("detailPhoto"),initials=$("detailInitials");const info=rarityInfo[card.rarity]||rarityInfo.R;visual.classList.remove(...Object.values(rarityInfo).map(item=>"rarity-"+item.effect));visual.classList.add("rarity-"+info.effect);visual.style.setProperty("--rarity",info.color);
+  stopCardAudio();currentDetailId=id;const dialog=$("characterDetailDialog"),visual=$("detailVisual"),photo=$("detailPhoto"),initials=$("detailInitials");const info=rarityInfo[card.rarity]||rarityInfo.R;visual.classList.remove(...Object.values(rarityInfo).map(item=>"rarity-"+item.effect));visual.classList.add("rarity-"+info.effect);visual.style.setProperty("--rarity",info.color);
   $("detailName").textContent=card.name||"Chưa đặt tên";$("detailChinese").textContent=card.chinese||"Chưa có thể loại";
   $("detailGender").textContent=genderLabel(card.gender);$("detailStyle").textContent=displayStyleLabel(card.style);$("detailRarity").textContent=info.label;$("detailRarity").style.color=info.color;
   $("detailCount").textContent="×"+(state.owned[id]||0);
@@ -32,12 +34,13 @@ function showCharacterDetails(id,allowUnowned=false){
   $("detailHint").textContent=isOwned?"Hồ sơ này được đồng bộ với thẻ trong bộ sưu tập của bạn.":"Đây là hồ sơ xem trước từ mạng lưới liên kết; bạn chưa sở hữu thẻ này.";
   renderCharacterRelations(card);
   if(typeof dialog.showModal==="function"){if(!dialog.open)dialog.showModal();}else dialog.setAttribute("open","");
+  if(card.audioData){activeCardAudio=new Audio(card.audioData);activeCardAudio.play().catch(error=>console.info("Trình duyệt chưa cho phép tự phát âm thanh:",error));activeCardAudio.addEventListener("ended",()=>{activeCardAudio=null;},{once:true});}
 }
-function closeCharacterDetails(){const dialog=$("characterDetailDialog");if(typeof dialog.close==="function"&&dialog.open)dialog.close();else dialog.removeAttribute("open");currentDetailId=null;}
+function closeCharacterDetails(){stopCardAudio();const dialog=$("characterDetailDialog");if(typeof dialog.close==="function"&&dialog.open)dialog.close();else dialog.removeAttribute("open");currentDetailId=null;}
 function toggleFavorite(id){state.favorites=state.favorites.includes(id)?state.favorites.filter(item=>item!==id):[...state.favorites,id];saveState();renderCollection();if($("characterDetailDialog").open&&currentDetailId===id)showCharacterDetails(id);}
 $("detailCloseBtn").addEventListener("click",closeCharacterDetails);
 $("characterDetailDialog").addEventListener("click",event=>{if(event.target===$("characterDetailDialog"))closeCharacterDetails();});
-$("characterDetailDialog").addEventListener("cancel",()=>{currentDetailId=null;});
+$("characterDetailDialog").addEventListener("cancel",()=>{stopCardAudio();currentDetailId=null;});
 $("detailFavoriteBtn").addEventListener("click",()=>{if(currentDetailId)toggleFavorite(currentDetailId);});
 $("detailDeleteBtn").addEventListener("click",()=>{if(currentDetailId)deleteCharacter(currentDetailId);});
 $("detailUpgradeBtn").addEventListener("click",()=>{const id=currentDetailId;if(!id)return;currentUpgradeId=id;closeCharacterDetails();showAppPage("upgrade");renderUpgradePage(id);});
