@@ -159,6 +159,7 @@ function openCard(){
     $("cardBack").classList.remove("charging");
     stage.classList.remove(...openingClasses);
     const info=displayMainCard(card);
+    playCardAudio(card);
     const isDuplicate=(Number(state.owned[card.id])||0)>0;
     $("revealHint").textContent=isDuplicate?"Bản trùng · dùng làm phôi":"Đã nhận thẻ mới";
     state.owned[card.id]=(Number(state.owned[card.id])||0)+1;
