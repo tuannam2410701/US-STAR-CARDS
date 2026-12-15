@@ -110,7 +110,7 @@ function displayMainCard(card){
   const info=rarityInfo[card.rarity]||rarityInfo.SR;
   lastCharacter=card;
   $("cardRarity").textContent=info.label;$("cardRarity").style.setProperty("--rarity",info.color);
-  $("cardName").textContent=card.name;$("cardChinese").textContent=card.chinese||"";
+  $("cardName").textContent=card.name;$("cardName").classList.toggle("has-ampersand",card.name.includes("&"));$("cardChinese").textContent=card.chinese||"";
   $("cardGender").textContent=genderLabel(card.gender);$("cardStyle").textContent=displayStyleLabel(card.style);
   $("cardMovie").textContent=[card.movie,card.role].filter(Boolean).join(" · ")||"Thông tin đang cập nhật";
   $("artSymbol").textContent=card.symbol||"✦";
