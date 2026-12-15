@@ -28,12 +28,14 @@ let cachedEditPhoto = null;
 let pendingAudioData = null;
 let audioRemoved = false;
 let dbPromise = null;
-let activeCardAudio = null;\nlet activeYouTubeAudioFrame = null;
+let activeCardAudio = null;
+let activeYouTubeAudioFrame = null;
 function updateCardAudioButton(){
   const player=$("cardAudioControls"),button=$("cardAudioToggle");
   if(!player||!button)return;
-  const audio=activeCardAudio;
-  player.hidden=!audio;
+  const audio=activeCardAudio,youtube=Boolean(activeYouTubeAudioFrame);
+  player.hidden=!audio&&!youtube;
+  button.hidden=youtube;
   button.disabled=!audio;
   button.textContent=audio&&!audio.paused&&!audio.ended?"Ⅱ Tạm dừng":"▶ Phát tiếp";
   button.setAttribute("aria-label",audio&&!audio.paused&&!audio.ended?"Tạm dừng audio":"Phát tiếp audio");
@@ -50,50 +52,42 @@ function toggleCardAudio(){
   if(audio.paused||audio.ended){
     if(audio.ended){try{audio.currentTime=0;}catch(error){}}
     audio.play().catch(error=>console.info("Không thể phát tiếp âm thanh:",error));
-  }else{
-    audio.pause();
-  }
+  }else audio.pause();
   updateCardAudioButton();
 }
 function stopCardAudio(){
+  if(activeYouTubeAudioFrame){activeYouTubeAudioFrame.remove();activeYouTubeAudioFrame=null;}
   if(activeCardAudio){activeCardAudio.pause();activeCardAudio.currentTime=0;activeCardAudio=null;}
   updateCardAudioButton();
 }
 function prepareCardAudio(card){
   stopCardAudio();
-  if(uiPreferences?.autoPlayAudio===false||!card?.audioData)return;
+  if(uiPreferences?.autoPlayAudio===false||!card?.audioData||card.audioData.startsWith("youtube:"))return;
   const audio=new Audio(card.audioData);
-  audio.muted=true;
-  audio.loop=true;
-  audio._cardAudioData=card.audioData;
-  activeCardAudio=audio;
-  // Start silently during the user's click/tap so the browser grants playback permission.
-  audio.play().catch(error=>{
-    if(activeCardAudio===audio)activeCardAudio=null;
-    console.info("Trình duyệt không cho phép chuẩn bị âm thanh:",error);
-  });
+  audio.muted=true;audio.loop=true;audio._cardAudioData=card.audioData;activeCardAudio=audio;
+  audio.play().catch(error=>{if(activeCardAudio===audio)activeCardAudio=null;console.info("Trình duyệt không cho phép chuẩn bị âm thanh:",error);});
 }
 function playCardAudio(card){
   if(uiPreferences?.autoPlayAudio===false||!card?.audioData){stopCardAudio();return;}
+  if(card.audioData.startsWith("youtube:")){
+    stopCardAudio();
+    const player=$("cardAudioControls"),frame=document.createElement("iframe"),id=card.audioData.slice(8);
+    frame.title="Phát nhạc YouTube";
+    frame.allow="autoplay; encrypted-media; picture-in-picture";
+    frame.referrerPolicy="strict-origin-when-cross-origin";
+    frame.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)+"?autoplay=1&playsinline=1&controls=1&loop=1&playlist="+encodeURIComponent(id);
+    frame.style.cssText="width:min(360px,75vw);height:90px;border:0;border-radius:10px;";
+    player.appendChild(frame);activeYouTubeAudioFrame=frame;updateCardAudioButton();return;
+  }
   if(activeCardAudio?._cardAudioData===card.audioData){
-    const audio=activeCardAudio;
-    audio.loop=false;
-    audio.muted=false;
-    bindCardAudioControls(audio);
+    const audio=activeCardAudio;audio.loop=false;audio.muted=false;bindCardAudioControls(audio);
     try{audio.currentTime=0;}catch(error){}
     if(audio.paused)audio.play().catch(error=>console.info("Không thể phát âm thanh:",error));
-    updateCardAudioButton();
-    return;
+    updateCardAudioButton();return;
   }
   stopCardAudio();
-  const audio=new Audio(card.audioData);
-  activeCardAudio=audio;
-  bindCardAudioControls(audio);
-  audio.play().catch(error=>{
-    if(activeCardAudio===audio)activeCardAudio=null;
-    updateCardAudioButton();
-    console.info("Trình duyệt chưa cho phép tự phát âm thanh:",error);
-  });
+  const audio=new Audio(card.audioData);activeCardAudio=audio;bindCardAudioControls(audio);
+  audio.play().catch(error=>{if(activeCardAudio===audio)activeCardAudio=null;updateCardAudioButton();console.info("Trình duyệt chưa cho phép tự phát âm thanh:",error);});
 }
 let currentDetailId = null;
 let currentUpgradeId = null;
