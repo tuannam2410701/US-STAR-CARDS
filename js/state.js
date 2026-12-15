@@ -28,7 +28,7 @@ let cachedEditPhoto = null;
 let pendingAudioData = null;
 let audioRemoved = false;
 let dbPromise = null;
-let activeCardAudio = null;
+let activeCardAudio = null;\nlet activeYouTubeAudioFrame = null;
 function updateCardAudioButton(){
   const player=$("cardAudioControls"),button=$("cardAudioToggle");
   if(!player||!button)return;
