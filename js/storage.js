@@ -77,7 +77,7 @@ function enforceUniqueSingerSpecialRarity(){
   }
   let changed=false;
   for(const group of groups.values()){
-    const maxYear=Math.max(0,...group.map(card=>/^\\d{4}$/.test(String(card.photoYear||""))?Number(card.photoYear):0));
+    const maxYear=Math.max(0,...group.map(card=>/^\d{4}$/.test(String(card.photoYear||""))?Number(card.photoYear):0));
     const candidates=group.filter(card=>maxYear>0&&Number(card.photoYear)===maxYear);
     const winner=candidates.find(card=>card.rarity==="SSR")||candidates[0]||null;
     for(const card of group){
