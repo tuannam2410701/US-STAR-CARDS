@@ -50,7 +50,7 @@
   for(const row of rows){
    if(row.errors.length)bad++;else{good++;if(row.duplicateExisting||row.duplicateBatch)dupes++;}if(!skip(row))add++;
    const tr=document.createElement("tr"),line=document.createElement("td"),data=document.createElement("td"),name=document.createElement("strong"),sub=document.createElement("small"),cell=document.createElement("td"),state=document.createElement("span");
-   line.textContent=String(row.line);data.className="bulk-preview-card";name.textContent=row.card.name||"(Thiếu tên nghệ sĩ)";sub.textContent=(row.card.movie||"(Thiếu tên bộ sưu tập)")+(row.card.role?" · "+row.card.role:"")+" · "+row.card.rarity;data.append(name,sub);state.className="bulk-preview-status";
+   line.textContent=String(row.line);data.className="bulk-preview-card";name.textContent=row.card.name||"(Thiếu tên nghệ sĩ)";sub.textContent=(row.card.movie||"Chưa rõ năm sinh")+(row.card.role?" · "+row.card.role:"")+" · "+(row.card.rarity==="SSR"?"Đặc biệt":"Bình thường");data.append(name,sub);state.className="bulk-preview-status";
    if(row.errors.length){state.classList.add("is-bad");state.textContent="Lỗi: "+row.errors.join(" ");}
    else if(row.duplicateExisting||row.duplicateBatch){state.classList.add("is-duplicate");state.textContent=(row.duplicateExisting?"Đã có trong kho":"")+(row.duplicateExisting&&row.duplicateBatch?"; ":"")+(row.duplicateBatch?"Trùng dòng trong tệp":"")+(skip(row)?" · bỏ qua":" · vẫn nhập");}
    else{state.classList.add("is-good");state.textContent="Sẵn sàng nhập"+(row.warnings.length?" · "+row.warnings.join(" "):"");}
