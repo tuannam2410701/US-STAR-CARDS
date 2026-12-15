@@ -25,7 +25,6 @@
   <link rel="stylesheet" href="css/suggestions.css" />
   <link rel="stylesheet" href="css/leaderboard.css" />
   <link rel="stylesheet" href="css/collection-tools.css" />
-  <link rel="stylesheet" href="css/upgrade.css" />
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -44,7 +43,6 @@
     <nav class="main-nav" aria-label="Điều hướng chính">
       <button class="nav-tab active" type="button" data-page="open" aria-current="page"><span>✦</span> Mở thẻ</button>
       <button class="nav-tab" type="button" data-page="collection"><span>▦</span> Bộ sưu tập</button>
-      <button class="nav-tab" type="button" data-page="upgrade"><span>✧</span> Nâng cấp</button>
       <button class="nav-tab" type="button" data-page="leaderboard"><span>♛</span> Xếp hạng</button>
       <button class="nav-tab" type="button" data-page="manager"><span>✎</span> Quản lý thẻ</button>
       <button class="nav-tab" type="button" data-page="info"><span>☷</span> Cài đặt</button>
@@ -171,11 +169,11 @@
           <input id="characterId" type="hidden" />
           <div class="form-grid">
             <div class="form-field autocomplete-field"><label for="fieldName">Tên nghệ sĩ *</label><div class="autocomplete-control"><input id="fieldName" maxlength="60" placeholder="Ví dụ: Điền Hi Vi" required aria-autocomplete="list" aria-controls="fieldNameSuggestions" aria-expanded="false" /><div class="field-suggestions" id="fieldNameSuggestions" role="listbox" aria-label="Tên nghệ sĩ đã có" hidden></div></div><small class="field-suggestion-note" id="fieldNameSuggestionNote" aria-live="polite"></small></div>
-            <label>Thể loại / lĩnh vực<input id="fieldChinese" maxlength="30" placeholder="Ví dụ: Pop · R&amp;B" /></label>
-            <div class="form-field autocomplete-field wide-field"><label for="fieldMovie">Bộ sưu tập *</label><div class="autocomplete-control"><input id="fieldMovie" maxlength="100" placeholder="Ví dụ: Pop Icons" required aria-autocomplete="list" aria-controls="fieldMovieSuggestions" aria-expanded="false" /><div class="field-suggestions" id="fieldMovieSuggestions" role="listbox" aria-label="Bộ sưu tập đã có" hidden></div></div><small class="field-suggestion-note" id="fieldMovieSuggestionNote" aria-live="polite"></small></div>
-            <div class="form-field autocomplete-field"><label for="fieldRole">Tác phẩm tiêu biểu</label><div class="autocomplete-control"><input id="fieldRole" maxlength="80" placeholder="Ví dụ: Thriller" aria-autocomplete="list" aria-controls="fieldRoleSuggestions" aria-expanded="false" /><div class="field-suggestions" id="fieldRoleSuggestions" role="listbox" aria-label="Tác phẩm đã có" hidden></div></div><small class="field-suggestion-note" id="fieldRoleSuggestionNote" aria-live="polite"></small></div>
+            <label>Thể loại<input id="fieldChinese" maxlength="60" placeholder="Ví dụ: Pop · R&amp;B" /></label>
+            <label>Năm sinh<input id="fieldMovie" type="text" inputmode="numeric" maxlength="4" placeholder="Ví dụ: 1989" /></label>
+            <div class="form-field autocomplete-field"><label for="fieldRole">Sản phẩm</label><div class="autocomplete-control"><input id="fieldRole" maxlength="80" placeholder="Ví dụ: Thriller" aria-autocomplete="list" aria-controls="fieldRoleSuggestions" aria-expanded="false" /><div class="field-suggestions" id="fieldRoleSuggestions" role="listbox" aria-label="Tác phẩm đã có" hidden></div></div><small class="field-suggestion-note" id="fieldRoleSuggestionNote" aria-live="polite"></small></div>
             <label>Giới tính<select id="fieldGender"><option value="female">Nữ</option><option value="male">Nam</option><option value="other">Khác / nhóm</option></select></label>
-            <label>Lĩnh vực *<select id="fieldStyle" required><option value="">Chọn lĩnh vực…</option><option>Ca sĩ</option><option>Rapper</option><option>Diễn viên</option><option>Khác</option></select></label>
+            <label>Lĩnh vực *<input id="fieldStyle" maxlength="60" placeholder="Ví dụ: Ca sĩ, Rapper, Diễn viên…" required /></label>
             <label>Độ hiếm<select id="fieldRarity" aria-label="Độ hiếm"></select></label><label class="wide-field">Ảnh đại diện của thẻ <span class="optional-label" id="imageRequiredLabel">(bắt buộc khi thêm)</span><input id="fieldPhoto" type="file" accept="image/*" /><small>Ảnh chỉ lưu trên thiết bị này.</small></label>
             <label class="wide-field">Âm thanh của ca sĩ <span class="optional-label">(không bắt buộc)</span><input id="fieldAudio" type="file" accept="audio/*" /><small>Chọn file MP3, WAV, OGG hoặc định dạng âm thanh trình duyệt hỗ trợ. File được lưu cùng thẻ trên thiết bị này.</small></label>
           </div>
@@ -243,95 +241,6 @@
     </section>
     </section>
 
-
-    <section class="app-page" id="page-upgrade" data-app-page="upgrade" hidden>
-      <section class="upgrade-page-section">
-        <div class="section-heading upgrade-page-heading">
-          <div><p class="eyebrow left-eyebrow">STARRY FORGE · CARD ENHANCEMENT</p><h2>Nâng cấp <em>thẻ</em></h2></div>
-        </div>
-        <div class="upgrade-page-toolbar">
-          <label class="upgrade-card-search-wrap" for="upgradeCardSearch"><span aria-hidden="true">⌕</span><input id="upgradeCardSearch" type="search" placeholder="Tìm thẻ theo tên, bộ sưu tập, độ hiếm…" autocomplete="off" aria-label="Tìm thẻ để nâng cấp" /></label>
-          <span class="upgrade-card-count" id="upgradeCardCount">0 thẻ có thể nâng cấp</span>
-        </div>
-        <div class="upgrade-card-selector" id="upgradeCardSelector" aria-label="Chọn thẻ chính để nâng cấp"></div>
-        <div class="upgrade-no-cards" id="upgradeNoCards" hidden><span>✧</span><h3>Chưa có thẻ nào trong bộ sưu tập</h3><p>Mở thẻ để bắt đầu.</p><button class="secondary-btn" id="upgradeOpenCardsBtn" type="button">Mở thẻ</button></div>
-        <div class="upgrade-workbench" id="upgradeWorkbench" hidden>
-          <div class="upgrade-workbench-heading"><div><p class="upgrade-eyebrow">CURRENTLY SELECTED</p><h3 id="upgradeSelectedCardTitle">Chọn một thẻ</h3><p id="upgradeSelectedCardMeta">Bộ sưu tập · độ hiếm · số lượng</p></div><span class="upgrade-workbench-mark" aria-hidden="true">✦</span></div>
-          <div class="upgrade-animation-stage" id="upgradeAnimationStage" data-phase="idle" data-stars="1" aria-live="polite">
-            <div class="upgrade-animation-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
-            <div class="ascension-card-preview star-level-1" id="upgradePreviewCard" aria-hidden="true">
-              <img class="ascension-preview-photo" id="upgradePreviewPhoto" alt="" hidden />
-              <span class="ascension-preview-initials" id="upgradePreviewInitials">SH</span>
-              <span class="ascension-preview-foil star-level-1" id="upgradePreviewFoil"></span>
-              <span class="ascension-preview-tier" id="upgradePreviewTier">★ 1/5</span>
-              <span class="ascension-preview-stars" id="upgradePreviewStars">★</span>
-            </div>
-            <div class="upgrade-animation-sigil" id="upgradeAnimationSigil" aria-hidden="true">✧</div>
-            <div class="upgrade-animation-copy"><strong id="upgradeAnimationTitle">Tinh quang đang chờ</strong><span id="upgradeAnimationMessage">Chọn thao tác nâng sao để bắt đầu nghi thức.</span></div>
-            <span class="upgrade-animation-sparks" aria-hidden="true">✦ · ✧ · ✦</span>
-          </div>
-                  <section class="card-upgrade-panel" id="cardUpgradePanel" hidden aria-labelledby="cardUpgradeTitle">
-          <div class="upgrade-panel-heading"><p class="upgrade-eyebrow">STARRY FORGE</p><h3 id="cardUpgradeTitle">Cường hóa thẻ</h3></div>
-          <div class="upgrade-current-stats">
-            <div class="upgrade-current-stat"><span>⭐ SAO</span><strong id="upgradeStarsDisplay">1★</strong></div>
-            <div class="upgrade-current-stat"><span>✦ LEVEL</span><strong id="upgradeLevelDisplay">Lv.1</strong><small id="upgradeLevelExp">0 / 30 EXP</small><span class="upgrade-exp-track"><i id="upgradeExpFill"></i></span></div>
-          </div>
-          <section class="upgrade-subsection" aria-labelledby="upgradeStarTitle">
-            <div class="upgrade-subsection-heading"><h4 id="upgradeStarTitle">⭐ Nâng sao</h4><span class="upgrade-pill">Có thể trượt</span></div>
-            <p class="upgrade-description" id="upgradeStarRule">Mỗi lần thử có tỉ lệ cố định; phôi vẫn mất khi thất bại.</p>
-            <button class="primary-btn upgrade-action-btn" id="upgradeStarBtn" type="button">Đập sao</button>
-          </section>
-          <section class="upgrade-subsection" aria-labelledby="upgradeLevelTitle">
-            <div class="upgrade-subsection-heading"><h4 id="upgradeLevelTitle">⬆ Nâng level</h4><span class="upgrade-pill safe">Không trượt</span></div>
-            
-            <label class="upgrade-search-wrap" for="upgradeFodderSearch"><span aria-hidden="true">⌕</span><input id="upgradeFodderSearch" type="search" placeholder="Tìm thẻ làm phôi…" autocomplete="off" /></label>
-            <div class="upgrade-fodder-list" id="upgradeFodderList" aria-label="Chọn thẻ làm phôi"></div>
-            <div class="upgrade-level-footer"><div><small>EXP phôi đã chọn</small><strong id="upgradeSelectedExp">0 EXP</strong><span id="upgradeLevelSummary">Chọn thẻ làm phôi để tiếp tục.</span></div><button class="primary-btn upgrade-action-btn" id="upgradeLevelBtn" type="button" disabled>Nâng level</button></div>
-          </section>
-          
-        </section>
-
-        </div>
-
-        <section class="effect-lab" id="effectLab" aria-labelledby="effectLabTitle">
-          <div class="effect-lab-heading"><div>
-            <p class="eyebrow left-eyebrow">CINEMATIC WORKSHOP · PREVIEW ONLY</p>
-            <h3 id="effectLabTitle">Phòng thử <em>hiệu ứng</em></h3>
-            
-          </div><span class="effect-lab-stamp" aria-hidden="true">✦ LAB</span></div>
-          <div class="effect-lab-controls">
-            <label for="effectLabRarity">Độ hiếm triệu hồi
-              <select id="effectLabRarity">
-                <option value="R">R · Hiếm</option><option value="SR">SR · Siêu hiếm</option>
-                <option value="SSR">SSR · Siêu hiếm</option><option value="SSR+">SSR+ · Siêu hiếm+</option>
-                <option value="UR" selected>UR · Cực hiếm</option><option value="SP">SP · Đặc biệt</option>
-              </select>
-            </label>
-            <label for="effectLabStars">Cấp sao muốn xem
-              <select id="effectLabStars"><option value="2">2★</option><option value="3">3★</option><option value="4">4★</option><option value="5" selected>5★ · Tối đa</option></select>
-            </label>
-            <div class="effect-lab-actions">
-              <button class="effect-lab-button primary" id="effectLabSummonBtn" type="button">✦ Thử triệu hồi</button>
-              <button class="effect-lab-button secondary" id="effectLabUpgradeBtn" type="button">★ Thử nâng sao</button>
-            </div>
-          </div>
-          <p class="effect-lab-status" id="effectLabStatus" role="status" aria-live="polite">Mô phỏng · Không tiêu hao vé hoặc thẻ.</p>
-          <div class="stage effect-lab-stage" id="effectLabStage" data-lab-phase="idle" data-lab-stars="1" aria-label="Khu vực xem trước hoạt ảnh">
-            <div class="stage-glow"></div><div class="card-wrap effect-lab-card-wrap">
-              <div class="card card-back effect-lab-card-back" id="effectLabCardBack" aria-label="Mặt sau thẻ xem trước">
-                <div class="back-border"><div class="back-seal">✦<small>HOLLYWOOD</small>✦</div><div class="back-corner tl"></div><div class="back-corner tr"></div><div class="back-corner bl"></div><div class="back-corner br"></div></div>
-              </div>
-              <article class="card character-card effect-lab-character-card hidden" id="effectLabCharacterCard" aria-label="Thẻ xem trước hiệu ứng">
-                <div class="rarity-overlay" aria-hidden="true"></div>
-                <div class="card-art effect-lab-card-art" id="effectLabCardArt"><div class="art-orbit"></div><div class="art-symbol">✧</div><div class="art-caption">STARRY PREVIEW</div><div class="portrait-initials">SH</div><div class="art-subtitle">STARRY · HOLLYWOOD</div></div>
-                <div class="card-info"><div class="card-rarity" id="effectLabTierLabel">UR · ULTRA RARE</div><h2 id="effectLabCardName">Thẻ xem thử</h2><p class="chinese-name">Starry Hollywood</p><p class="card-movie">Cinematic effect preview</p><div class="card-meta"><span>Mô phỏng</span><span>Không tiêu hao</span></div></div>
-                <div class="card-edge"></div><span class="effect-lab-star-badge" id="effectLabStarBadge">★ 1/5</span>
-              </article>
-            </div><p class="reveal-hint effect-lab-hint" id="effectLabHint">Hiệu ứng sẽ xuất hiện tại đây.</p>
-          </div>
-        </section>
-      </section>
-    </section>
 
     <section class="app-page" id="page-leaderboard" data-app-page="leaderboard" hidden>
       <section class="leaderboard-section" id="leaderboard">
@@ -439,7 +348,6 @@
   <script src="js/gacha.js"></script>
   <script src="js/collection.js"></script>
   <script src="js/library.js"></script>
-  <script src="js/upgrade.js"></script>
   <script src="js/detail.js"></script>
   <script src="js/leaderboard.js"></script>
   <script src="js/app.js"></script>
