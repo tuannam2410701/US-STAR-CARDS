@@ -112,9 +112,9 @@ function displayMainCard(card){
   $("cardRarity").textContent=info.label;$("cardRarity").style.setProperty("--rarity",info.color);
   $("cardName").textContent=card.name;$("cardChinese").textContent=card.chinese||"";
   $("cardGender").textContent=genderLabel(card.gender);$("cardStyle").textContent=displayStyleLabel(card.style);
-  $("cardMovie").textContent=card.movie+(card.role?" · "+card.role:"");
+  $("cardMovie").textContent=[card.movie,card.role].filter(Boolean).join(" · ")||"Thông tin đang cập nhật";
   $("artSymbol").textContent=card.symbol||"✦";
-  $("artCaption").textContent=card.movie.toUpperCase();$("portraitInitials").textContent=card.initials||makeInitials(card.chinese,card.name);
+  $("artCaption").textContent=(card.movie||card.name).toUpperCase();$("portraitInitials").textContent=card.initials||makeInitials(card.chinese,card.name);
   const art=$("cardArt");art.style.setProperty("--art1",card.art1);art.style.setProperty("--art2",card.art2);art.style.setProperty("--accent",card.accent);
   art.classList.remove("has-photo");art.querySelectorAll(".actor-photo").forEach(img=>img.remove());setCardImage(art,card,"actor-photo","Ảnh "+card.name+" trong "+card.movie);
   const visibleCard=$("characterCard");visibleCard.classList.remove(...Object.values(rarityInfo).map(item=>"rarity-"+item.effect));visibleCard.classList.add("rarity-"+info.effect);
