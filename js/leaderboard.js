@@ -30,8 +30,8 @@ function buildActorRankingData(){
     actor.systemCards=leaderboardDistinctCards(actor.cards);
     for(const card of actor.systemCards)if(card.gender==="male"||card.gender==="female")actor.genderCounts[card.gender]++;
     actor.gender=actor.genderCounts.female>actor.genderCounts.male?"female":actor.genderCounts.male>actor.genderCounts.female?"male":(actor.systemCards.find(card=>card.gender==="male"||card.gender==="female")?.gender||"other");
-    actor.specialCardCount=actor.systemCards.reduce((sum,card)=>sum+(String(card.rarity||"R").toUpperCase()==="SSR"?(Number(state.owned[card.id])||0):0),0);
-    actor.totalOpened=actor.systemCards.reduce((sum,card)=>sum+(Number(state.owned[card.id])||0),0);
+    actor.specialCardCount=actor.cards.reduce((sum,card)=>sum+(String(card.rarity||"R").toUpperCase()==="SSR"?(Number(state.owned[card.id])||0):0),0);
+    actor.totalOpened=actor.cards.reduce((sum,card)=>sum+(Number(state.owned[card.id])||0),0);
     actor.cardCount=actor.systemCards.length;
     actor.beautyScore=actor.specialCardCount;
     return actor;
