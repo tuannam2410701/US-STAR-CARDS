@@ -28,10 +28,10 @@
       copy.className = "app-update-copy";
       const title = document.createElement("p");
       title.className = "app-update-title";
-      title.textContent = "Có bản cập nhật mới ✨";
+      title.textContent = "US STAR CARDS vừa có bản cập nhật mới ✨";
       const message = document.createElement("p");
       message.className = "app-update-message";
-      message.textContent = "Bản mới đã sẵn sàng. Bộ sưu tập hiện tại sẽ được giữ nguyên.";
+      message.textContent = "Nhấn Cập nhật để tải phiên bản mới. Bộ sưu tập hiện tại của bạn sẽ được giữ nguyên.";
       copy.append(title, message);
 
       const actions = document.createElement("div");
