@@ -68,7 +68,7 @@
       const safe=document.createElement("div");
       safe.className="shared-preview";
       const heading=document.createElement("h2");heading.textContent="Bộ sưu tập US STAR CARDS";
-      const stats=document.createElement("p");stats.textContent=unique+" thẻ đã sở hữu · "+total+" bản sao · "+cards.length+" thẻ tùy chỉnh/chỉnh sửa";
+      const stats=document.createElement("p");stats.textContent=unique+" thẻ đã sở hữu · "+total+" bản sao · "+cards.length+" thẻ trong thư viện";
       const note=document.createElement("p");note.textContent="Đây là bản xem chỉ đọc. Sao chép sẽ tạo một bản độc lập trên thiết bị của bạn.";
       safe.append(heading,stats,note);
       const list=document.createElement("div");list.className="shared-card-list";
