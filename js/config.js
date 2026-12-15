@@ -14,7 +14,7 @@ const DB_STORE="appData";
 const RARITY_SCHEMA_VERSION = 3;
 const rarityInfo = {
   R:{label:"BÌNH THƯỜNG",shortLabel:"Bình thường",color:"#aab5c9",weight:865,luck:35,revealDelay:700,effect:"r",toastPrefix:"✧ BÌNH THƯỜNG! ",art:["#67513f","#1c1a1b","#e6c69c"]},
-  SSR:{label:"ĐẶC BIỆT",shortLabel:"Đặc biệt",color:"#ff85d4",weight:135,luck:100,revealDelay:1650,effect:"special",toastPrefix:"🌟 ĐẶC BIỆT! ",art:["#682a67","#190f2b","#ff85d4"]}
+  SSR:{label:"ĐẶC BIỆT",shortLabel:"Đặc biệt",color:"#ff85d4",weight:135,luck:100,revealDelay:1650,effect:"ssr",toastPrefix:"🌟 ĐẶC BIỆT! ",art:["#682a67","#190f2b","#ff85d4"]}
 };
 // Alias không liệt kê để dữ liệu/mã cũ vẫn đọc được trong quá trình chuyển đổi.
 Object.defineProperties(rarityInfo,{
