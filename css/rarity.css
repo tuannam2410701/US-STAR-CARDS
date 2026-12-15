@@ -371,3 +371,5 @@
 .stage.opening-rarity-ssr:before{opacity:.9;box-shadow:0 0 32px #ff85d4cc,inset 0 0 28px #ff85d477}
 .stage.opening-rarity-ssr .stage-glow{opacity:.7;background:linear-gradient(135deg,#ff85d4,#aa75ff);transform:scale(1.35)}
 .stage.opening-rarity-ssr .card-back{border-color:#ff85d4;box-shadow:0 0 28px #ff85d4cc,0 0 65px #b46cff88}
+
+.dot.ssr{background:#ff85d4;box-shadow:0 0 8px #ff85d488}
