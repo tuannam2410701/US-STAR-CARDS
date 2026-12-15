@@ -161,12 +161,12 @@ function openCard(){
     const info=displayMainCard(card);
     playCardAudio(card);
     const isDuplicate=(Number(state.owned[card.id])||0)>0;
-    $("revealHint").textContent=isDuplicate?"Bản trùng · dùng làm phôi":"Đã nhận thẻ mới";
+    $("revealHint").textContent=isDuplicate?"Bản trùng · đã cộng vào bộ sưu tập":"Đã nhận thẻ mới";
     state.owned[card.id]=(Number(state.owned[card.id])||0)+1;
     const rewardedMovies=rewardNewMovieCompletions(new Map([[completionBefore.key,completionBefore.complete]]));
     saveState();renderCollection();updateStats();
     $("luckLabel").textContent=card.rarity;$("luckBar").style.width=info.luck+"%";$("againBtn").hidden=false;drawAnimationInProgress=false;updateDrawControls();
-    showToast(info.toastPrefix+card.name+" · "+card.movie+(isDuplicate?" · bản trùng":"")+(rewardedMovies.length?" · Hoàn thành bộ sưu tập +15 vé: "+rewardedMovies.join(", "):""));
+    showToast(info.toastPrefix+card.name+(card.movie?" · "+card.movie:"")+(isDuplicate?" · bản trùng":"")+(rewardedMovies.length?" · Hoàn thành bộ sưu tập nghệ sĩ +15 vé: "+rewardedMovies.join(", "):""));
   },revealDelay);
 }
 function renderBatchSpotlight(card,result){
@@ -179,7 +179,7 @@ function renderBatchSpotlight(card,result){
   $("batchSpotlightTier").textContent=card.rarity;$("batchSpotlightRarity").textContent=info.label;$("batchSpotlightRarity").style.color=info.color;
   $("batchSpotlightName").textContent=card.name;$("batchSpotlightMovie").textContent=card.movie+(card.role?" · "+card.role:"");
   
-  $("batchSpotlightCopy").textContent=result.duplicate?"↻ Bản trùng · ×"+result.copyNumber+" · dùng làm phôi nâng cấp":"✦ Lần đầu sở hữu thẻ này";
+  $("batchSpotlightCopy").textContent=result.duplicate?"↻ Bản trùng · ×"+result.copyNumber+" · đã thêm vào bộ sưu tập":"✦ Lần đầu sở hữu thẻ này";
   setCardImage(art,card,"spotlight-photo","Ảnh nổi bật của "+card.name+" trong "+card.movie);
 }
 function openThreeCards(){
@@ -262,7 +262,7 @@ function openThreeCards(){
     $("batchSummary").textContent=results.length+" thẻ · "+newCount+" mới · "+duplicateCount+" trùng";
     $("batchShowAllBtn").hidden=true;$("skipBatchBtn").hidden=true;$("summonKicker").hidden=true;
     drawAnimationInProgress=false;updateDrawControls();skipBatchFlow=null;
-    showToast("✦ Mở 3 thẻ hoàn tất · "+highlight.rarity+" là cấp cao nhất."+(rewardedMovies.length?" · Hoàn thành bộ sưu tập +15 vé: "+rewardedMovies.join(", "):""));
+    showToast("✦ Mở 3 thẻ hoàn tất · "+(highlight.rarity==="SSR"?"Đặc biệt":"Bình thường")+" là cấp cao nhất."+(rewardedMovies.length?" · Hoàn thành bộ sưu tập nghệ sĩ +15 vé: "+rewardedMovies.join(", "):""));
   }
   skipBatchFlow=()=>{clearBatchTimers();if(!heroCommitted)showHero();if(!spotlightShown)enterSpotlight();showResults();};
   scheduleBatchTimer(showHero,wait);
@@ -278,13 +278,13 @@ function renderBatchResults(results){
     article.style.setProperty("--rarity",info.color);article.style.setProperty("--art1",card.art1||info.art[0]);article.style.setProperty("--art2",card.art2||info.art[1]);article.style.setProperty("--accent",card.accent||info.art[2]);
     const art=document.createElement("div");art.className="batch-art";
     const initials=document.createElement("strong");initials.className="batch-initials";initials.textContent=card.initials||makeInitials(card.chinese,card.name);
-    const tier=document.createElement("span");tier.className="batch-art-tier";tier.textContent=card.rarity;
+    const tier=document.createElement("span");tier.className="batch-art-tier";tier.textContent=info.shortLabel;
     const glow=document.createElement("span");glow.className="batch-starfield";glow.setAttribute("aria-hidden","true");art.append(initials,tier,glow);
     setCardImage(art,card,"batch-photo","Ảnh "+card.name+" trong "+card.movie);article.appendChild(art);
     const content=document.createElement("div");content.className="batch-info";
     const rarity=document.createElement("p");rarity.className="batch-rarity";rarity.textContent=info.label;
     const name=document.createElement("h3");name.textContent=card.name;
-    const movie=document.createElement("p");movie.className="batch-movie";movie.textContent=card.movie;
+    const movie=document.createElement("p");movie.className="batch-movie";movie.textContent=card.movie||"Năm sinh chưa rõ";
     const role=document.createElement("p");role.className="batch-role";role.textContent=card.role||displayStyleLabel(card.style)||"Thẻ ngôi sao";
     const copy=document.createElement("span");copy.className="batch-copy"+(result.duplicate?" is-duplicate":"");copy.textContent=result.duplicate?"↻ Trùng · ×"+result.copyNumber:"✦ Mới sở hữu";
     content.append(rarity,name,movie,role,copy);article.appendChild(content);grid.appendChild(article);
