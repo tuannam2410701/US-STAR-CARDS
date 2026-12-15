@@ -21,10 +21,10 @@ Object.defineProperties(rarityInfo,{
   SR:{value:rarityInfo.R},SSR_PLUS:{value:rarityInfo.SSR},UR:{value:rarityInfo.SSR},
   LR:{value:rarityInfo.SSR},MR:{value:rarityInfo.SSR},SP:{value:rarityInfo.SSR}
 });
-// Tổng trọng số của sáu bậc thông thường là 1000. SP là nhánh đặc biệt, không nằm trong lượt rút thường.
+// Tỉ lệ mở thẻ: 86,5% Bình thường và 13,5% Đặc biệt trước khi áp dụng bảo hiểm.
 const TOTAL_RARITY_WEIGHT = 1000;
 
-// Pity: tăng tỉ lệ từ bậc SSR trở lên sau 10 lượt hụt; lượt hụt thứ 20 được bảo hiểm.
+// Bảo hiểm: tăng tỉ lệ thẻ Đặc biệt sau 10 lượt hụt; lượt hụt thứ 20 được bảo hiểm.
 const PITY_START_AFTER_MISSES = 10;
 const PITY_GUARANTEE_AFTER_MISSES = 20;
 
