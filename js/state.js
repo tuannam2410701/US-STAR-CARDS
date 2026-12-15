@@ -29,13 +29,12 @@ let pendingAudioData = null;
 let audioRemoved = false;
 let dbPromise = null;
 let activeCardAudio = null;
-let activeYouTubeAudioFrame = null;
 function updateCardAudioButton(){
   const player=$("cardAudioControls"),button=$("cardAudioToggle");
   if(!player||!button)return;
-  const audio=activeCardAudio,youtube=Boolean(activeYouTubeAudioFrame);
-  player.hidden=!audio&&!youtube;
-  button.hidden=youtube;
+  const audio=activeCardAudio;
+  player.hidden=!audio;
+  button.hidden=false;
   button.disabled=!audio;
   button.textContent=audio&&!audio.paused&&!audio.ended?"Ⅱ Tạm dừng":"▶ Phát tiếp";
   button.setAttribute("aria-label",audio&&!audio.paused&&!audio.ended?"Tạm dừng audio":"Phát tiếp audio");
@@ -56,7 +55,6 @@ function toggleCardAudio(){
   updateCardAudioButton();
 }
 function stopCardAudio(){
-  if(activeYouTubeAudioFrame){activeYouTubeAudioFrame.remove();activeYouTubeAudioFrame=null;}
   if(activeCardAudio){activeCardAudio.pause();activeCardAudio.currentTime=0;activeCardAudio=null;}
   updateCardAudioButton();
 }
@@ -71,13 +69,8 @@ function playCardAudio(card){
   if(uiPreferences?.autoPlayAudio===false||!card?.audioData){stopCardAudio();return;}
   if(card.audioData.startsWith("youtube:")){
     stopCardAudio();
-    const player=$("cardAudioControls"),frame=document.createElement("iframe"),id=card.audioData.slice(8);
-    frame.title="Phát nhạc YouTube";
-    frame.allow="autoplay; encrypted-media; picture-in-picture";
-    frame.referrerPolicy="strict-origin-when-cross-origin";
-    frame.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)+"?autoplay=1&playsinline=1&controls=1&loop=1&playlist="+encodeURIComponent(id);
-    frame.style.cssText="width:min(360px,75vw);height:90px;border:0;border-radius:10px;";
-    player.appendChild(frame);activeYouTubeAudioFrame=frame;updateCardAudioButton();return;
+    showToast("Âm thanh YouTube cũ không còn hỗ trợ. Hãy thay bằng MP3/WAV trong Quản lý thẻ.");
+    return;
   }
   if(activeCardAudio?._cardAudioData===card.audioData){
     const audio=activeCardAudio;audio.loop=false;audio.muted=false;bindCardAudioControls(audio);
