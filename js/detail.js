@@ -8,7 +8,7 @@ function showCharacterDetails(id,allowUnowned=false){
   $("detailName").textContent=card.name||"Chưa đặt tên";$("detailChinese").textContent=card.chinese||"Chưa có thể loại";
   $("detailGender").textContent=genderLabel(card.gender);$("detailStyle").textContent=displayStyleLabel(card.style);$("detailRarity").textContent=info.label;$("detailRarity").style.color=info.color;
   $("detailCount").textContent="×"+(state.owned[id]||0);
-  $("detailMovie").textContent=card.movie||"Chưa rõ";$("detailRole").textContent=card.role||"Chưa nhập";
+  $("detailMovie").textContent=card.movie||"Chưa rõ";$("detailPhotoYear").textContent=card.photoYear||"Chưa rõ";$("detailRole").textContent=card.role||"Chưa nhập";
   visual.style.setProperty("--art1",card.art1||"#292f46");visual.style.setProperty("--art2",card.art2||"#111522");visual.style.setProperty("--accent",card.accent||"#a1a8c9");
   initials.textContent=card.initials||makeInitials(card.chinese,card.name);photo.hidden=true;photo.removeAttribute("src");photo.dataset.fallbackTried="0";photo.alt="Ảnh "+card.name+" trong "+card.movie;visual.classList.remove("has-detail-photo");
   if(card.photo){photo.hidden=false;photo.src=card.photo;photo.onerror=()=>{if(card.photoFallback&&photo.dataset.fallbackTried!=="1"){photo.dataset.fallbackTried="1";photo.src=card.photoFallback;}else{photo.hidden=true;visual.classList.remove("has-detail-photo");}};photo.onload=()=>visual.classList.add("has-detail-photo");}
