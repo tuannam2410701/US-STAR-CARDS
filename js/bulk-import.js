@@ -39,7 +39,7 @@
    if(name.length>60)errors.push("Tên nghệ sĩ quá 60 ký tự.");if(role.length>80)errors.push("Sản phẩm quá 80 ký tự.");if(chinese.length>60)errors.push("Thể loại quá 60 ký tự.");
    if(!gender)errors.push("Giới tính không hợp lệ.");if(!rarity)errors.push("Độ hiếm phải là Bình thường hoặc Đặc biệt.");if(photo.error)errors.push(photo.error);if(style.warning)warnings.push(style.warning);
    const card={name,movie,role,chinese,gender:gender||"other",style:style.value,rarity:rarity||"SSR",photo:photo.value},sig=signature(card);
-   const duplicateExisting=Boolean(name&&movie&&existing.has(sig)),duplicateBatch=Boolean(name&&movie&&seen.has(sig));if(name&&movie)seen.add(sig);
+   const duplicateExisting=Boolean(name&&existing.has(sig)),duplicateBatch=Boolean(name&&seen.has(sig));if(name)seen.add(sig);
    return {line:i+2,card,errors,warnings,duplicateExisting,duplicateBatch};
   });
  }
