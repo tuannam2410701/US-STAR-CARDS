@@ -205,7 +205,7 @@ function isSingerCard(card){
 }
 function isLatestPhotoYear(value){
   const text=String(value||"").trim();
-  if(!/^\\d{4}$/.test(text))return false;
+  if(!/^\d{4}$/.test(text))return false;
   const year=Number(text),nameKey=normalizedSearchKey($("fieldName").value);
   if(!nameKey||!isSingerCard({style:$("fieldStyle").value}))return false;
   const sameSinger=characters.filter(card=>card.id!==editingId&&isSingerCard(card)&&normalizedSearchKey(card.name)===nameKey);
