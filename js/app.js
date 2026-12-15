@@ -19,6 +19,7 @@ function applyUiPreferencesToPage(){
 function saveUiPreferencesFromControls(){
   uiPreferences=normalizeUiPreferences({theme:$("uiThemeSelect")?.value,density:$("uiDensitySelect")?.value,autoPlayAudio:$("uiAutoPlayAudio")?.checked});
   if(persistUiPreferences()){
+    if(!uiPreferences.autoPlayAudio)stopCardAudio();
     applyUiPreferencesToPage();$("uiPreferencesNote").textContent="Đã lưu giao diện trên thiết bị này.";showToast("Đã áp dụng giao diện.");
   }else{$("uiPreferencesNote").textContent="Không thể lưu tùy chỉnh. Hãy kiểm tra dung lượng trình duyệt.";showToast("Không lưu được tùy chỉnh giao diện.");}
 }
