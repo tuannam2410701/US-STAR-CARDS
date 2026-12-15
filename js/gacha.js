@@ -90,33 +90,21 @@ function nextTicketRemaining(){
 }
 function updateDrawControls(){
   if(ticketState)accrueHourlyTickets();
-  const tickets=ticketState?ticketState.tickets:0;
   const locked=drawAnimationInProgress;
-  ["openBtn","openThreeBtn","againBtn","batchAgainBtn"].forEach(id=>{const button=$(id);if(button)button.disabled=locked||tickets< (id==="openThreeBtn"||id==="batchAgainBtn"?3:1);});
+  ["openBtn","openThreeBtn","againBtn","batchAgainBtn"].forEach(id=>{const button=$(id);if(button)button.disabled=locked;});
   const status=$("drawCooldownStatus");
   if(status){
-    let text="Vé hiện có: "+tickets+" · Hôm nay đã nhận "+(ticketState?.earnedToday||0)+" vé";
-    if(drawAnimationInProgress)text+=" · Đang mở thẻ…";
-    else text+=" · +3 vé mỗi giờ · Vé tiếp theo sau "+formatTicketTime(nextTicketRemaining());
-    status.textContent=text;
-    status.classList.toggle("is-cooldown",tickets===0);
+    status.textContent=drawAnimationInProgress?"Đang mở thẻ…":"Mở thẻ không giới hạn · Chúc bạn sưu tầm vui vẻ!";
+    status.classList.remove("is-cooldown");
   }
 }
 function canStartDraw(cost=1){
-  if(!ticketState)loadTicketState();
-  accrueHourlyTickets();
-  if(drawAnimationInProgress)return false;
-  if(ticketState.tickets<cost){
-    showToast(cost===3?"Cần 3 vé để mở 3 thẻ.":"Hết vé · Lượt tiếp theo sau mỗi giờ.");
-    updateDrawControls();return false;
-  }
-  return true;
+  // Unlimited mode: no ticket balance, hourly cooldown, or draw-cost check.
+  return !drawAnimationInProgress;
 }
 function consumeTickets(count){
-  accrueHourlyTickets();
-  if(!ticketState||ticketState.tickets<count)return false;
-  ticketState.tickets-=count;
-  saveTicketState();updateDrawControls();return true;
+  // Unlimited mode: keep the existing draw flow but never consume tickets.
+  return true;
 }
 function displayMainCard(card){
   const info=rarityInfo[card.rarity]||rarityInfo.SR;
