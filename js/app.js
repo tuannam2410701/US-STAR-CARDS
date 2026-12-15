@@ -48,6 +48,7 @@ document.querySelectorAll(".nav-tab[data-page]").forEach(button=>button.addEvent
 document.querySelector(".brand")?.addEventListener("click",event=>{event.preventDefault();showAppPage("open");});
 
 $("openBtn").addEventListener("click",openCard);$("againBtn").addEventListener("click",openCard);
+$("cardAudioToggle").addEventListener("click",toggleCardAudio);
 $("emptyOpenBtn").addEventListener("click",()=>{showAppPage("open");openCard();});
 const collectionSearchInput=$("collectionSearch");
 let collectionSearchRenderTimer=0;
