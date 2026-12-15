@@ -142,7 +142,7 @@ function openCard(){
   $("characterCard").classList.add("hidden");$("cardBack").classList.remove("hidden");$("cardBack").style.opacity="1";$("cardBack").style.transform="rotateY(0)";
   const card=weightedRandom();
   if(!card){btn.disabled=false;if(threeBtn)threeBtn.disabled=false;updateDrawControls();return;}
-  const completionBefore=movieCompletionSnapshot(card.movie);
+  const completionBefore=movieCompletionSnapshot(card.name);
    prepareCardAudio(card);
   if(!consumeTickets(1)){drawAnimationInProgress=false;updateDrawControls();return;}
   recordPityResult(card.rarity);
