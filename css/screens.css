@@ -1,0 +1,86 @@
+/* screens.css — Các màn hình riêng của app, thanh điều hướng, trang hướng dẫn, hiệu ứng mở thẻ theo độ hiếm. Thứ tự nạp các tệp CSS trong index.html là thứ tự cascade, đừng đảo. */
+/* V7: distinct app screens, with the existing browser storage untouched */
+.app-page[hidden]{display:none!important}
+.app-page.active{display:block;animation:page-arrive .32s ease both}
+@keyframes page-arrive{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.main-nav{position:sticky;top:0;z-index:20;display:flex;justify-content:center;gap:9px;padding:13px 12px;margin:0 -28px 8px;background:rgba(12,14,24,.88);border-bottom:1px solid #ffffff12;backdrop-filter:blur(18px)}
+.nav-tab{display:flex;align-items:center;justify-content:center;gap:9px;min-height:43px;padding:10px 20px;border:1px solid #ffffff15;border-radius:13px;background:#ffffff04;color:#aeb1c6;font:600 12px var(--sans);cursor:pointer;white-space:nowrap;transition:color .2s,border-color .2s,background .2s,transform .2s}
+.nav-tab span{font-size:15px;color:var(--gold)}
+.nav-tab:hover{color:#fff;border-color:#e7c58c66;transform:translateY(-1px)}
+.nav-tab.active{color:#fff0d4;background:linear-gradient(135deg,#e7c58c20,#a985d015);border-color:#e7c58c80;box-shadow:0 5px 22px #d8ae7310}
+.manage-section,.collection-section{border-top:0}
+.info-page-heading{padding:38px 0 23px}
+.info-page-heading h2{font-family:var(--serif);font-size:clamp(25px,3vw,34px);margin:0 0 9px}
+.info-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:4px 0 28px}
+.info-card{padding:21px;border:1px solid #ffffff14;border-radius:15px;background:linear-gradient(145deg,#ffffff08,#ffffff02);min-height:145px}
+.info-card>span{display:inline-grid;place-items:center;width:29px;height:29px;border:1px solid #e7c58c55;border-radius:50%;color:var(--gold);font-size:10px;margin-bottom:12px}
+.info-card h3{font-family:var(--serif);font-size:17px;margin:0 0 8px}
+.info-card p{color:var(--muted);font-size:12px;line-height:1.8;margin:0;max-width:650px}
+.credits-section{margin-bottom:38px}
+
+/* The card's own saving/ownership logic is unchanged. Only its visual reveal is enhanced. */
+.character-card .card-art,.character-card .card-info,.character-card .card-edge{z-index:1}
+.rarity-overlay{position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;overflow:hidden;opacity:.7}
+.rarity-overlay:before{content:"";position:absolute;inset:5px;border:1px solid var(--rarity,#aab5c9);border-radius:12px;box-shadow:inset 0 0 13px color-mix(in srgb,var(--rarity,#aab5c9) 22%,transparent);opacity:.7}
+.rarity-overlay:after{content:"";position:absolute;inset:-35%;background:radial-gradient(circle at 18% 27%,#ffffffbb 0 1px,transparent 2px),radial-gradient(circle at 78% 22%,var(--rarity) 0 1px,transparent 2px),radial-gradient(circle at 68% 68%,#ffffff9c 0 1px,transparent 2px),radial-gradient(circle at 28% 82%,var(--rarity) 0 1px,transparent 2px);background-size:83px 97px,113px 121px,139px 103px,107px 131px;opacity:0;}
+.character-card.rarity-r{border-color:#aab5c9;box-shadow:0 0 0 1px #aab5c940,0 8px 28px #0008,0 25px 60px #0007;animation:reveal .7s cubic-bezier(.18,.75,.22,1) both}
+.character-card.rarity-r .rarity-overlay{opacity:.28}
+.character-card.rarity-sr{border-color:#72b6ff;box-shadow:0 0 0 1px #72b6ff88,0 0 16px #72b6ff5c,0 25px 60px #0009;animation:reveal-sr .88s cubic-bezier(.16,.84,.25,1) both}
+.character-card.rarity-sr .rarity-overlay{opacity:.62}
+.character-card.rarity-sr .rarity-overlay:after{opacity:.5;animation:star-drift 4s linear infinite}
+.character-card.rarity-ssr{border-color:#c18aff;box-shadow:0 0 0 1px #c18affc9,0 0 22px #a56bff8a,0 0 46px #a56bff45,0 25px 60px #0009;animation:reveal-ssr 1.12s cubic-bezier(.12,.8,.18,1) both}
+.character-card.rarity-ssr .rarity-overlay{opacity:.9}
+.character-card.rarity-ssr .rarity-overlay:before{inset:4px;border-width:2px;box-shadow:inset 0 0 18px #c18aff55,0 0 16px #c18aff77;animation:frame-pulse 2.3s ease-in-out infinite}
+.character-card.rarity-ssr .rarity-overlay:after{opacity:.85;animation:star-drift 2.9s linear infinite}
+.character-card.rarity-ur{border-color:#ffcf7c;box-shadow:0 0 0 1px #ffcf7ccc,0 0 20px #fff0bb9c,0 0 45px #ffca7588,0 0 84px #ff9f3770,0 25px 60px #0009;animation:reveal-ur 1.36s cubic-bezier(.12,.8,.18,1) both}
+.character-card.rarity-ur .rarity-overlay{opacity:1}
+.character-card.rarity-ur .rarity-overlay:before{inset:3px;border:2px solid #ffdd99;border-radius:13px;box-shadow:inset 0 0 18px #ffcf7c99,0 0 14px #ffcf7cbb;animation:frame-pulse .95s ease-in-out infinite}
+.character-card.rarity-ur .rarity-overlay:after{opacity:1;background:radial-gradient(circle at 10% 18%,#fff 0 1px,transparent 2px),radial-gradient(circle at 83% 26%,#ffebbd 0 1.5px,transparent 2.5px),radial-gradient(circle at 71% 73%,#fff 0 1px,transparent 2px),radial-gradient(circle at 24% 87%,#ffcb72 0 1px,transparent 2px),linear-gradient(115deg,transparent 34%,#fff4 49%,transparent 59%);background-size:79px 91px,97px 103px,123px 107px,101px 119px,100% 100%;animation:ur-constellation 2.2s ease-in-out infinite}
+.character-card.rarity-ssr:after,.character-card.rarity-ur:after{content:"";position:absolute;inset:-1px;z-index:5;pointer-events:none;background:linear-gradient(115deg,transparent 12%,rgba(255,255,255,0) 32%,rgba(255,255,255,.34) 46%,rgba(255,255,255,0) 59%,transparent 76%);transform:translateX(-130%);animation:rare-shimmer 1.8s ease-out .15s 1}
+.character-card.rarity-ur:after{background:linear-gradient(115deg,transparent 12%,rgba(255,218,151,0) 31%,rgba(255,223,155,.62) 45%,rgba(255,255,255,.22) 52%,transparent 68%);animation-duration:2.25s}
+@keyframes reveal-sr{0%{opacity:0;transform:translateY(22px) rotateY(70deg) scale(.78);filter:brightness(1.6)}55%{opacity:1;transform:translateY(-5px) rotateY(-8deg) scale(1.04);filter:brightness(1.25)}100%{opacity:1;transform:translateY(0) rotateY(0) scale(1);filter:brightness(1)}}
+@keyframes reveal-ssr{0%{opacity:0;transform:rotateY(100deg) scale(.58);filter:brightness(2.8) saturate(1.8)}42%{opacity:1;transform:rotateY(-14deg) scale(1.08);filter:brightness(1.8) saturate(1.5)}72%{transform:rotateY(5deg) scale(.985);filter:brightness(1.3)}100%{opacity:1;transform:rotateY(0) scale(1);filter:brightness(1)}}
+@keyframes reveal-ur{0%{opacity:0;transform:rotateY(140deg) scale(.36) rotateZ(-8deg);filter:brightness(3.5) saturate(2.1)}30%{opacity:1;transform:rotateY(-24deg) scale(1.12) rotateZ(3deg);filter:brightness(2.3) saturate(1.8)}52%{transform:rotateY(12deg) scale(.97) rotateZ(-1deg);filter:brightness(1.65)}76%{transform:rotateY(-4deg) scale(1.025);filter:brightness(1.25)}100%{opacity:1;transform:rotateY(0) scale(1);filter:brightness(1)}}
+@keyframes star-drift{0%{transform:translate3d(-3%,2%,0);filter:brightness(.85)}50%{transform:translate3d(3%,-2%,0);filter:brightness(1.6)}100%{transform:translate3d(-3%,2%,0);filter:brightness(.85)}}
+@keyframes frame-pulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes ur-constellation{0%,100%{transform:translateY(0);filter:brightness(1)}50%{transform:translateY(-7px);filter:brightness(1.8)}}
+.stage:before,.stage:after{content:"";position:absolute;pointer-events:none;z-index:0;opacity:0}
+.stage:before{top:18px;left:calc(50% - 165px);width:330px;height:420px;border:1px solid var(--rarity,#c18aff);border-radius:48%;filter:drop-shadow(0 0 12px var(--rarity,#c18aff));transform:rotate(18deg) scale(.6)}
+.stage:after{inset:5% -18%;background:radial-gradient(circle,#fff 0 1px,transparent 2px),radial-gradient(circle,var(--rarity,#c18aff) 0 1.5px,transparent 3px);background-size:47px 59px,71px 83px;mask-image:radial-gradient(ellipse,#000 5%,transparent 70%)}
+.stage.opening-rarity-r:before{opacity:.28;animation:ring-awaken .8s ease-out both}
+.stage.opening-rarity-sr:before{opacity:.55;animation:ring-awaken 1s ease-out both}
+.stage.opening-rarity-ssr:before{opacity:.82;animation:ring-awaken 1.3s ease-out both;box-shadow:0 0 24px #b481ff90,inset 0 0 22px #b481ff35}
+.stage.opening-rarity-ur:before{opacity:1;animation:ring-awaken 1.5s ease-out both;box-shadow:0 0 35px #ffcf7cbb,inset 0 0 32px #ffcf7c55}
+.stage.opening-rarity-sr:after,.stage.opening-rarity-ssr:after,.stage.opening-rarity-ur:after{opacity:.5;animation:stage-sparkles .95s ease-in-out infinite}
+.stage.opening-rarity-ssr:after{opacity:.8;animation-duration:.55s}
+.stage.opening-rarity-ur:after{opacity:1;animation-duration:.36s}
+.stage.opening-rarity-ssr .stage-glow{opacity:.55;background:#a56bff;transform:scale(1.25)}
+.stage.opening-rarity-ur .stage-glow{opacity:.78;background:#ffcf7c;transform:scale(1.45)}
+.stage.opening-rarity-sr .card-back{animation:card-charge .72s ease-in-out both;border-color:#72b6ff;box-shadow:0 0 18px #72b6ff70}
+.stage.opening-rarity-ssr .card-back{animation:card-charge .98s ease-in-out both;border-color:#c18aff;box-shadow:0 0 25px #a56bffbb,0 0 55px #a56bff66}
+.stage.opening-rarity-ur .card-back{animation:card-charge-ur 1.38s ease-in-out both;border-color:#ffcf7c;box-shadow:0 0 30px #ffcf7cdd,0 0 70px #ffcf7c88}
+.stage.opening-rarity-r .card-back{animation:card-charge .48s ease-in-out both}
+.stage.opening-rarity-ssr .back-seal{animation:seal-charge 1s ease-in-out infinite;color:#ead5ff}
+.stage.opening-rarity-ur .back-seal{animation:seal-charge .55s ease-in-out infinite;color:#fff4d4;text-shadow:0 0 12px #fff,0 0 35px #ffcf7c}
+@keyframes ring-awaken{0%{transform:rotate(18deg) scale(.22);opacity:0}45%{opacity:1}100%{transform:rotate(198deg) scale(1.14);opacity:.85}}
+@keyframes stage-sparkles{0%,100%{filter:brightness(.8);transform:scale(.96)}50%{filter:brightness(1.8);transform:scale(1.04)}}
+@keyframes card-charge{0%,100%{transform:rotateY(0) scale(1);filter:brightness(1)}50%{transform:rotateY(8deg) scale(1.025);filter:brightness(1.55)}}
+@keyframes card-charge-ur{0%,100%{transform:rotateY(0) scale(1);filter:brightness(1)}25%{transform:rotateY(-8deg) scale(1.04);filter:brightness(2)}55%{transform:rotateY(8deg) scale(.98);filter:brightness(1.45)}80%{transform:rotateY(-4deg) scale(1.035);filter:brightness(2.4)}}
+@keyframes seal-charge{0%,100%{transform:scale(.96) rotate(0);filter:brightness(1)}50%{transform:scale(1.08) rotate(8deg);filter:brightness(1.8)}}
+@media(max-width:850px){.main-nav{margin-left:-28px;margin-right:-28px;justify-content:flex-start;overflow-x:auto}.nav-tab{padding:10px 15px}.info-cards{gap:10px}}
+@media(max-width:650px){.main-nav{margin-left:-17px;margin-right:-17px;top:0;gap:6px;padding:9px 10px}.nav-tab{min-height:40px;padding:9px 12px;font-size:11px;gap:6px;border-radius:11px}.nav-tab span{font-size:13px}.info-page-heading{padding:29px 0 18px}.info-cards{grid-template-columns:1fr}.info-card{min-height:0;padding:17px}.rarity-overlay:before{inset:4px}}
+@media(prefers-reduced-motion:reduce){.app-page.active{animation:none}.stage:before,.stage:after,.rarity-overlay:before,.rarity-overlay:after{animation:none!important}}
+
+
+/* SSR+ uses the same frame and summon sequence as SSR. */
+.character-card.rarity-ssr-plus{border-color:#c18aff;box-shadow:0 0 0 1px #c18affc9,0 0 22px #a56bff8a,0 0 46px #a56bff45,0 25px 60px #0009;animation:reveal-ssr 1.12s cubic-bezier(.12,.8,.18,1) both}
+.character-card.rarity-ssr-plus .rarity-overlay{opacity:.9}
+.character-card.rarity-ssr-plus .rarity-overlay:before{inset:4px;border-width:2px;box-shadow:inset 0 0 18px #c18aff55,0 0 16px #c18aff77;animation:frame-pulse 2.3s ease-in-out infinite}
+.character-card.rarity-ssr-plus .rarity-overlay:after{opacity:.85;animation:star-drift 2.9s linear infinite}
+.character-card.rarity-ssr-plus:after{content:"";position:absolute;inset:-1px;z-index:5;pointer-events:none;background:linear-gradient(115deg,transparent 12%,rgba(255,255,255,0) 32%,rgba(255,255,255,.34) 46%,rgba(255,255,255,0) 59%,transparent 76%);transform:translateX(-130%);animation:rare-shimmer 1.8s ease-out .15s 1}
+.stage.opening-rarity-ssr-plus:before{opacity:.82;animation:ring-awaken 1.3s ease-out both;box-shadow:0 0 24px #b481ff90,inset 0 0 22px #b481ff35}
+.stage.opening-rarity-ssr-plus:after{opacity:.8;animation:stage-sparkles .55s ease-in-out infinite}
+.stage.opening-rarity-ssr-plus .stage-glow{opacity:.55;background:#a56bff;transform:scale(1.25)}
+.stage.opening-rarity-ssr-plus .card-back{animation:card-charge .98s ease-in-out both;border-color:#c18aff;box-shadow:0 0 25px #a56bffbb,0 0 55px #a56bff66}
+.stage.opening-rarity-ssr-plus .back-seal{animation:seal-charge 1s ease-in-out infinite;color:#ead5ff}
+@media(prefers-reduced-motion:reduce){.character-card.rarity-ssr-plus,.character-card.rarity-ssr-plus .rarity-overlay:before,.character-card.rarity-ssr-plus .rarity-overlay:after,.stage.opening-rarity-ssr-plus:before,.stage.opening-rarity-ssr-plus:after,.stage.opening-rarity-ssr-plus .card-back,.stage.opening-rarity-ssr-plus .back-seal{animation:none!important}}
