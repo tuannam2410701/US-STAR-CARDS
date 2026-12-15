@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d16" />
+  <meta name="color-scheme" content="dark" />
+  <title>Starry Hollywood Cards — V1.0.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/manager.css" />
+  <link rel="stylesheet" href="css/detail.css" />
+  <link rel="stylesheet" href="css/collection.css" />
+  <link rel="stylesheet" href="css/screens.css" />
+  <link rel="stylesheet" href="css/update-banner.css" />
+  <link rel="stylesheet" href="css/viewport.css" />
+  <link rel="stylesheet" href="css/rarity.css" />
+  <link rel="stylesheet" href="css/summon.css" />
+  <link rel="stylesheet" href="css/suggestions.css" />
+  <link rel="stylesheet" href="css/leaderboard.css" />
+  <link rel="stylesheet" href="css/collection-tools.css" />
+  <link rel="stylesheet" href="css/upgrade.css" />
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Starry Hollywood Cards trang chủ">
+      <span class="brand-mark">✦</span><span><strong>Starry Hollywood</strong><small>STARRY HOLLYWOOD CARDS</small></span>
+    </a>
+    <div class="top-stats">
+      <span class="stat"><span>✧</span> <b id="totalOwned">0</b><small> thẻ đã mở</small></span>
+      <span class="stat"><span>▦</span> <b id="uniqueOwned">0</b><small> / <span id="totalCards">36</span> thẻ</small></span>
+    </div>
+  </header>
+
+  <a class="skip-link" href="#mainContent">Bỏ qua đến nội dung</a>
+  <main id="mainContent">
+    <nav class="main-nav" aria-label="Điều hướng chính">
+      <button class="nav-tab active" type="button" data-page="open" aria-current="page"><span>✦</span> Mở thẻ</button>
+      <button class="nav-tab" type="button" data-page="collection"><span>▦</span> Bộ sưu tập</button>
+      <button class="nav-tab" type="button" data-page="upgrade"><span>✧</span> Nâng cấp</button>
+      <button class="nav-tab" type="button" data-page="leaderboard"><span>♛</span> Xếp hạng</button>
+      <button class="nav-tab" type="button" data-page="manager"><span>✎</span> Quản lý thẻ</button>
+      <button class="nav-tab" type="button" data-page="info"><span>☷</span> Cài đặt</button>
+    </nav>
+
+    <section class="app-page active" id="page-open" data-app-page="open">
+    <section class="hero">
+      <p class="eyebrow"><span></span> YOUR LITTLE HOLLYWOOD UNIVERSE <span></span></p>
+      <h1>Mỗi lá bài, <em>một câu chuyện.</em></h1>
+      
+    </section>
+
+    <section class="gacha-layout">
+      <aside class="side-note">
+        <div class="note-icon">★</div>
+        <h3>Ba sàn diễn</h3>
+        <p>Từ sân khấu âm nhạc, đường phố hip-hop đến thảm đỏ Hollywood — ngôi sao tiếp theo sẽ là ai?</p>
+        <div class="rarity-legend" id="rarityLegend" aria-label="Sáu bậc độ hiếm và một cấp đặc biệt"></div>
+      </aside>
+
+      <div class="stage">
+        <div class="summon-kicker" id="summonKicker" hidden aria-live="polite">
+          <span class="summon-kicker-sigil" aria-hidden="true">✧</span>
+          <span class="summon-kicker-copy"><small>CELESTIAL SUMMON</small><strong>NGHI THỨC TRIỆU HỒI</strong></span>
+          <span class="summon-kicker-count">×3</span>
+        </div>
+        <div class="stage-glow"></div>
+        <div class="card-wrap" id="cardWrap">
+          <div class="card card-back" id="cardBack" aria-label="Thẻ úp">
+            <div class="back-border"><div class="back-seal">✦<small>HOLLYWOOD</small>✦</div><div class="back-corner tl"></div><div class="back-corner tr"></div><div class="back-corner bl"></div><div class="back-corner br"></div></div>
+          </div>
+          <article class="card character-card hidden" id="characterCard">
+            <div class="rarity-overlay" aria-hidden="true"></div>
+            <div class="card-art" id="cardArt">
+              <div class="art-orbit"></div><div class="art-symbol" id="artSymbol">❀</div>
+              <div class="art-caption" id="artCaption">HOLLYWOOD COLLECTION</div>
+              <div class="portrait-initials" id="portraitInitials">SH</div>
+              <div class="art-subtitle">STARRY · HOLLYWOOD</div>
+            </div>
+            <div class="card-info">
+              <div class="card-rarity" id="cardRarity">SSR · SUPER RARE</div>
+              <h2 id="cardName">Tiêu Chiến</h2>
+              <p class="chinese-name" id="cardChinese">Pop · Hip-hop · Film</p>
+              <p class="card-movie" id="cardMovie">Bộ sưu tập chân dung</p>
+              <div class="card-meta"><span id="cardGender">Nam</span><span id="cardStyle">Ca sĩ</span></div></div>
+            <div class="card-edge"></div>
+          </article>
+        </div>
+        <p class="reveal-hint" id="revealHint">Tập trung năng lượng… ngôi sao đang chờ bạn.</p>
+        <button class="text-btn skip-batch-btn" id="skipBatchBtn" type="button" hidden>» Bỏ qua hoạt ảnh</button>
+        <div class="open-actions" aria-label="Chọn số lượng thẻ">
+          <button class="primary-btn" id="openBtn" type="button"><span>✦</span> MỞ THẺ <small>×1</small></button>
+          <button class="three-card-btn" id="openThreeBtn" type="button"><span aria-hidden="true">✦</span> MỞ 3 THẺ <small>×3</small></button>
+        </div>
+        <p class="draw-cooldown-status" id="drawCooldownStatus" role="status" aria-live="polite">Đang kiểm tra lượt mở…</p>
+        <button class="text-btn" id="againBtn" hidden>↻ Mở thêm một thẻ</button>
+        <p class="small-disclaimer">Ảnh mẫu: Wikimedia Commons · Ảnh riêng: Quản lý thẻ.</p>
+      </div>
+
+      <aside class="side-note right-note">
+        <div class="note-icon">✧</div>
+        <h3>May mắn hôm nay</h3>
+        
+        <div class="luck-meter"><div><span>Vận may</span><b id="luckLabel">Đang chờ</b></div><div class="meter-track"><span id="luckBar"></span></div></div>
+        <p class="rarity-odds" id="rarityOdds" aria-live="polite"></p>
+        
+      </aside>
+    </section>
+      <section class="batch-reveal" id="batchReveal" hidden aria-live="polite" aria-label="Kết quả nghi thức triệu hồi ba thẻ">
+        <div class="batch-experience-head">
+          <div class="batch-experience-title">
+            <p class="eyebrow left-eyebrow"><span aria-hidden="true">✦</span> CELESTIAL SUMMON <span aria-hidden="true">✦</span></p>
+            <h2>Nghi thức <em>triệu hồi</em></h2>
+            <p id="batchSummary" class="section-subtitle">Mười ngôi sao đang tìm đúng chủ nhân của mình.</p>
+          </div>
+          <button class="outline-btn batch-return-btn" id="batchCloseBtn" type="button">← Quay lại sảnh</button>
+        </div>
+        <div class="batch-spotlight" id="batchSpotlight" hidden>
+          <div class="spotlight-art-wrap">
+            <div class="spotlight-portal" aria-hidden="true"><i></i><i></i><i></i><span>✦</span></div>
+            <div class="spotlight-art" id="batchSpotlightArt">
+              <span class="spotlight-initials" id="batchSpotlightInitials">✦</span>
+              <span class="spotlight-art-tier" id="batchSpotlightTier">SP</span>
+              <span class="spotlight-art-foil" aria-hidden="true"></span>
+              <span class="spotlight-art-corner tl" aria-hidden="true"></span><span class="spotlight-art-corner tr" aria-hidden="true"></span>
+              <span class="spotlight-art-corner bl" aria-hidden="true"></span><span class="spotlight-art-corner br" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="spotlight-copy">
+            <p class="spotlight-caption"><span aria-hidden="true">✧</span> THẺ CAO NHẤT LƯỢT NÀY</p>
+            <p class="spotlight-rarity" id="batchSpotlightRarity">SP · SPECIAL</p>
+            <h3 id="batchSpotlightName">Ngôi Sao Bí Ẩn</h3>
+            <p class="spotlight-movie"><span>BỘ SƯU TẬP</span><strong id="batchSpotlightMovie">Bộ sưu tập chân dung</strong></p><p class="spotlight-copy-state" id="batchSpotlightCopy">✦ Một phiên bản mới gia nhập bộ sưu tập!</p>
+            <button class="batch-show-all-btn" id="batchShowAllBtn" type="button">Khám phá đủ 3 thẻ <span aria-hidden="true">↓</span></button>
+            
+          </div>
+        </div>
+        <div class="batch-summary-grid" id="batchSummaryStats" hidden>
+          <article class="batch-summary-stat"><span class="summary-stat-icon new-icon" aria-hidden="true">✦</span><div><small>THẺ MỚI</small><strong id="batchNewCount">0</strong></div></article>
+          <article class="batch-summary-stat"><span class="summary-stat-icon duplicate-icon" aria-hidden="true">↻</span><div><small>THẺ TRÙNG</small><strong id="batchDuplicateCount">0</strong></div></article>
+        </div>
+        <div class="batch-heading batch-results-heading" id="batchResultsHeading" hidden><div><p class="eyebrow left-eyebrow">YOUR NEW COLLECTION</p><h2>3 thẻ <em>vừa mở</em></h2></div><span class="batch-result-order">ĐÃ XẾP THEO ĐỘ HIẾM <b>↓</b></span></div>
+        <div class="batch-grid" id="batchGrid" hidden></div>
+        <div class="batch-footer-actions" id="batchFooterActions" hidden>
+          <button class="batch-secondary-action" id="batchCollectionBtn" type="button">▦ Xem bộ sưu tập</button>
+          <button class="batch-primary-action" id="batchAgainBtn" type="button">✦ Mở thêm ×3</button>
+        </div>
+      </section>
+    </section>
+
+    <section class="app-page" id="page-manager" data-app-page="manager" hidden>
+    <section class="manage-section" id="manager">
+      <div class="section-heading manage-heading">
+        <div><p class="eyebrow left-eyebrow">YOUR PERSONAL CAST</p><h2>Quản lý <em>thẻ ngôi sao</em></h2></div>
+        <button class="primary-btn manager-toggle" id="managerToggle" type="button">＋ Thêm thẻ</button>
+      </div>
+      <div class="manager-layout">
+        <form class="character-form" id="characterForm" hidden>
+          <div class="form-title-row"><h3 id="formTitle">Thêm thẻ mới</h3><button class="icon-text-btn" id="cancelEditBtn" type="button">Đóng ✕</button></div>
+          <input id="characterId" type="hidden" />
+          <div class="form-grid">
+            <div class="form-field autocomplete-field"><label for="fieldName">Tên nghệ sĩ *</label><div class="autocomplete-control"><input id="fieldName" maxlength="60" placeholder="Ví dụ: Điền Hi Vi" required aria-autocomplete="list" aria-controls="fieldNameSuggestions" aria-expanded="false" /><div class="field-suggestions" id="fieldNameSuggestions" role="listbox" aria-label="Tên nghệ sĩ đã có" hidden></div></div><small class="field-suggestion-note" id="fieldNameSuggestionNote" aria-live="polite"></small></div>
+            <label>Thể loại / lĩnh vực<input id="fieldChinese" maxlength="30" placeholder="Ví dụ: Pop · R&amp;B" /></label>
+            <div class="form-field autocomplete-field wide-field"><label for="fieldMovie">Bộ sưu tập *</label><div class="autocomplete-control"><input id="fieldMovie" maxlength="100" placeholder="Ví dụ: Pop Icons" required aria-autocomplete="list" aria-controls="fieldMovieSuggestions" aria-expanded="false" /><div class="field-suggestions" id="fieldMovieSuggestions" role="listbox" aria-label="Bộ sưu tập đã có" hidden></div></div><small class="field-suggestion-note" id="fieldMovieSuggestionNote" aria-live="polite"></small></div>
+            <div class="form-field autocomplete-field"><label for="fieldRole">Tác phẩm tiêu biểu</label><div class="autocomplete-control"><input id="fieldRole" maxlength="80" placeholder="Ví dụ: Thriller" aria-autocomplete="list" aria-controls="fieldRoleSuggestions" aria-expanded="false" /><div class="field-suggestions" id="fieldRoleSuggestions" role="listbox" aria-label="Tác phẩm đã có" hidden></div></div><small class="field-suggestion-note" id="fieldRoleSuggestionNote" aria-live="polite"></small></div>
+            <label>Giới tính<select id="fieldGender"><option value="female">Nữ</option><option value="male">Nam</option><option value="other">Khác / nhóm</option></select></label>
+            <label>Lĩnh vực *<select id="fieldStyle" required><option value="">Chọn lĩnh vực…</option><option>Ca sĩ</option><option>Rapper</option><option>Diễn viên</option><option>Khác</option></select></label>
+            <label>Độ hiếm<select id="fieldRarity" aria-label="Độ hiếm"></select></label><label class="wide-field">Ảnh đại diện của thẻ <span class="optional-label" id="imageRequiredLabel">(bắt buộc khi thêm)</span><input id="fieldPhoto" type="file" accept="image/*" /><small>Ảnh chỉ lưu trên thiết bị này.</small></label>
+          </div>
+          <div class="photo-preview-wrap"><div class="photo-preview" id="photoPreview"><span>Ảnh xem trước</span></div><p id="photoStatus">Chưa chọn ảnh.</p></div>
+          <div class="form-actions"><button class="primary-btn" type="submit" id="saveCharacterBtn">Lưu nhân vật</button><button class="secondary-btn" type="button" id="clearFormBtn">Xóa nội dung form</button></div>
+          
+        </form>
+        <div class="manager-content">
+          <div class="manager-toolbar"><div><strong id="managerCount">12 thẻ</strong></div><div class="manager-tools"><input id="managerSearch" class="manager-search" type="search" placeholder="Tìm nghệ sĩ / bộ sưu tập…" aria-label="Tìm thẻ trong danh sách" /><button class="outline-btn" id="exportBtn" type="button">↓ Sao lưu</button><button class="outline-btn" id="importBtn" type="button">↑ Khôi phục</button><input id="importFile" type="file" accept="application/json,.json" hidden /><button class="outline-btn" id="restoreDefaultsBtn" type="button">Khôi phục thẻ mẫu</button></div></div>
+
+          <details class="bulk-import-panel" id="bulkImportPanel">
+            <summary><span aria-hidden="true">⚡</span> Nhập hàng loạt từ CSV hoặc dán bảng <small>Tối đa 500 thẻ mỗi lần</small></summary>
+            <div class="bulk-import-body">
+              <p class="bulk-import-intro">Tối đa 500 thẻ/lần · Thẻ trùng được bỏ qua mặc định.</p>
+              <div class="bulk-import-actions">
+                <label class="outline-btn bulk-file-label" for="bulkImportFile">↑ Chọn tệp CSV / TSV</label>
+                <input id="bulkImportFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden />
+                <button class="outline-btn" id="downloadBulkTemplateBtn" type="button">↓ Tải mẫu CSV</button>
+              </div>
+              <label class="bulk-import-text-label" for="bulkImportText">Hoặc dán bảng từ Excel / Google Sheets
+                <textarea id="bulkImportText" rows="7" spellcheck="false" placeholder="Tên nghệ sĩ,Bộ sưu tập,Tác phẩm,Thể loại,Giới tính,Lĩnh vực,Độ hiếm,Ảnh URL&#10;Taylor Swift,Pop Icons,1989,Pop · Country,Nữ,Ca sĩ,SSR,https://…"></textarea>
+                <small>Bắt buộc: Tên nghệ sĩ, Tên bộ sưu tập · Hỗ trợ CSV/TSV · Ảnh URL tùy chọn.</small>
+              </label>
+              <div class="bulk-import-controls">
+                <button class="primary-btn" id="analyzeBulkImportBtn" type="button">Kiểm tra dữ liệu</button>
+                <label class="bulk-skip-duplicates"><input id="bulkSkipDuplicates" type="checkbox" checked /> Bỏ qua thẻ trùng thông tin</label>
+                <button class="outline-btn" id="clearBulkImportBtn" type="button">Xóa nội dung</button>
+              </div>
+              <p class="bulk-import-status" id="bulkImportStatus" role="status" aria-live="polite">Chọn tệp hoặc dán bảng rồi kiểm tra.</p>
+              <div class="bulk-import-preview" id="bulkImportPreview" hidden>
+                <div class="bulk-preview-heading"><strong id="bulkPreviewSummary">Bản xem trước</strong><small>Dòng lỗi sẽ bị bỏ qua.</small></div>
+                <div class="bulk-preview-table-wrap"><table class="bulk-preview-table"><thead><tr><th>Dòng</th><th>Nghệ sĩ / bộ sưu tập</th><th>Kiểm tra</th></tr></thead><tbody id="bulkPreviewRows"></tbody></table></div>
+                <div class="bulk-import-commit-row"><button class="primary-btn" id="commitBulkImportBtn" type="button" disabled>Nhập các thẻ hợp lệ</button><span id="bulkCommitHint">Chưa có dữ liệu sẵn sàng.</span></div>
+              </div>
+            </div>
+          </details>
+          <div class="manager-list" id="managerList"></div>
+        </div>
+      </div>
+    </section>
+
+    </section>
+
+    <section class="app-page" id="page-collection" data-app-page="collection" hidden>
+    <section class="collection-section" id="collection">
+      <div class="section-heading">
+        <div><p class="eyebrow left-eyebrow" id="collectionEyebrow">YOUR PERSONAL STAR LIBRARY</p><h2><span id="collectionTitlePrefix">Thư viện</span> <em id="collectionTitleEm">của tôi</em></h2></div>
+        <button class="reset-btn" id="resetBtn" title="Xóa tiến độ sưu tầm">↻ <span>Đặt lại</span></button>
+      </div>
+
+      <div class="collection-overview" id="collectionOverview" aria-label="Tổng quan thư viện"></div>
+
+      <div class="collection-mode-tabs" role="tablist" aria-label="Chế độ thư viện">
+        <button class="collection-mode-tab active" type="button" role="tab" data-collection-mode="library" aria-selected="true"><span aria-hidden="true">▦</span> Thư viện của tôi</button>
+        <button class="collection-mode-tab" type="button" role="tab" data-collection-mode="discover" aria-selected="false"><span aria-hidden="true">✧</span> Khám phá kho thẻ</button>
+      </div>
+
+      <div class="collection-tools collection-tools-v10 collection-search-only">
+        <label class="collection-search-wrap" for="collectionSearch"><span aria-hidden="true">⌕</span><input id="collectionSearch" type="search" placeholder="Tìm bộ sưu tập, nghệ sĩ, tác phẩm…" autocomplete="off" aria-label="Tìm trong thư viện" /></label>
+        <span class="collection-result-count" id="collectionResultCount" aria-live="polite">0 bộ sưu tập · 0 thẻ phù hợp</span>
+      </div>
+
+      <div class="empty-state" id="emptyState"><div>✧</div><h3>Thư viện còn trống</h3><p>Mở thẻ để bắt đầu.</p><button class="secondary-btn" id="emptyOpenBtn">Mở thẻ đầu tiên</button></div><div class="collection-sets" id="collectionSets"></div>
+    </section>
+    </section>
+
+
+    <section class="app-page" id="page-upgrade" data-app-page="upgrade" hidden>
+      <section class="upgrade-page-section">
+        <div class="section-heading upgrade-page-heading">
+          <div><p class="eyebrow left-eyebrow">STARRY FORGE · CARD ENHANCEMENT</p><h2>Nâng cấp <em>thẻ</em></h2></div>
+        </div>
+        <div class="upgrade-page-toolbar">
+          <label class="upgrade-card-search-wrap" for="upgradeCardSearch"><span aria-hidden="true">⌕</span><input id="upgradeCardSearch" type="search" placeholder="Tìm thẻ theo tên, bộ sưu tập, độ hiếm…" autocomplete="off" aria-label="Tìm thẻ để nâng cấp" /></label>
+          <span class="upgrade-card-count" id="upgradeCardCount">0 thẻ có thể nâng cấp</span>
+        </div>
+        <div class="upgrade-card-selector" id="upgradeCardSelector" aria-label="Chọn thẻ chính để nâng cấp"></div>
+        <div class="upgrade-no-cards" id="upgradeNoCards" hidden><span>✧</span><h3>Chưa có thẻ nào trong bộ sưu tập</h3><p>Mở thẻ để bắt đầu.</p><button class="secondary-btn" id="upgradeOpenCardsBtn" type="button">Mở thẻ</button></div>
+        <div class="upgrade-workbench" id="upgradeWorkbench" hidden>
+          <div class="upgrade-workbench-heading"><div><p class="upgrade-eyebrow">CURRENTLY SELECTED</p><h3 id="upgradeSelectedCardTitle">Chọn một thẻ</h3><p id="upgradeSelectedCardMeta">Bộ sưu tập · độ hiếm · số lượng</p></div><span class="upgrade-workbench-mark" aria-hidden="true">✦</span></div>
+          <div class="upgrade-animation-stage" id="upgradeAnimationStage" data-phase="idle" data-stars="1" aria-live="polite">
+            <div class="upgrade-animation-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="ascension-card-preview star-level-1" id="upgradePreviewCard" aria-hidden="true">
+              <img class="ascension-preview-photo" id="upgradePreviewPhoto" alt="" hidden />
+              <span class="ascension-preview-initials" id="upgradePreviewInitials">SH</span>
+              <span class="ascension-preview-foil star-level-1" id="upgradePreviewFoil"></span>
+              <span class="ascension-preview-tier" id="upgradePreviewTier">★ 1/5</span>
+              <span class="ascension-preview-stars" id="upgradePreviewStars">★</span>
+            </div>
+            <div class="upgrade-animation-sigil" id="upgradeAnimationSigil" aria-hidden="true">✧</div>
+            <div class="upgrade-animation-copy"><strong id="upgradeAnimationTitle">Tinh quang đang chờ</strong><span id="upgradeAnimationMessage">Chọn thao tác nâng sao để bắt đầu nghi thức.</span></div>
+            <span class="upgrade-animation-sparks" aria-hidden="true">✦ · ✧ · ✦</span>
+          </div>
+                  <section class="card-upgrade-panel" id="cardUpgradePanel" hidden aria-labelledby="cardUpgradeTitle">
+          <div class="upgrade-panel-heading"><p class="upgrade-eyebrow">STARRY FORGE</p><h3 id="cardUpgradeTitle">Cường hóa thẻ</h3></div>
+          <div class="upgrade-current-stats">
+            <div class="upgrade-current-stat"><span>⭐ SAO</span><strong id="upgradeStarsDisplay">1★</strong></div>
+            <div class="upgrade-current-stat"><span>✦ LEVEL</span><strong id="upgradeLevelDisplay">Lv.1</strong><small id="upgradeLevelExp">0 / 30 EXP</small><span class="upgrade-exp-track"><i id="upgradeExpFill"></i></span></div>
+          </div>
+          <section class="upgrade-subsection" aria-labelledby="upgradeStarTitle">
+            <div class="upgrade-subsection-heading"><h4 id="upgradeStarTitle">⭐ Nâng sao</h4><span class="upgrade-pill">Có thể trượt</span></div>
+            <p class="upgrade-description" id="upgradeStarRule">Mỗi lần thử có tỉ lệ cố định; phôi vẫn mất khi thất bại.</p>
+            <button class="primary-btn upgrade-action-btn" id="upgradeStarBtn" type="button">Đập sao</button>
+          </section>
+          <section class="upgrade-subsection" aria-labelledby="upgradeLevelTitle">
+            <div class="upgrade-subsection-heading"><h4 id="upgradeLevelTitle">⬆ Nâng level</h4><span class="upgrade-pill safe">Không trượt</span></div>
+            
+            <label class="upgrade-search-wrap" for="upgradeFodderSearch"><span aria-hidden="true">⌕</span><input id="upgradeFodderSearch" type="search" placeholder="Tìm thẻ làm phôi…" autocomplete="off" /></label>
+            <div class="upgrade-fodder-list" id="upgradeFodderList" aria-label="Chọn thẻ làm phôi"></div>
+            <div class="upgrade-level-footer"><div><small>EXP phôi đã chọn</small><strong id="upgradeSelectedExp">0 EXP</strong><span id="upgradeLevelSummary">Chọn thẻ làm phôi để tiếp tục.</span></div><button class="primary-btn upgrade-action-btn" id="upgradeLevelBtn" type="button" disabled>Nâng level</button></div>
+          </section>
+          
+        </section>
+
+        </div>
+
+        <section class="effect-lab" id="effectLab" aria-labelledby="effectLabTitle">
+          <div class="effect-lab-heading"><div>
+            <p class="eyebrow left-eyebrow">CINEMATIC WORKSHOP · PREVIEW ONLY</p>
+            <h3 id="effectLabTitle">Phòng thử <em>hiệu ứng</em></h3>
+            
+          </div><span class="effect-lab-stamp" aria-hidden="true">✦ LAB</span></div>
+          <div class="effect-lab-controls">
+            <label for="effectLabRarity">Độ hiếm triệu hồi
+              <select id="effectLabRarity">
+                <option value="R">R · Hiếm</option><option value="SR">SR · Siêu hiếm</option>
+                <option value="SSR">SSR · Siêu hiếm</option><option value="SSR+">SSR+ · Siêu hiếm+</option>
+                <option value="UR" selected>UR · Cực hiếm</option><option value="SP">SP · Đặc biệt</option>
+              </select>
+            </label>
+            <label for="effectLabStars">Cấp sao muốn xem
+              <select id="effectLabStars"><option value="2">2★</option><option value="3">3★</option><option value="4">4★</option><option value="5" selected>5★ · Tối đa</option></select>
+            </label>
+            <div class="effect-lab-actions">
+              <button class="effect-lab-button primary" id="effectLabSummonBtn" type="button">✦ Thử triệu hồi</button>
+              <button class="effect-lab-button secondary" id="effectLabUpgradeBtn" type="button">★ Thử nâng sao</button>
+            </div>
+          </div>
+          <p class="effect-lab-status" id="effectLabStatus" role="status" aria-live="polite">Mô phỏng · Không tiêu hao vé hoặc thẻ.</p>
+          <div class="stage effect-lab-stage" id="effectLabStage" data-lab-phase="idle" data-lab-stars="1" aria-label="Khu vực xem trước hoạt ảnh">
+            <div class="stage-glow"></div><div class="card-wrap effect-lab-card-wrap">
+              <div class="card card-back effect-lab-card-back" id="effectLabCardBack" aria-label="Mặt sau thẻ xem trước">
+                <div class="back-border"><div class="back-seal">✦<small>HOLLYWOOD</small>✦</div><div class="back-corner tl"></div><div class="back-corner tr"></div><div class="back-corner bl"></div><div class="back-corner br"></div></div>
+              </div>
+              <article class="card character-card effect-lab-character-card hidden" id="effectLabCharacterCard" aria-label="Thẻ xem trước hiệu ứng">
+                <div class="rarity-overlay" aria-hidden="true"></div>
+                <div class="card-art effect-lab-card-art" id="effectLabCardArt"><div class="art-orbit"></div><div class="art-symbol">✧</div><div class="art-caption">STARRY PREVIEW</div><div class="portrait-initials">SH</div><div class="art-subtitle">STARRY · HOLLYWOOD</div></div>
+                <div class="card-info"><div class="card-rarity" id="effectLabTierLabel">UR · ULTRA RARE</div><h2 id="effectLabCardName">Thẻ xem thử</h2><p class="chinese-name">Starry Hollywood</p><p class="card-movie">Cinematic effect preview</p><div class="card-meta"><span>Mô phỏng</span><span>Không tiêu hao</span></div></div>
+                <div class="card-edge"></div><span class="effect-lab-star-badge" id="effectLabStarBadge">★ 1/5</span>
+              </article>
+            </div><p class="reveal-hint effect-lab-hint" id="effectLabHint">Hiệu ứng sẽ xuất hiện tại đây.</p>
+          </div>
+        </section>
+      </section>
+    </section>
+
+    <section class="app-page" id="page-leaderboard" data-app-page="leaderboard" hidden>
+      <section class="leaderboard-section" id="leaderboard">
+        <div class="section-heading leaderboard-page-heading">
+          <div><p class="eyebrow left-eyebrow">STARRY STAR RANKING</p><h2>Bảng xếp hạng <em>ngôi sao</em></h2></div>
+          <div class="leaderboard-total"><span>✦</span><strong id="leaderboardActorCount">0</strong><small id="leaderboardCountLabel">nghệ sĩ</small></div>
+        </div>
+        <label class="leaderboard-search-wrap" for="leaderboardSearch"><span aria-hidden="true">⌕</span><input id="leaderboardSearch" type="search" placeholder="Tìm nghệ sĩ…" autocomplete="off" aria-label="Tìm nghệ sĩ trong bảng xếp hạng" /></label>
+        <div class="leaderboard-controls">
+          <div class="leaderboard-control-group" id="leaderboardGenderControls" role="group" aria-label="Phạm vi xếp hạng nghệ sĩ">
+            <button class="leaderboard-chip active" type="button" data-rank-gender="all" aria-pressed="true">✦ Tổng thể</button>
+            <button class="leaderboard-chip" type="button" data-rank-gender="female" aria-pressed="false">✿ Nghệ sĩ nữ</button>
+            <button class="leaderboard-chip" type="button" data-rank-gender="male" aria-pressed="false">✧ Nghệ sĩ nam</button>
+          </div>
+        </div>
+        <div class="leaderboard-rules" id="leaderboardRules" aria-live="polite">Điểm nghệ sĩ: 1 bộ sưu tập = P; từ 2 bộ sưu tập = P/N + N×hệ số. Điểm thẻ: R 3 · SR 5 · SSR 8 · SSR+ 11 · UR 15 · SP 20.</div>
+        <div class="leaderboard-podium" id="leaderboardPodium" aria-label="Ba vị trí dẫn đầu"></div>
+        <p class="leaderboard-band-label leaderboard-top-ten-label" id="leaderboardTopTenLabel" hidden>TOP 10 · HẠNG 4–10</p>
+        <ol class="leaderboard-list" id="leaderboardList" aria-label="Bảng xếp hạng"></ol>
+        <div class="leaderboard-empty" id="leaderboardEmpty" hidden>
+          <span class="leaderboard-empty-star" aria-hidden="true">✧</span>
+          <h3 id="leaderboardEmptyTitle">Chưa có đủ dữ liệu xếp hạng</h3>
+          <p id="leaderboardEmptyText">Chưa có dữ liệu xếp hạng.</p>
+          <button class="secondary-btn" id="leaderboardAddCardsBtn" type="button">＋ Thêm / cập nhật thẻ</button>
+        </div>
+      </section>
+    </section>
+
+    <section class="app-page" id="page-info" data-app-page="info" hidden>
+      <section class="info-page-heading">
+        <p class="eyebrow left-eyebrow">STARRY ARCHIVE</p>
+        <h2>Cài đặt</h2>
+        
+      </section>
+      <section class="info-card ui-preferences-card" aria-labelledby="uiPreferencesTitle">
+        <span>08</span><h3 id="uiPreferencesTitle">Tùy chỉnh giao diện</h3>
+        
+        <div class="ui-preferences-controls">
+          <label for="uiThemeSelect">Bảng màu</label>
+          <select id="uiThemeSelect"><option value="classic">Tinh quang vàng</option><option value="rose">Hoa hồng</option><option value="ocean">Đại dương</option><option value="jade">Ngọc bích</option><option value="violet">Tím thiên hà</option></select>
+          <label for="uiDensitySelect">Mật độ thẻ</label>
+          <select id="uiDensitySelect"><option value="comfortable">Thoáng</option><option value="compact">Gọn</option></select>
+          <div class="ui-preferences-actions"><button type="button" class="primary-btn" id="saveUiPrefsBtn">Lưu giao diện</button><button type="button" class="outline-btn" id="resetUiPrefsBtn">Đặt mặc định</button></div>
+          <p class="ui-preferences-note" id="uiPreferencesNote" aria-live="polite"></p>
+        </div>
+      </section>
+      <details class="credits-section">
+    <summary>✦ Ảnh &amp; ghi chú nội dung</summary>
+    <p>Thẻ mẫu không dùng ảnh người thật: mỗi thẻ hiển thị chữ cái đầu và màu theo lĩnh vực. Tên ca sĩ, rapper, diễn viên và tác phẩm chỉ mang tính tham khảo, trò chơi này là dự án người hâm mộ, không liên kết hay được bảo trợ bởi các nghệ sĩ nêu tên.</p>
+    <p>Bạn có thể gắn ảnh của riêng mình cho thẻ ở mục Quản lý thẻ; ảnh chỉ lưu trên thiết bị này. Hãy chỉ dùng ảnh bạn có quyền sử dụng.</p>
+      </details>
+    </section>
+  </main>
+  <footer><span>STARRY HOLLYWOOD CARDS</span><span>Made for movie &amp; music lovers <b>✦</b></span></footer>
+
+  <dialog class="character-dialog" id="characterDetailDialog" aria-labelledby="detailName">
+    <div class="detail-dialog-inner">
+      <div class="detail-visual" id="detailVisual">
+        <img id="detailPhoto" alt="" hidden />
+        <span class="detail-star-art-overlay" id="detailStarArtOverlay" aria-hidden="true"></span>
+        <span class="detail-initials" id="detailInitials">SH</span>
+        <span class="detail-visual-label">STARRY · CHARACTER FILE</span>
+      </div>
+      <div class="detail-content">
+        <button class="detail-close" id="detailCloseBtn" type="button" aria-label="Đóng chi tiết">✕</button>
+        <p class="detail-eyebrow">HỒ SƠ PHIÊN BẢN THẺ</p>
+        <p class="detail-rarity" id="detailRarity">SSR · SUPER RARE</p>
+        <h2 id="detailName">Tên nhân vật</h2>
+        <p class="detail-chinese" id="detailChinese"></p>
+        <div class="detail-tags"><span id="detailGender"></span><span id="detailStyle"></span></div>
+        <div class="detail-profile-navigation" aria-label="Đi đến hồ sơ liên quan">
+          <button type="button" class="outline-btn" id="detailOpenMovieBtn">▣ Xem trang bộ sưu tập</button>
+          <button type="button" class="outline-btn" id="detailOpenActorBtn">✦ Hồ sơ nghệ sĩ</button>
+        </div>
+        <div class="detail-film-info"><p><span>Bộ sưu tập</span><strong id="detailMovie"></strong></p><p><span>Tác phẩm</span><strong id="detailRole"></strong></p></div><section class="detail-relations" id="detailRelations" aria-labelledby="detailRelationsTitle">
+          <div class="detail-relations-intro"><p class="detail-relations-eyebrow">STARRY CONNECTIONS</p><h3 id="detailRelationsTitle">Mối liên kết</h3></div>
+          <div class="detail-relation-groups" id="detailRelationGroups"></div>
+        </section>
+        <div class="detail-owned"><span>Đã sở hữu</span><strong id="detailCount">×1</strong></div>
+        <button class="primary-btn detail-upgrade-btn" id="detailUpgradeBtn" type="button" hidden>✧ Nâng cấp thẻ này</button>
+        <button class="primary-btn detail-favorite-btn" id="detailFavoriteBtn" type="button">♡ Thêm yêu thích</button>
+        <button class="outline-btn danger-btn detail-delete-btn" id="detailDeleteBtn" type="button">⌫ Xóa thẻ vĩnh viễn</button>
+        <p class="detail-hint" id="detailHint">Hồ sơ này được đồng bộ với thẻ trong bộ sưu tập của bạn.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="library-profile-dialog" id="libraryProfileDialog" aria-labelledby="libraryProfileTitle">
+    <div class="library-profile-shell">
+      <header class="library-profile-dialog-header">
+        <button class="library-profile-back" id="libraryProfileBackBtn" type="button" hidden>← Quay lại hồ sơ thẻ</button>
+        <span class="library-profile-kicker">STARRY · STAR LIBRARY</span>
+        <button class="detail-close library-profile-close" id="libraryProfileCloseBtn" type="button" aria-label="Đóng trang thư viện">✕</button>
+      </header>
+      <div class="library-profile-content" id="libraryProfileContent"></div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/config.js"></script>
+  <script src="data/characters.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/rarity.js"></script>
+  <script src="js/gacha.js"></script>
+  <script src="js/collection.js"></script>
+  <script src="js/library.js"></script>
+  <script src="js/upgrade.js"></script>
+  <script src="js/detail.js"></script>
+  <script src="js/leaderboard.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/manager.js"></script>
+  <script src="js/bulk-import.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>
