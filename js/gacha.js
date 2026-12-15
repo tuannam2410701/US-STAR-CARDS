@@ -195,7 +195,7 @@ function openThreeCards(){
     const card=weightedRandom();if(!card)continue;
     pulled.push(card);recordPityResult(card.rarity);
   }
-  const completionBefore=new Map([...new Set(pulled.map(card=>normalizedSearchKey(card.movie)))].map(key=>{const movieName=pulled.find(card=>normalizedSearchKey(card.movie)===key)?.movie||key;const snapshot=movieCompletionSnapshot(movieName);return [snapshot.key,snapshot.complete];}));
+  const completionBefore=new Map([...new Set(pulled.map(card=>normalizedSearchKey(card.name)))].map(key=>{const artistName=pulled.find(card=>normalizedSearchKey(card.name)===key)?.name||key;const snapshot=movieCompletionSnapshot(artistName);return [snapshot.key,snapshot.complete];}));
   let rewardedMovies=[];
   if(!pulled.length){buttons.forEach(button=>{if(button)button.disabled=false;});$("summonKicker").hidden=true;$("skipBatchBtn").hidden=true;updateDrawControls();return;}
   if(!consumeTickets(3)){drawAnimationInProgress=false;updateDrawControls();return;}
