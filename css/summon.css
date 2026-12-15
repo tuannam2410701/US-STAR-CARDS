@@ -176,3 +176,12 @@
 @keyframes result-ur-frame{0%,100%{filter:brightness(.9);box-shadow:inset 0 0 18px #ffca7528,0 0 10px #ffca7550}50%{filter:brightness(1.25);box-shadow:inset 0 0 28px #ffca7544,0 0 22px #ffca75bb}}
 @keyframes result-sp-frame{0%,100%{filter:brightness(.88);box-shadow:inset 0 0 18px #ff85d433,0 0 12px #ff85d477}50%{filter:brightness(1.35);box-shadow:inset 0 0 32px #ff85d466,0 0 26px #ff85d4cc,0 0 38px #a66bff55}}
 @media(prefers-reduced-motion:reduce){.batch-card.rarity-ur,.batch-card.rarity-ur::before,.batch-card.rarity-ur::after,.batch-card.rarity-ur .batch-starfield,.batch-card.rarity-sp,.batch-card.rarity-sp::before,.batch-card.rarity-sp::after,.batch-card.rarity-sp .batch-starfield{animation:none!important}}
+
+/* Playback controls for the currently revealed card */
+.card-audio-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px auto 2px;min-height:38px}
+.card-audio-controls[hidden]{display:none}
+.card-audio-toggle{border:1px solid #d7b87888;border-radius:999px;padding:9px 18px;background:linear-gradient(135deg,#342b24,#171923);color:#f6d99d;font:600 .86rem "DM Sans",sans-serif;cursor:pointer;box-shadow:0 5px 18px #0004;transition:transform .18s ease,border-color .18s ease}
+.card-audio-toggle:hover:not(:disabled){transform:translateY(-1px);border-color:#f6d99d}
+.card-audio-toggle:disabled{opacity:.5;cursor:not-allowed}
+.card-audio-label{color:#b9a98c;font-size:.76rem;letter-spacing:.08em;text-transform:uppercase}
+@media(max-width:600px){.card-audio-controls{gap:8px}.card-audio-toggle{padding:9px 15px}}
