@@ -146,6 +146,7 @@ function resetBatchExperience(){
 }
 function openCard(){
   if(!canStartDraw(1))return;
+  stopCardAudio();
   if(!characters.length){showToast("Kho thẻ đang trống. Hãy thêm thẻ hoặc khôi phục thẻ mẫu.");return;}
   resetBatchExperience();
   const btn=$("openBtn"),threeBtn=$("openThreeBtn");btn.disabled=true;if(threeBtn)threeBtn.disabled=true;$("againBtn").hidden=true;
@@ -193,6 +194,7 @@ function renderBatchSpotlight(card,result){
 }
 function openThreeCards(){
   if(!canStartDraw(3))return;
+  stopCardAudio();
   if(!characters.length){showToast("Kho thẻ đang trống. Hãy thêm thẻ hoặc khôi phục thẻ mẫu.");return;}
   resetBatchExperience();
   const buttons=[$("openBtn"),$("openThreeBtn")];buttons.forEach(button=>{if(button)button.disabled=true;});
@@ -245,6 +247,7 @@ function openThreeCards(){
     heroCommitted=true;
     $("cardBack").classList.remove("charging");stage.classList.remove(...openingClasses,"batch-summoning");
     const bestInfo=displayMainCard(highlight),firstResult=results[0];
+    playCardAudio(highlight);
     $("revealHint").textContent="Cao nhất: "+highlight.rarity+" · "+highlight.name;
     // Hold the central card reveal briefly, then transition to the full results scene.
     for(const card of orderedPulled)state.owned[card.id]=(Number(state.owned[card.id])||0)+1;
@@ -297,6 +300,7 @@ function renderBatchResults(results){
   }
 }
 function closeBatchExperience(){
+  stopCardAudio();
   resetBatchExperience();$("page-open").scrollTop=0;showAppPage("open");
   $("revealHint").textContent="Tập trung năng lượng… ngôi sao đang chờ bạn.";
 }

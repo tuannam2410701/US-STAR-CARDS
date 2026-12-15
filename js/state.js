@@ -28,6 +28,21 @@ let cachedEditPhoto = null;
 let pendingAudioData = null;
 let audioRemoved = false;
 let dbPromise = null;
+let activeCardAudio = null;
+function stopCardAudio(){
+  if(activeCardAudio){activeCardAudio.pause();activeCardAudio.currentTime=0;activeCardAudio=null;}
+}
+function playCardAudio(card){
+  stopCardAudio();
+  if(!card?.audioData)return;
+  const audio=new Audio(card.audioData);
+  activeCardAudio=audio;
+  audio.addEventListener("ended",()=>{if(activeCardAudio===audio)activeCardAudio=null;},{once:true});
+  audio.play().catch(error=>{
+    if(activeCardAudio===audio)activeCardAudio=null;
+    console.info("Trình duyệt chưa cho phép tự phát âm thanh:",error);
+  });
+}
 let currentDetailId = null;
 let currentUpgradeId = null;
 let upgradeAttemptInProgress = false;

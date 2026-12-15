@@ -2,8 +2,6 @@
 
 */
 
-let activeCardAudio=null;
-function stopCardAudio(){if(activeCardAudio){activeCardAudio.pause();activeCardAudio.currentTime=0;activeCardAudio=null;}}
 function showCharacterDetails(id,allowUnowned=false){
   const card=characters.find(item=>item.id===id);if(!card||(!allowUnowned&&!(state.owned[id]>0)))return;
   stopCardAudio();currentDetailId=id;const dialog=$("characterDetailDialog"),visual=$("detailVisual"),photo=$("detailPhoto"),initials=$("detailInitials");const info=rarityInfo[card.rarity]||rarityInfo.R;visual.classList.remove(...Object.values(rarityInfo).map(item=>"rarity-"+item.effect));visual.classList.add("rarity-"+info.effect);visual.style.setProperty("--rarity",info.color);
@@ -34,7 +32,7 @@ function showCharacterDetails(id,allowUnowned=false){
   $("detailHint").textContent=isOwned?"Hồ sơ này được đồng bộ với thẻ trong bộ sưu tập của bạn.":"Đây là hồ sơ xem trước từ mạng lưới liên kết; bạn chưa sở hữu thẻ này.";
   renderCharacterRelations(card);
   if(typeof dialog.showModal==="function"){if(!dialog.open)dialog.showModal();}else dialog.setAttribute("open","");
-  if(card.audioData){activeCardAudio=new Audio(card.audioData);activeCardAudio.play().catch(error=>console.info("Trình duyệt chưa cho phép tự phát âm thanh:",error));activeCardAudio.addEventListener("ended",()=>{activeCardAudio=null;},{once:true});}
+  playCardAudio(card);
 }
 function closeCharacterDetails(){stopCardAudio();const dialog=$("characterDetailDialog");if(typeof dialog.close==="function"&&dialog.open)dialog.close();else dialog.removeAttribute("open");currentDetailId=null;}
 function toggleFavorite(id){state.favorites=state.favorites.includes(id)?state.favorites.filter(item=>item!==id):[...state.favorites,id];saveState();renderCollection();if($("characterDetailDialog").open&&currentDetailId===id)showCharacterDetails(id);}
