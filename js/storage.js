@@ -63,8 +63,40 @@ async function persistManagerData(){
   try{await dbPut("managerData",managerData);return true;}
   catch(error){console.error(error);showToast("Không lưu được thẻ/ảnh. Hãy kiểm tra dung lượng trình duyệt.");return false;}
 }
+function enforceUniqueSingerSpecialRarity(){
+  const cards=baseCharacters
+    .filter(card=>!managerData.hidden.includes(card.id)&&!managerData.deleted.includes(card.id))
+    .map(base=>({...normalizeCard({...base,...(managerData.overrides[base.id]||{})},base),_base:true}))
+    .concat(managerData.custom.map(card=>({...normalizeCard(card),_base:false})));
+  const groups=new Map();
+  for(const card of cards){
+    if(!normalizedSearchKey(card.style).includes("ca si"))continue;
+    const key=normalizedSearchKey(card.name);if(!key)continue;
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(card);
+  }
+  let changed=false;
+  for(const group of groups.values()){
+    const maxYear=Math.max(0,...group.map(card=>/^\\d{4}$/.test(String(card.photoYear||""))?Number(card.photoYear):0));
+    const candidates=group.filter(card=>maxYear>0&&Number(card.photoYear)===maxYear);
+    const winner=candidates.find(card=>card.rarity==="SSR")||candidates[0]||null;
+    for(const card of group){
+      const nextRarity=card===winner?"SSR":(card.rarity==="SSR"?"R":card.rarity);
+      if(card.rarity===nextRarity)continue;
+      if(card._base)managerData.overrides[card.id]={...(managerData.overrides[card.id]||{}),rarity:nextRarity};
+      else{
+        const index=managerData.custom.findIndex(item=>item.id===card.id);
+        if(index>=0)managerData.custom[index]={...managerData.custom[index],rarity:nextRarity};
+      }
+      changed=true;
+    }
+  }
+  return changed;
+}
 function rebuildCharacters(){
+  const rarityChanged=enforceUniqueSingerSpecialRarity();
   characters=baseCharacters.filter(card=>!managerData.hidden.includes(card.id)&&!managerData.deleted.includes(card.id)).map(base=>normalizeCard({...base,...(managerData.overrides[base.id]||{})},base)).concat(managerData.custom.map(card=>normalizeCard(card)));
+  if(rarityChanged)persistManagerData();
   const activeIds=new Set(characters.map(card=>card.id));let changed=false;
   for(const id of Object.keys(state.owned)){if(!activeIds.has(id)){delete state.owned[id];changed=true;}}
   const favoriteCount=state.favorites.length;state.favorites=state.favorites.filter(id=>activeIds.has(id));if(state.favorites.length!==favoriteCount)changed=true;
