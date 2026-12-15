@@ -22,7 +22,7 @@ function editCharacter(id){
   for(const fieldId of ["fieldName","fieldMovie","fieldRole"]){const config=AUTOCOMPLETE_CONFIG[fieldId];if(config){closeAutocomplete(fieldId);const note=$(config.noteId);note.textContent="";note.classList.remove("has-match");}}
   $("fieldGender").value=card.gender||"female";
   $("fieldStyle").value=card.style||"";
-  $("fieldRarity").value=card.rarity||"SR";$("fieldPhoto").value="";$("fieldAudio").value="";
+  $("fieldRarity").value=card.rarity||"R";$("fieldPhoto").value="";$("fieldAudio").value="";
   $("formTitle").textContent="Sửa thẻ: "+card.name;$("saveCharacterBtn").textContent="Lưu thay đổi";$("imageRequiredLabel").textContent="(để trống nếu giữ ảnh hiện tại)";$("photoStatus").textContent=card.photo?"Đang dùng ảnh của thẻ này. Chọn ảnh mới nếu muốn thay.":"Chưa có ảnh; bạn có thể thêm ở đây.";
   buildPreview(card.photo,card.name);
   if(card.audioData){$("audioPreview").src=card.audioData;$("audioPreviewWrap").hidden=false;$("audioStatus").textContent="Đang dùng: "+(card.audioName||"Âm thanh đã lưu");}
@@ -42,7 +42,7 @@ function renderManagerList(){
     if(card.photo){const img=document.createElement("img");img.src=card.photo;img.alt="";img.loading="lazy";img.onerror=()=>{img.remove();thumb.textContent=card.initials||"✦";};thumb.appendChild(img);}else thumb.textContent=card.initials||"✦";
     const detail=document.createElement("div");detail.className="manager-item-detail";
     const title=document.createElement("strong");title.textContent=card.name;
-    const meta=document.createElement("small");meta.textContent=[card.movie,card.role,card.chinese,card.rarity,displayStyleLabel(card.style)].filter(Boolean).join(" · ");
+    const meta=document.createElement("small");meta.textContent=[card.movie,card.role,card.chinese,card.rarity==="SSR"?"Đặc biệt":"Bình thường",displayStyleLabel(card.style)].filter(Boolean).join(" · ");
     const status=document.createElement("span");status.className="manager-status";status.textContent=card._hidden?"Đang ẩn":(card._builtIn?"Thẻ mẫu":"Thẻ của bạn");detail.append(title,meta,status);
     const actions=document.createElement("div");actions.className="manager-item-actions";
     const edit=document.createElement("button");edit.className="outline-btn compact-btn";edit.type="button";edit.textContent="Sửa";edit.addEventListener("click",()=>editCharacter(card.id));actions.appendChild(edit);
