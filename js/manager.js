@@ -8,7 +8,7 @@ function buildPreview(photo,label){
   const img=document.createElement("img");img.src=photo;img.alt=label||"Ảnh xem trước";img.onerror=()=>{preview.innerHTML="";const span=document.createElement("span");span.textContent="Không tải được ảnh xem trước";preview.appendChild(span);};preview.appendChild(img);
 }
 function clearCharacterForm(){
-  $("characterForm").reset();$("characterId").value="";$("fieldStyle").querySelectorAll("option[data-legacy-style]").forEach(option=>option.remove());$("fieldStyle").value="";$("fieldRarity").value="SSR";editingId=null;pendingPhotoData=null;cachedEditPhoto=null;pendingAudioData=null;audioRemoved=false;
+  $("characterForm").reset();$("characterId").value="";$("fieldStyle").value="";$("fieldRarity").value="R";editingId=null;pendingPhotoData=null;cachedEditPhoto=null;pendingAudioData=null;audioRemoved=false;
   for(const fieldId of ["fieldName","fieldMovie","fieldRole"]){
     const config=AUTOCOMPLETE_CONFIG[fieldId];if(config){closeAutocomplete(fieldId);const note=$(config.noteId);note.textContent="";note.classList.remove("has-match");}
   }
@@ -18,15 +18,10 @@ function startAddCharacter(){clearCharacterForm();$("characterForm").hidden=fals
 function editCharacter(id){
   const card=getAnyCharacter(id);if(!card)return;
   editingId=id;cachedEditPhoto=card.photo||null;pendingPhotoData=null;pendingAudioData=null;audioRemoved=false;
-  $("characterId").value=id;$("fieldName").value=card.name||"";$("fieldChinese").value=card.chinese||"";$("fieldMovie").value=card.movie||"Bộ sưu tập chân dung";$("fieldRole").value=card.role||"";
+  $("characterId").value=id;$("fieldName").value=card.name||"";$("fieldChinese").value=card.chinese||"";$("fieldMovie").value=card.movie||"";$("fieldRole").value=card.role||"";
   for(const fieldId of ["fieldName","fieldMovie","fieldRole"]){const config=AUTOCOMPLETE_CONFIG[fieldId];if(config){closeAutocomplete(fieldId);const note=$(config.noteId);note.textContent="";note.classList.remove("has-match");}}
   $("fieldGender").value=card.gender||"female";
-  const styleSelect=$("fieldStyle");styleSelect.querySelectorAll("option[data-legacy-style]").forEach(option=>option.remove());
-  const savedStyle=card.style||"";
-  if(savedStyle&&!Array.from(styleSelect.options).some(option=>option.value===savedStyle)){
-    const legacyOption=document.createElement("option");legacyOption.value="__legacy__:"+savedStyle;legacyOption.textContent=savedStyle+" (dữ liệu cũ · cần phân loại)";legacyOption.dataset.legacyStyle="true";styleSelect.appendChild(legacyOption);
-  }
-  styleSelect.value=Array.from(styleSelect.options).some(option=>option.value===savedStyle)?savedStyle:(savedStyle?"__legacy__:"+savedStyle:"");
+  $("fieldStyle").value=card.style||"";
   $("fieldRarity").value=card.rarity||"SR";$("fieldPhoto").value="";$("fieldAudio").value="";
   $("formTitle").textContent="Sửa thẻ: "+card.name;$("saveCharacterBtn").textContent="Lưu thay đổi";$("imageRequiredLabel").textContent="(để trống nếu giữ ảnh hiện tại)";$("photoStatus").textContent=card.photo?"Đang dùng ảnh của thẻ này. Chọn ảnh mới nếu muốn thay.":"Chưa có ảnh; bạn có thể thêm ở đây.";
   buildPreview(card.photo,card.name);
@@ -110,7 +105,6 @@ $("clearFormBtn").addEventListener("click",()=>{if(editingId)editCharacter(editi
 $("managerSearch").addEventListener("input",renderManagerList);
 const AUTOCOMPLETE_CONFIG={
   fieldName:{suggestionId:"fieldNameSuggestions",noteId:"fieldNameSuggestionNote",label:"nghệ sĩ",value:card=>card.name,meta:card=>[card.movie,card.role].filter(Boolean).join(" · ")},
-  fieldMovie:{suggestionId:"fieldMovieSuggestions",noteId:"fieldMovieSuggestionNote",label:"bộ sưu tập",value:card=>card.movie,meta:card=>card.name+(card.role?" · "+card.role:"")},
   fieldRole:{suggestionId:"fieldRoleSuggestions",noteId:"fieldRoleSuggestionNote",label:"tác phẩm",value:card=>card.role,meta:card=>card.name+" · "+card.movie}
 };
 function getAutocompleteEntries(fieldId){
@@ -138,7 +132,7 @@ function renderAutocomplete(fieldId){
     .slice(0,6);
   if(exact){
     note.classList.add("has-match");
-    note.textContent=fieldId==="fieldName"?`Đã có ${exact.count} thẻ dùng tên này. Có thể chọn gợi ý để điền nhanh hoặc tiếp tục tạo thẻ khác.`:fieldId==="fieldMovie"?`Đã có ${exact.count} thẻ trong bộ sưu tập này; nghệ sĩ cùng bộ sưu tập sẽ được liên kết tự động.`:`Tên tác phẩm này đã xuất hiện ở ${exact.count} thẻ.`;
+    note.textContent=fieldId==="fieldName"?`Đã có ${exact.count} thẻ dùng tên này. Có thể chọn gợi ý để điền nhanh hoặc tiếp tục tạo thẻ khác.`:fieldId==="fieldMovie"?`Đã có ${exact.count} thẻ gắn với năm sinh này.`:`Tên tác phẩm này đã xuất hiện ở ${exact.count} thẻ.`;
   }
   for(const entry of matches){
     const button=document.createElement("button");button.type="button";button.className="field-suggestion";button.setAttribute("role","option");button.setAttribute("aria-selected","false");
@@ -189,14 +183,15 @@ $("removeAudioBtn").addEventListener("click",()=>{
 });
 $("characterForm").addEventListener("submit",async event=>{
   event.preventDefault();
-  const name=titleCaseName($("fieldName").value),movie=titleCaseName($("fieldMovie").value),role=titleCaseName($("fieldRole").value),style=$("fieldStyle").value;
-  $("fieldName").value=name;$("fieldMovie").value=movie;$("fieldRole").value=role;
-  if(!name||!movie){showToast("Hãy nhập tên nghệ sĩ và tên bộ sưu tập.");return;}
-  if(!style||style.startsWith("__legacy__:")){showToast("Thẻ này chưa có lĩnh vực hợp lệ. Hãy chọn Ca sĩ, Rapper, Diễn viên hoặc Khác.");return;}
+  const name=titleCaseName($("fieldName").value),movie=String($("fieldMovie").value||"").trim(),role=titleCaseName($("fieldRole").value),style=titleCaseName($("fieldStyle").value);
+  $("fieldName").value=name;$("fieldMovie").value=movie;$("fieldRole").value=role;$("fieldStyle").value=style;
+  if(!name){showToast("Hãy nhập tên nghệ sĩ.");return;}
+  if(movie&&!/^\\d{4}$/.test(movie)){showToast("Năm sinh cần gồm 4 chữ số, hoặc để trống nếu chưa rõ.");return;}
+  if(!style){showToast("Hãy nhập lĩnh vực của nghệ sĩ.");return;}
   if(!editingId&&!pendingPhotoData){showToast("Hãy chọn ảnh đại diện khi thêm thẻ mới.");return;}
   if(!editingId){
-    const sameCard=characters.some(card=>normalizedSearchKey(card.name)===normalizedSearchKey(name)&&normalizedSearchKey(card.movie)===normalizedSearchKey(movie)&&normalizedSearchKey(card.role)===normalizedSearchKey(role)&&String(card.rarity||"")===String($("fieldRarity").value||""));
-    if(sameCard&&!confirm(`Đã có thẻ ${name} · ${movie}${role?" · "+role:""} · ${$("fieldRarity").value}. Bạn vẫn muốn thêm một thẻ trùng thông tin?`))return;
+    const sameCard=characters.some(card=>normalizedSearchKey(card.name)===normalizedSearchKey(name)&&String(card.movie||"")===movie&&normalizedSearchKey(card.role)===normalizedSearchKey(role)&&String(card.rarity||"")===String($("fieldRarity").value||""));
+    if(sameCard&&!confirm(`Đã có thẻ ${name}${movie?" · "+movie:""}${role?" · "+role:""} · ${$("fieldRarity").value}. Bạn vẫn muốn thêm một thẻ trùng thông tin?`))return;
   }
   const wasEditing=Boolean(editingId),rarity=$("fieldRarity").value,current=editingId?getAnyCharacter(editingId):null,art=makeArt(rarity);
   const changedPhoto=Boolean(pendingPhotoData);
@@ -211,7 +206,7 @@ $("characterForm").addEventListener("submit",async event=>{
     const randomId=globalThis.crypto?.randomUUID?.()||(Date.now().toString(36)+Math.random().toString(36).slice(2,10));
     managerData.custom.push({id:"card-"+randomId,...fields,photoCredit:"Ảnh do người dùng thêm",photoLicense:"Ảnh cá nhân",photoSource:""});
   }
-  if(await persistManagerData()){clearCharacterForm();rebuildCharacters();showToast(wasEditing?"Đã cập nhật thẻ.":"Đã thêm thẻ mới vào bộ sưu tập "+movie+".");}
+  if(await persistManagerData()){clearCharacterForm();rebuildCharacters();showToast(wasEditing?"Đã cập nhật thẻ.":"Đã thêm thẻ mới của "+name+".");}
   else managerData=normalizeManagerData(previous);
 });
 $("restoreDefaultsBtn").addEventListener("click",async()=>{
