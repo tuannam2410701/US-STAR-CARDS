@@ -49,7 +49,7 @@ function rarityCssKey(rarity){return String(rarity||"R").trim().toLowerCase().re
 function normalizeCard(card,fallback={}){
   const result={...fallback,...(card||{})};
   result.name=titleCaseName(result.name||"Chưa đặt tên");
-  result.movie=String(result.movie||"").trim();if(!/^\\d{4}$/.test(result.movie))result.movie="";
+  result.movie=String(result.movie||"").trim();if(!/^\d{4}$/.test(result.movie))result.movie="";
   result.role=titleCaseName(String(result.role||"").trim());
   delete result.costume; // Ignore legacy outfit metadata; cards are no longer split by costume.
   delete result.quote; // Remove legacy character-description fields from normalized cards.
