@@ -26,7 +26,8 @@ function isGenericCollectionTitle(value){
   return new Set(["bo suu tap chan dung","bo suu tap","chan dung su kien"]).has(normalizedSearchKey(value));
 }
 function displayStyleLabel(value){
-  return normalizedSearchKey(value)==="hien dai" ? "Chưa phân loại" : (String(value||"").trim()||"Chưa phân loại");
+  const label=String(value||"").replace(/&amp;/gi,"&").trim();
+  return normalizedSearchKey(label)==="hien dai" ? "Chưa phân loại" : (label||"Chưa phân loại");
 }
 function getCharacterRelations(card){
   const targetName=normalizedSearchKey(card.name),targetMovie=normalizedSearchKey(card.movie);
