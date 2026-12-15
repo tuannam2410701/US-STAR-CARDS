@@ -358,3 +358,16 @@
 .stage.opening-rarity-mr .card-back{border-color:#d1fae5!important;box-shadow:0 0 0 1px #fff9,0 0 38px #35d399,0 0 86px #087f5b!important}
 .stage.opening-rarity-mr .back-border{border-color:#d1fae5!important;box-shadow:inset 0 0 42px #35d39999!important}
 .stage.opening-rarity-mr .back-seal{color:#fff!important;text-shadow:0 0 16px #fff,0 0 38px #35d399,0 0 70px #087f5b!important}
+
+
+/* Hai cấp thẻ hiện hành: bình thường và đặc biệt. */
+.dot.special{background:#ff85d4;box-shadow:0 0 8px #ff85d488}
+.character-card.rarity-ssr{border-color:#ff85d4;box-shadow:0 0 0 1px #ff85d4aa,0 0 25px #ff85d477,0 0 52px #b46cff55,0 25px 60px #0009}
+.character-card.rarity-ssr .rarity-overlay{opacity:.9}
+.mini-card.rarity-ssr{border-color:#ff85d4;box-shadow:0 0 0 1px #ff85d455,0 0 18px #ff85d455}
+.mini-card.rarity-ssr::before{border-color:#ffb7e6;opacity:.95;box-shadow:inset 0 0 18px #ff85d440,0 0 15px #ff85d477}
+.mini-card.rarity-ssr .mini-rarity{color:#ff9bdd;text-shadow:0 0 8px #ff85d455}
+.detail-visual.rarity-ssr::before{border-color:#ff85d4;box-shadow:inset 0 0 22px #ff85d433,0 0 18px #ff85d455}
+.stage.opening-rarity-ssr:before{opacity:.9;box-shadow:0 0 32px #ff85d4cc,inset 0 0 28px #ff85d477}
+.stage.opening-rarity-ssr .stage-glow{opacity:.7;background:linear-gradient(135deg,#ff85d4,#aa75ff);transform:scale(1.35)}
+.stage.opening-rarity-ssr .card-back{border-color:#ff85d4;box-shadow:0 0 28px #ff85d4cc,0 0 65px #b46cff88}
