@@ -30,9 +30,9 @@ function getPityAdjustedRarityWeights(){
 function renderRarityOdds(){
  const target=$("rarityOdds");if(!target)return;const available=getPityAdjustedRarityWeights(),total=available.reduce((sum,item)=>sum+item.weight,0);
  if(!total){target.textContent="Kho thẻ đang trống.";return;}
- const odds=available.map(({rarity,weight})=>rarity+" "+(weight/total*100).toLocaleString("vi-VN",{maximumFractionDigits:2})+"%");
+ const odds=available.map(({rarity,weight})=>(rarity==="SSR"?"Đặc biệt":"Bình thường")+" "+(weight/total*100).toLocaleString("vi-VN",{maximumFractionDigits:2})+"%");
  let hint="";
- if(!characters.some(card=>isPityRarity(card.rarity)))hint="Kho chưa có thẻ hiếm.";
+ if(!characters.some(card=>isPityRarity(card.rarity)))hint="Kho chưa có thẻ Đặc biệt.";
  else{const misses=typeof getConsecutiveRareMisses==="function"?getConsecutiveRareMisses():0,rarePct=available.filter(item=>isPityRarity(item.rarity)).reduce((sum,item)=>sum+item.weight,0)/total*100;
   hint=misses>=PITY_GUARANTEE_AFTER_MISSES-1?"Thẻ Đặc biệt: 100% lượt kế tiếp.":misses>=PITY_START_AFTER_MISSES?"Thẻ Đặc biệt: "+rarePct.toLocaleString("vi-VN",{maximumFractionDigits:2})+"% · hụt "+misses+".":"Bảo hiểm: "+misses+"/"+PITY_START_AFTER_MISSES+" lượt hụt.";
  }
