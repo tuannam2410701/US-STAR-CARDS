@@ -2,4 +2,4 @@
 
 */
 
-(async function initApp(){managerData=await readManagerData();rebuildCharacters();})();
+window.appReady=(async function initApp(){managerData=await readManagerData();rebuildCharacters();return true;})();
