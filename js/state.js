@@ -29,8 +29,35 @@ let pendingAudioData = null;
 let audioRemoved = false;
 let dbPromise = null;
 let activeCardAudio = null;
+function updateCardAudioButton(){
+  const player=$("cardAudioControls"),button=$("cardAudioToggle");
+  if(!player||!button)return;
+  const audio=activeCardAudio;
+  player.hidden=!audio;
+  button.disabled=!audio;
+  button.textContent=audio&&!audio.paused&&!audio.ended?"Ⅱ Tạm dừng":"▶ Phát tiếp";
+  button.setAttribute("aria-label",audio&&!audio.paused&&!audio.ended?"Tạm dừng audio":"Phát tiếp audio");
+}
+function bindCardAudioControls(audio){
+  if(!audio||audio._controlsBound)return;
+  audio._controlsBound=true;
+  ["play","pause","ended"].forEach(eventName=>audio.addEventListener(eventName,updateCardAudioButton));
+  updateCardAudioButton();
+}
+function toggleCardAudio(){
+  const audio=activeCardAudio;
+  if(!audio)return;
+  if(audio.paused||audio.ended){
+    if(audio.ended){try{audio.currentTime=0;}catch(error){}}
+    audio.play().catch(error=>console.info("Không thể phát tiếp âm thanh:",error));
+  }else{
+    audio.pause();
+  }
+  updateCardAudioButton();
+}
 function stopCardAudio(){
   if(activeCardAudio){activeCardAudio.pause();activeCardAudio.currentTime=0;activeCardAudio=null;}
+  updateCardAudioButton();
 }
 function prepareCardAudio(card){
   stopCardAudio();
@@ -52,16 +79,19 @@ function playCardAudio(card){
     const audio=activeCardAudio;
     audio.loop=false;
     audio.muted=false;
+    bindCardAudioControls(audio);
     try{audio.currentTime=0;}catch(error){}
     if(audio.paused)audio.play().catch(error=>console.info("Không thể phát âm thanh:",error));
+    updateCardAudioButton();
     return;
   }
   stopCardAudio();
   const audio=new Audio(card.audioData);
   activeCardAudio=audio;
-  audio.addEventListener("ended",()=>{if(activeCardAudio===audio)activeCardAudio=null;},{once:true});
+  bindCardAudioControls(audio);
   audio.play().catch(error=>{
     if(activeCardAudio===audio)activeCardAudio=null;
+    updateCardAudioButton();
     console.info("Trình duyệt chưa cho phép tự phát âm thanh:",error);
   });
 }
