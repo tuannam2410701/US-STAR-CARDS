@@ -50,7 +50,7 @@
 
     <section class="app-page active" id="page-open" data-app-page="open">
     <section class="hero">
-      <p class="eyebrow"><span></span> YOUR LITTLE HOLLYWOOD UNIVERSE <span></span></p>
+      <p class="eyebrow"><span></span> YOUR US STARS UNIVERSE <span></span></p>
       <h1>Mỗi lá bài, <em>một câu chuyện.</em></h1>
       
     </section>
@@ -72,15 +72,15 @@
         <div class="stage-glow"></div>
         <div class="card-wrap" id="cardWrap">
           <div class="card card-back" id="cardBack" aria-label="Thẻ úp">
-            <div class="back-border"><div class="back-seal">✦<small>HOLLYWOOD</small>✦</div><div class="back-corner tl"></div><div class="back-corner tr"></div><div class="back-corner bl"></div><div class="back-corner br"></div></div>
+            <div class="back-border"><div class="back-seal">✦<small>US STARS</small>✦</div><div class="back-corner tl"></div><div class="back-corner tr"></div><div class="back-corner bl"></div><div class="back-corner br"></div></div>
           </div>
           <article class="card character-card hidden" id="characterCard">
             <div class="rarity-overlay" aria-hidden="true"></div>
             <div class="card-art" id="cardArt">
               <div class="art-orbit"></div><div class="art-symbol" id="artSymbol">❀</div>
-              <div class="art-caption" id="artCaption">HOLLYWOOD COLLECTION</div>
+              <div class="art-caption" id="artCaption">US STARS COLLECTION</div>
               <div class="portrait-initials" id="portraitInitials">SH</div>
-              <div class="art-subtitle">STARRY · HOLLYWOOD</div>
+              
             </div>
             <div class="card-info">
               <div class="card-rarity" id="cardRarity">ĐẶC BIỆT</div>
@@ -171,6 +171,7 @@
             <div class="form-field autocomplete-field"><label for="fieldName">Tên nghệ sĩ *</label><div class="autocomplete-control"><input id="fieldName" maxlength="60" placeholder="Ví dụ: Điền Hi Vi" required aria-autocomplete="list" aria-controls="fieldNameSuggestions" aria-expanded="false" /><div class="field-suggestions" id="fieldNameSuggestions" role="listbox" aria-label="Tên nghệ sĩ đã có" hidden></div></div><small class="field-suggestion-note" id="fieldNameSuggestionNote" aria-live="polite"></small></div>
             <label>Thể loại<input id="fieldChinese" maxlength="60" placeholder="Ví dụ: Pop · R&amp;B" /></label>
             <label>Năm sinh<input id="fieldMovie" type="text" inputmode="numeric" maxlength="4" placeholder="Ví dụ: 1989" /></label>
+            <label>Năm chụp<input id="fieldPhotoYear" type="text" inputmode="numeric" maxlength="4" placeholder="Ví dụ: 2024" /></label>
             <div class="form-field autocomplete-field"><label for="fieldRole">Sản phẩm</label><div class="autocomplete-control"><input id="fieldRole" maxlength="80" placeholder="Ví dụ: Thriller" aria-autocomplete="list" aria-controls="fieldRoleSuggestions" aria-expanded="false" /><div class="field-suggestions" id="fieldRoleSuggestions" role="listbox" aria-label="Sản phẩm đã có" hidden></div></div><small class="field-suggestion-note" id="fieldRoleSuggestionNote" aria-live="polite"></small></div>
             <label>Giới tính<select id="fieldGender"><option value="female">Nữ</option><option value="male">Nam</option><option value="other">Khác / nhóm</option></select></label>
             <label>Lĩnh vực *<input id="fieldStyle" maxlength="60" placeholder="Ví dụ: Ca sĩ, Rapper, Diễn viên…" required /></label>
@@ -283,6 +284,7 @@
           <select id="uiThemeSelect"><option value="classic">Tinh quang vàng</option><option value="rose">Hoa hồng</option><option value="ocean">Đại dương</option><option value="jade">Ngọc bích</option><option value="violet">Tím thiên hà</option></select>
           <label for="uiDensitySelect">Mật độ thẻ</label>
           <select id="uiDensitySelect"><option value="comfortable">Thoáng</option><option value="compact">Gọn</option></select>
+          <label class="ui-audio-autoplay-option" for="uiAutoPlayAudio"><input id="uiAutoPlayAudio" type="checkbox" checked /> Tự động phát nhạc khi lật thẻ</label>
           <div class="ui-preferences-actions"><button type="button" class="primary-btn" id="saveUiPrefsBtn">Lưu giao diện</button><button type="button" class="outline-btn" id="resetUiPrefsBtn">Đặt mặc định</button></div>
           <p class="ui-preferences-note" id="uiPreferencesNote" aria-live="polite"></p>
         </div>
@@ -294,7 +296,7 @@
       </details>
     </section>
   </main>
-  <footer><span>STARRY HOLLYWOOD CARDS</span><span>Made for movie &amp; music lovers <b>✦</b></span></footer>
+  <footer><span>US STAR CARDS</span><span>Made for movie &amp; music lovers <b>✦</b></span></footer>
 
   <dialog class="character-dialog" id="characterDetailDialog" aria-labelledby="detailName">
     <div class="detail-dialog-inner">
