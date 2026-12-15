@@ -186,7 +186,7 @@ $("characterForm").addEventListener("submit",async event=>{
   const name=titleCaseName($("fieldName").value),movie=String($("fieldMovie").value||"").trim(),role=titleCaseName($("fieldRole").value),style=titleCaseName($("fieldStyle").value);
   $("fieldName").value=name;$("fieldMovie").value=movie;$("fieldRole").value=role;$("fieldStyle").value=style;
   if(!name){showToast("Hãy nhập tên nghệ sĩ.");return;}
-  if(movie&&!/^\\d{4}$/.test(movie)){showToast("Năm sinh cần gồm 4 chữ số, hoặc để trống nếu chưa rõ.");return;}
+  if(movie&&!/^\d{4}$/.test(movie)){showToast("Năm sinh cần gồm 4 chữ số, hoặc để trống nếu chưa rõ.");return;}
   if(!style){showToast("Hãy nhập lĩnh vực của nghệ sĩ.");return;}
   if(!editingId&&!pendingPhotoData){showToast("Hãy chọn ảnh đại diện khi thêm thẻ mới.");return;}
   if(!editingId){
