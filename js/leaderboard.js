@@ -1,4 +1,4 @@
-/* leaderboard.js — Actor rankings use the complete system catalog, never player ownership. */
+/* leaderboard.js — Xếp hạng theo số thẻ Đặc biệt người chơi đã mở của từng nghệ sĩ. */
 let leaderboardGender = "all";
 const MAX_LEADERBOARD_ENTRIES = 100;
 
@@ -17,51 +17,33 @@ function leaderboardDistinctCards(cards){
   });
   return [...map.values()];
 }
-function rarityPoints(card){
-  const rarity=String(card.rarity||"R").toUpperCase();
-  if(rarity==="SP")return 20;
-  return leaderboardRarityPoints[rarity]??3;
-}
+function rarityPoints(card){return String(card.rarity||"R").toUpperCase()==="SSR"?1:0;}
 
 function buildActorRankingData(){
   const byName=new Map();
   for(const card of characters){
     const key=leaderboardTextKey(card.name);if(!key)continue;
-    if(!byName.has(key))byName.set(key,{key,name:String(card.name||"").trim(),cards:[],genderCounts:{male:0,female:0},movies:new Set()});
+    if(!byName.has(key))byName.set(key,{key,name:String(card.name||"").trim(),cards:[],genderCounts:{male:0,female:0}});
     const actor=byName.get(key);actor.cards.push(card);
-    const movie=leaderboardMovieTitle(card);
-    if(movie)actor.movies.add(leaderboardTextKey(movie));
   }
   return [...byName.values()].map(actor=>{
     actor.systemCards=leaderboardDistinctCards(actor.cards);
     for(const card of actor.systemCards)if(card.gender==="male"||card.gender==="female")actor.genderCounts[card.gender]++;
     actor.gender=actor.genderCounts.female>actor.genderCounts.male?"female":actor.genderCounts.male>actor.genderCounts.female?"male":(actor.systemCards.find(card=>card.gender==="male"||card.gender==="female")?.gender||"other");
-    actor.filmCount=actor.movies.size;
-    actor.catalogCardPoints=actor.systemCards.reduce((sum,card)=>sum+rarityPoints(card),0);
+    actor.specialCardCount=actor.systemCards.reduce((sum,card)=>sum+(String(card.rarity||"R").toUpperCase()==="SSR"?(Number(state.owned[card.id])||0):0),0);
+    actor.totalOpened=actor.systemCards.reduce((sum,card)=>sum+(Number(state.owned[card.id])||0),0);
     actor.cardCount=actor.systemCards.length;
-    // Bonus per film: 1–2 films = 0; 3–4 = 0.5; 5–9 = 0.75; 10+ = 1.
-    actor.filmBonusPerFilm=actor.filmCount>=10?1:actor.filmCount>=5?0.75:actor.filmCount>=3?0.5:0;
-    actor.spCardCount=actor.systemCards.filter(card=>String(card.rarity||"R").toUpperCase()==="SP").length;
-    actor.spBonusPoints=actor.spCardCount*2;
-    // Base score = P for one film; otherwise P / N + N × the applicable per-film bonus.
-    // Add +2 for every SP card only after the base actor formula has been calculated.
-    const baseBeautyScore=actor.filmCount===1
-      ?actor.catalogCardPoints
-      :actor.filmCount>1
-        ?(actor.catalogCardPoints/actor.filmCount)+(actor.filmCount*actor.filmBonusPerFilm)
-        :0;
-    actor.beautyScore=baseBeautyScore+actor.spBonusPoints;
+    actor.beautyScore=actor.specialCardCount;
     return actor;
   });
 }
-
 function compareVietnamese(a,b){return String(a).localeCompare(String(b),"vi",{sensitivity:"base"});}
 function leaderboardRarityColor(rarity){
-  const colors={R:"#aab5c9",SR:"#72b6ff",SSR:"#c18aff",UR:"#ffca75",LR:"#ff5b6e",MR:"#35d399",SP:"#ff85d4"};
+  const colors={R:"#aab5c9",SSR:"#ff85d4"};
   return colors[String(rarity||"R").toUpperCase()]||colors.R;
 }
 function leaderboardAvatarSource(item){
-  const rarityOrder={SP:7,MR:6,LR:5,UR:4,SSR:3,SR:2,R:1};
+  const rarityOrder={SSR:2,R:1};
   const card=[...(item.systemCards||item.cards||[])].sort((a,b)=>(rarityOrder[String(b.rarity||"R").toUpperCase()]||0)-(rarityOrder[String(a.rarity||"R").toUpperCase()]||0)||compareVietnamese(a.movie,b.movie))[0];
   return card?{src:card.photo||"",alt:"Ảnh đại diện thẻ của "+item.name,accent:leaderboardRarityColor(card.rarity),initials:card.initials||makeInitials(card.chinese,item.name),fallback:card.photoFallback||""}:{src:"",alt:"",accent:leaderboardRarityColor("R"),initials:makeInitials("",item.name),fallback:""};
 }
@@ -112,8 +94,8 @@ function makeLeaderboardEntry(item,rank,podium=false){
   identity.append(name);
   const metric=document.createElement("div");metric.className="leaderboard-metric";
   const score=document.createElement("strong"),label=document.createElement("span");
-  score.textContent=item.beautyScore.toLocaleString("vi-VN",{maximumFractionDigits:2});
-  label.textContent="ĐIỂM NGÔI SAO";
+  score.textContent=item.specialCardCount.toLocaleString("vi-VN");
+  label.textContent="THẺ ĐẶC BIỆT ĐÃ MỞ";
   metric.append(score,label);element.append(badge,avatar,identity,metric);
   element.addEventListener("click",()=>leaderboardOpenEntry(item));
   element.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();leaderboardOpenEntry(item);}});
@@ -128,16 +110,16 @@ function renderLeaderboard(){
     const active=button.dataset.rankGender===leaderboardGender;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));
   });
   const query=leaderboardTextKey($("leaderboardSearch")?.value||"");
-  const matches=buildActorRankingData().filter(actor=>(leaderboardGender==="all"||actor.gender===leaderboardGender)&&actor.filmCount>0&&leaderboardTextKey(actor.name).includes(query))
-    .sort((a,b)=>b.beautyScore-a.beautyScore||b.filmCount-a.filmCount||b.catalogCardPoints-a.catalogCardPoints||compareVietnamese(a.name,b.name));
+  const matches=buildActorRankingData().filter(actor=>(leaderboardGender==="all"||actor.gender===leaderboardGender)&&actor.totalOpened>0&&leaderboardTextKey(actor.name).includes(query))
+    .sort((a,b)=>b.specialCardCount-a.specialCardCount||b.totalOpened-a.totalOpened||compareVietnamese(a.name,b.name));
   const sorted=matches.slice(0,MAX_LEADERBOARD_ENTRIES);
   $("leaderboardActorCount").textContent=String(sorted.length);
   $("leaderboardCountLabel").textContent="nghệ sĩ · top 100";
-  $("leaderboardRules").textContent="Điểm nghệ sĩ: 1 bộ sưu tập = P; từ 2 bộ sưu tập = P/N + N×điểm cộng mỗi bộ sưu tập (1–2 bộ sưu tập: 0; 3–4: 0,5; 5–9: 0,75; từ 10: 1). P = tổng điểm thẻ, N = số bộ sưu tập. Điểm thẻ: R 3 · SR 5 · SSR 8 · UR 11 · LR 15 · MR 20 · SP 20. Sau công thức điểm nghệ sĩ, mỗi thẻ SP được cộng thêm 2 điểm thưởng.";
+  $("leaderboardRules").textContent="Xếp hạng cá nhân: nghệ sĩ có nhiều thẻ Đặc biệt bạn đã mở nhất đứng đầu. Nếu bằng số thẻ Đặc biệt, ưu tiên nghệ sĩ có tổng số thẻ đã mở cao hơn.";
   empty.hidden=sorted.length>0;
   if(!sorted.length){
     $("leaderboardEmptyTitle").textContent=query?"Không tìm thấy kết quả phù hợp":"Chưa có dữ liệu nghệ sĩ để tính điểm";
-    $("leaderboardEmptyText").textContent=query?"Thử từ khóa khác hoặc xóa nội dung tìm kiếm.":"Hãy gắn tên bộ sưu tập cụ thể vào thẻ trong kho. Thứ hạng dùng toàn bộ dữ liệu hệ thống, không phải thẻ bạn sở hữu.";
+    $("leaderboardEmptyText").textContent=query?"Thử từ khóa khác hoặc xóa nội dung tìm kiếm.":"Hãy mở thẻ để bắt đầu tích lũy thứ hạng cá nhân.";
     return;
   }
   if(sorted.length>=3){
