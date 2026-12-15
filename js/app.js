@@ -25,7 +25,7 @@ applyUiPreferencesToPage();
 
 
 function showAppPage(pageName){
-  const allowed=["open","collection","upgrade","leaderboard","manager","info"];
+  const allowed=["open","collection","leaderboard","manager","info"];
   const page=allowed.includes(pageName)?pageName:"open";
   document.querySelectorAll("[data-app-page]").forEach(section=>{
     const active=section.dataset.appPage===page;
@@ -42,7 +42,6 @@ function showAppPage(pageName){
   const activeSection=document.querySelector(`[data-app-page="${page}"]`);
   if(activeSection)activeSection.scrollTop=0;
   if(page==="leaderboard")renderLeaderboard();
-  if(page==="upgrade")renderUpgradePage();
 }
 document.querySelectorAll(".nav-tab[data-page]").forEach(button=>button.addEventListener("click",()=>showAppPage(button.dataset.page)));
 document.querySelector(".brand")?.addEventListener("click",event=>{event.preventDefault();showAppPage("open");});
