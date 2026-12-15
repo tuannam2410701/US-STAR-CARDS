@@ -105,7 +105,7 @@ $("clearFormBtn").addEventListener("click",()=>{if(editingId)editCharacter(editi
 $("managerSearch").addEventListener("input",renderManagerList);
 const AUTOCOMPLETE_CONFIG={
   fieldName:{suggestionId:"fieldNameSuggestions",noteId:"fieldNameSuggestionNote",label:"nghệ sĩ",value:card=>card.name,meta:card=>[card.movie,card.role].filter(Boolean).join(" · ")},
-  fieldRole:{suggestionId:"fieldRoleSuggestions",noteId:"fieldRoleSuggestionNote",label:"tác phẩm",value:card=>card.role,meta:card=>card.name+" · "+card.movie}
+  fieldRole:{suggestionId:"fieldRoleSuggestions",noteId:"fieldRoleSuggestionNote",label:"sản phẩm",value:card=>card.role,meta:card=>card.name+" · "+card.movie}
 };
 function getAutocompleteEntries(fieldId){
   const config=AUTOCOMPLETE_CONFIG[fieldId],entries=new Map();
