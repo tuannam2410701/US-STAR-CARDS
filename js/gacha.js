@@ -165,7 +165,7 @@ function openCard(){
     state.owned[card.id]=(Number(state.owned[card.id])||0)+1;
     const rewardedMovies=rewardNewMovieCompletions(new Map([[completionBefore.key,completionBefore.complete]]));
     saveState();renderCollection();updateStats();
-    $("luckLabel").textContent=card.rarity;$("luckBar").style.width=info.luck+"%";$("againBtn").hidden=false;drawAnimationInProgress=false;updateDrawControls();
+    $("luckLabel").textContent=rarityInfo[card.rarity]?.shortLabel||card.rarity;$("luckBar").style.width=info.luck+"%";$("againBtn").hidden=false;drawAnimationInProgress=false;updateDrawControls();
     showToast(info.toastPrefix+card.name+(card.movie?" · "+card.movie:"")+(isDuplicate?" · bản trùng":"")+(rewardedMovies.length?" · Hoàn thành bộ sưu tập nghệ sĩ +15 vé: "+rewardedMovies.join(", "):""));
   },revealDelay);
 }
@@ -176,7 +176,7 @@ function renderBatchSpotlight(card,result){
   art.style.setProperty("--rarity",info.color);art.style.setProperty("--art1",card.art1||info.art[0]);art.style.setProperty("--art2",card.art2||info.art[1]);art.style.setProperty("--accent",card.accent||info.art[2]);
   art.querySelectorAll("img.spotlight-photo").forEach(image=>image.remove());art.classList.remove("has-photo");
   $("batchSpotlightInitials").textContent=card.initials||makeInitials(card.chinese,card.name);
-  $("batchSpotlightTier").textContent=card.rarity;$("batchSpotlightRarity").textContent=info.label;$("batchSpotlightRarity").style.color=info.color;
+  $("batchSpotlightTier").textContent=info.shortLabel;$("batchSpotlightRarity").textContent=info.label;$("batchSpotlightRarity").style.color=info.color;
   $("batchSpotlightName").textContent=card.name;$("batchSpotlightMovie").textContent=[card.movie,card.role].filter(Boolean).join(" · ")||"Chưa rõ";
   
   $("batchSpotlightCopy").textContent=result.duplicate?"↻ Bản trùng · ×"+result.copyNumber+" · đã thêm vào bộ sưu tập":"✦ Lần đầu sở hữu thẻ này";
@@ -244,7 +244,7 @@ function openThreeCards(){
     for(const card of orderedPulled)state.owned[card.id]=(Number(state.owned[card.id])||0)+1;
     rewardedMovies=rewardNewMovieCompletions(completionBefore);
     saveState();renderCollection();updateStats();
-    $("luckLabel").textContent=highlight.rarity;$("luckBar").style.width=bestInfo.luck+"%";
+    $("luckLabel").textContent=rarityInfo[highlight.rarity]?.shortLabel||highlight.rarity;$("luckBar").style.width=bestInfo.luck+"%";
     if(reducedMotion){enterSpotlight();showResults();}
     else {
       // Let the same full-card reveal animation finish before transitioning to spotlight.
