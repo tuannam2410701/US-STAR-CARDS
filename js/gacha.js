@@ -177,7 +177,7 @@ function renderBatchSpotlight(card,result){
   art.querySelectorAll("img.spotlight-photo").forEach(image=>image.remove());art.classList.remove("has-photo");
   $("batchSpotlightInitials").textContent=card.initials||makeInitials(card.chinese,card.name);
   $("batchSpotlightTier").textContent=card.rarity;$("batchSpotlightRarity").textContent=info.label;$("batchSpotlightRarity").style.color=info.color;
-  $("batchSpotlightName").textContent=card.name;$("batchSpotlightMovie").textContent=card.movie+(card.role?" · "+card.role:"");
+  $("batchSpotlightName").textContent=card.name;$("batchSpotlightMovie").textContent=[card.movie,card.role].filter(Boolean).join(" · ")||"Chưa rõ";
   
   $("batchSpotlightCopy").textContent=result.duplicate?"↻ Bản trùng · ×"+result.copyNumber+" · đã thêm vào bộ sưu tập":"✦ Lần đầu sở hữu thẻ này";
   setCardImage(art,card,"spotlight-photo","Ảnh nổi bật của "+card.name+" trong "+card.movie);
