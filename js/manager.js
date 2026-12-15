@@ -198,9 +198,20 @@ for(const fieldId of Object.keys(AUTOCOMPLETE_CONFIG)){
   });
 }
 $("fieldPhoto").addEventListener("change",async event=>{
-  const file=event.target.files?.[0];if(!file)return;$("photoStatus").textContent="Đang xử lý ảnh…";
-  try{pendingPhotoData=await fileToCompressedDataUrl(file);buildPreview(pendingPhotoData,file.name);$("photoStatus").textContent="Ảnh mới đã sẵn sàng để lưu cho thẻ này.";}
-  catch(error){pendingPhotoData=null;event.target.value="";$("photoStatus").textContent=error.message;showToast(error.message);}
+  const file=event.target.files?.[0];if(!file)return;
+  if(!(await usePastedPhoto(file)))event.target.value="";
+});
+$("characterForm").addEventListener("paste",async event=>{
+  const items=Array.from(event.clipboardData?.items||[]);
+  const imageItem=items.find(item=>item.type.startsWith("image/"));
+  const file=imageItem?.getAsFile();
+  if(!file)return;
+  event.preventDefault();
+  await usePastedPhoto(file);
+});
+$("fieldPhotoYear").addEventListener("input",()=>{
+  const year=Number($("fieldPhotoYear").value);
+  if(year===new Date().getFullYear())$("fieldRarity").value="SSR";
 });
 $("fieldAudio").addEventListener("change",async event=>{
   const file=event.target.files?.[0];if(!file)return;
