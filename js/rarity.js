@@ -4,7 +4,7 @@ function isPityRarity(rarity){return PITY_RARITIES.has(String(rarity||"").toUppe
 function renderRarityControls(){
  const select=$("fieldRarity"),legend=$("rarityLegend");
  if(select){select.replaceChildren();for(const [rarity,info] of Object.entries(rarityInfo)){const option=document.createElement("option");option.value=rarity;option.textContent=info.shortLabel;select.appendChild(option);}select.value="SSR";}
- if(legend){legend.replaceChildren();for(const [rarity,info] of Object.entries(rarityInfo)){const row=document.createElement("span"),dot=document.createElement("i"),name=document.createTextNode(" "+rarity+" "),description=document.createElement("small");dot.className="dot "+info.effect;dot.setAttribute("aria-hidden","true");description.textContent=info.shortLabel;row.append(dot,name,description);legend.appendChild(row);}}
+ if(legend){legend.replaceChildren();for(const [rarity,info] of Object.entries(rarityInfo)){const row=document.createElement("span"),dot=document.createElement("i"),name=document.createTextNode(" "+info.shortLabel);dot.className="dot "+info.effect;dot.setAttribute("aria-hidden","true");row.append(dot,name);legend.appendChild(row);}}
 }
 renderRarityControls();
 function getAvailableRarityWeights(){
