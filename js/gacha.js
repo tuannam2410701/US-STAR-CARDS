@@ -42,11 +42,11 @@ function recordPityResult(rarity){
 }
 
 // Give a one-time 15-ticket reward when a movie collection becomes complete.
-function movieCompletionSnapshot(movieName){
-  const key=normalizedSearchKey(movieName);
-  if(!key||isGenericCollectionTitle(movieName))return {key,complete:false};
-  const movieCards=characters.filter(card=>normalizedSearchKey(card.movie)===key);
-  return {key,complete:movieCards.length>0&&movieCards.every(card=>(Number(state.owned[card.id])||0)>0)};
+function movieCompletionSnapshot(artistName){
+  const key=normalizedSearchKey(artistName);
+  if(!key)return {key,complete:false};
+  const artistCards=characters.filter(card=>normalizedSearchKey(card.name)===key);
+  return {key,complete:artistCards.length>0&&artistCards.every(card=>(Number(state.owned[card.id])||0)>0)};
 }
 function rewardNewMovieCompletions(previousByKey){
   if(!ticketState||!(previousByKey instanceof Map))return [];
@@ -54,11 +54,11 @@ function rewardNewMovieCompletions(previousByKey){
   const rewarded=[];
   for(const [key,wasComplete] of previousByKey){
     if(!key||wasComplete||ticketState.completedMovies[key])continue;
-    const movieName=characters.find(card=>normalizedSearchKey(card.movie)===key)?.movie||key;
-    if(!movieCompletionSnapshot(movieName).complete)continue;
+    const artistName=characters.find(card=>normalizedSearchKey(card.name)===key)?.name||key;
+    if(!movieCompletionSnapshot(artistName).complete)continue;
     ticketState.tickets+=15;
     ticketState.completedMovies[key]=true;
-    rewarded.push(movieName);
+    rewarded.push(artistName);
   }
   if(rewarded.length){saveTicketState();updateDrawControls();}
   return rewarded;
