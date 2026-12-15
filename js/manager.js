@@ -12,7 +12,7 @@ function clearCharacterForm(){
   for(const fieldId of ["fieldName","fieldMovie","fieldRole"]){
     const config=AUTOCOMPLETE_CONFIG[fieldId];if(config){closeAutocomplete(fieldId);const note=$(config.noteId);note.textContent="";note.classList.remove("has-match");}
   }
-  $("formTitle").textContent="Thêm thẻ mới";$("saveCharacterBtn").textContent="Lưu thẻ";$("imageRequiredLabel").textContent="(bắt buộc khi thêm)";$("photoStatus").textContent="Ảnh đại diện thuộc về thẻ này.";buildPreview(null);$("fieldAudio").value="";stopAudioPreview();$("audioPreview").removeAttribute("src");$("audioPreview").load();$("audioPreviewWrap").hidden=true;$("characterForm").hidden=true;$("managerToggle").textContent="＋ Thêm thẻ";
+  $("formTitle").textContent="Thêm thẻ mới";$("saveCharacterBtn").textContent="Lưu thẻ";$("imageRequiredLabel").textContent="(bắt buộc khi thêm)";$("photoStatus").textContent="Ảnh đại diện thuộc về thẻ này.";buildPreview(null);$("fieldAudio").value="";$("fieldAudioUrl").value="";stopAudioPreview();$("audioPreview").hidden=false;$("youtubeAudioPreview").hidden=true;$("youtubeAudioPreview").removeAttribute("src");$("audioPreview").removeAttribute("src");$("audioPreview").load();$("audioPreviewWrap").hidden=true;$("characterForm").hidden=true;$("managerToggle").textContent="＋ Thêm thẻ";
 }
 function startAddCharacter(){clearCharacterForm();$("characterForm").hidden=false;$("managerToggle").textContent="＋ Đang thêm thẻ";$("characterForm").scrollIntoView({behavior:"smooth",block:"start"});$("fieldName").focus();}
 function editCharacter(id){
@@ -25,8 +25,20 @@ function editCharacter(id){
   $("fieldRarity").value=card.rarity||"R";$("fieldPhoto").value="";$("fieldAudio").value="";
   $("formTitle").textContent="Sửa thẻ: "+card.name;$("saveCharacterBtn").textContent="Lưu thay đổi";$("imageRequiredLabel").textContent="(để trống nếu giữ ảnh hiện tại)";$("photoStatus").textContent=card.photo?"Đang dùng ảnh của thẻ này. Chọn ảnh mới nếu muốn thay.":"Chưa có ảnh; bạn có thể thêm ở đây.";
   buildPreview(card.photo,card.name);
-  if(card.audioData){$("audioPreview").src=card.audioData;$("audioPreviewWrap").hidden=false;$("audioStatus").textContent="Đang dùng: "+(card.audioName||"Âm thanh đã lưu");}
-  else{$("audioPreviewWrap").hidden=true;$("audioPreview").removeAttribute("src");$("audioPreview").load();}
+  if(card.audioData){
+    $("audioPreviewWrap").hidden=false;
+    if(card.audioData.startsWith("youtube:")){
+      $("audioPreview").hidden=true;
+      $("youtubeAudioPreview").hidden=false;
+      $("youtubeAudioPreview").src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(card.audioData.slice(8))+"?playsinline=1";
+      $("audioStatus").textContent="YouTube: "+(card.audioName||"Bài hát");
+      $("fieldAudioUrl").value="https://www.youtube.com/watch?v="+card.audioData.slice(8);
+    }else{
+      $("audioPreview").hidden=false;$("youtubeAudioPreview").hidden=true;$("youtubeAudioPreview").removeAttribute("src");
+      $("audioPreview").src=card.audioData;$("audioStatus").textContent="Đang dùng: "+(card.audioName||"Âm thanh đã lưu");
+    }
+  }
+  else{$("audioPreviewWrap").hidden=true;$("audioPreview").hidden=false;$("youtubeAudioPreview").hidden=true;$("youtubeAudioPreview").removeAttribute("src");$("fieldAudioUrl").value="";$("audioPreview").removeAttribute("src");$("audioPreview").load();}
   $("characterForm").hidden=false;$("managerToggle").textContent="✎ Đang sửa thẻ";$("characterForm").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function renderManagerList(){
@@ -89,21 +101,6 @@ function fileToCompressedDataUrl(file){
   });
 }
 
-async function usePastedPhoto(file){
-  if(!file)return false;
-  $("photoStatus").textContent="Đang xử lý ảnh dán…";
-  try{
-    pendingPhotoData=await fileToCompressedDataUrl(file);
-    buildPreview(pendingPhotoData,file.name||"Ảnh dán từ clipboard");
-    $("photoStatus").textContent="Ảnh đã dán sẵn sàng để lưu cho thẻ này.";
-    $("fieldPhoto").value="";
-    return true;
-  }catch(error){
-    $("photoStatus").textContent=error.message;
-    showToast(error.message);
-    return false;
-  }
-}
 async function usePastedPhoto(file){
   if(!file)return false;
   $("photoStatus").textContent="Đang xử lý ảnh dán…";
@@ -213,14 +210,39 @@ $("fieldPhotoYear").addEventListener("input",()=>{
   const year=Number($("fieldPhotoYear").value);
   if(year===new Date().getFullYear())$("fieldRarity").value="SSR";
 });
+$("fieldAudioUrl").addEventListener("input",()=>{
+  const parsed=parseYouTubeAudioUrl($("fieldAudioUrl").value);
+  if(!parsed){if($("fieldAudioUrl").value.trim())$("audioStatus").textContent="Link YouTube chưa hợp lệ.";return;}
+  pendingAudioData="youtube:"+parsed;
+  audioRemoved=false;$("audioPreviewWrap").hidden=false;$("audioPreview").hidden=true;
+  $("youtubeAudioPreview").hidden=false;
+  $("youtubeAudioPreview").src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(parsed)+"?playsinline=1";
+  $("audioStatus").textContent="Đã nhận link YouTube. Lưu thẻ để sử dụng.";
+});
+function parseYouTubeAudioUrl(value){
+  try{
+    const url=new URL(String(value||"").trim());
+    let id="";
+    if(url.hostname==="youtu.be")id=url.pathname.slice(1).split("/")[0];
+    else if(["youtube.com","www.youtube.com","m.youtube.com","music.youtube.com","youtube-nocookie.com","www.youtube-nocookie.com"].includes(url.hostname)){
+      if(url.pathname==="/watch")id=url.searchParams.get("v")||"";
+      else if(/^\/(embed|shorts|live)\//.test(url.pathname))id=url.pathname.split("/")[2]||"";
+    }
+    return /^[A-Za-z0-9_-]{11}$/.test(id)?id:"";
+  }catch(error){return "";}
+}
 $("fieldAudio").addEventListener("change",async event=>{
   const file=event.target.files?.[0];if(!file)return;
+  $("fieldAudioUrl").value="";
   $("audioStatus").textContent="Đang xử lý âm thanh…";
-  try{pendingAudioData=await fileToAudioDataUrl(file);audioRemoved=false;$("audioPreview").src=pendingAudioData;$("audioPreviewWrap").hidden=false;$("audioStatus").textContent="Âm thanh mới: "+file.name;}
-  catch(error){pendingAudioData=null;event.target.value="";$("audioStatus").textContent=error.message;showToast(error.message);}
+  try{
+    pendingAudioData=await fileToAudioDataUrl(file);audioRemoved=false;
+    $("audioPreview").hidden=false;$("youtubeAudioPreview").hidden=true;$("youtubeAudioPreview").removeAttribute("src");
+    $("audioPreview").src=pendingAudioData;$("audioPreviewWrap").hidden=false;$("audioStatus").textContent="Âm thanh mới: "+file.name;
+  }catch(error){pendingAudioData=null;event.target.value="";$("audioStatus").textContent=error.message;showToast(error.message);}
 });
 $("removeAudioBtn").addEventListener("click",()=>{
-  pendingAudioData=null;audioRemoved=true;$("fieldAudio").value="";stopAudioPreview();$("audioPreview").removeAttribute("src");$("audioPreview").load();$("audioPreviewWrap").hidden=true;
+  pendingAudioData=null;audioRemoved=true;$("fieldAudio").value="";$("fieldAudioUrl").value="";stopAudioPreview();$("audioPreview").hidden=false;$("youtubeAudioPreview").hidden=true;$("youtubeAudioPreview").removeAttribute("src");$("audioPreview").removeAttribute("src");$("audioPreview").load();$("audioPreviewWrap").hidden=true;
 });
 $("characterForm").addEventListener("submit",async event=>{
   event.preventDefault();
@@ -237,7 +259,7 @@ $("characterForm").addEventListener("submit",async event=>{
   }
   const wasEditing=Boolean(editingId),rarity=$("fieldRarity").value,current=editingId?getAnyCharacter(editingId):null,art=makeArt(rarity);
   const changedPhoto=Boolean(pendingPhotoData);
-  const fields={name,chinese:$("fieldChinese").value.trim(),movie,photoYear,role,gender:$("fieldGender").value,style,rarity,initials:makeInitials($("fieldChinese").value,name),photo:pendingPhotoData||current?.photo||"",photoFallback:changedPhoto?null:(current?.photoFallback||null),audioData:pendingAudioData||(audioRemoved?"":(current?.audioData||"")),audioName:pendingAudioData?($("fieldAudio").files?.[0]?.name||"audio"):(audioRemoved?"":(current?.audioName||"")),...art};
+  const fields={name,chinese:$("fieldChinese").value.trim(),movie,photoYear,role,gender:$("fieldGender").value,style,rarity,initials:makeInitials($("fieldChinese").value,name),photo:pendingPhotoData||current?.photo||"",photoFallback:changedPhoto?null:(current?.photoFallback||null),audioData:pendingAudioData||(audioRemoved?"":(current?.audioData||"")),audioName:pendingAudioData?(pendingAudioData.startsWith("youtube:")?"YouTube":($("fieldAudio").files?.[0]?.name||"audio")):(audioRemoved?"":(current?.audioName||"")),...art};
   const previous=JSON.parse(JSON.stringify(managerData));
   if(editingId){
     if(managerData.custom.some(card=>card.id===editingId))managerData.custom=managerData.custom.map(card=>{
