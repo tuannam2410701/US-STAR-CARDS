@@ -73,7 +73,7 @@ async function deleteCharacter(id){
   if(currentDetailId===id)closeCharacterDetails();
   if(lastCharacter?.id===id){lastCharacter=null;$("characterCard").classList.add("hidden");$("cardBack").classList.remove("hidden");$("againBtn").hidden=true;$("revealHint").textContent="Thẻ đã được xóa khỏi kho.";}
   if(lastBatchCards.some(card=>card.id===id)){$("batchReveal").hidden=true;lastBatchCards=[];}
-  rebuildCharacters();if(currentUpgradeId===id)currentUpgradeId=null;renderUpgradePage();showToast("Đã xóa hẳn thẻ "+card.name+".");
+  rebuildCharacters();showToast("Đã xóa hẳn thẻ "+card.name+".");
 }
 function fileToCompressedDataUrl(file){
   return new Promise((resolve,reject)=>{
