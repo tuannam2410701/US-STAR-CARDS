@@ -20,7 +20,7 @@
 .detail-eyebrow{font-size:9px;letter-spacing:2px;color:var(--gold);margin:0 0 16px;}
 .detail-rarity{font-size:10px;font-weight:700;letter-spacing:2px;margin:0 0 8px;}
 .detail-content h2{font-family:var(--serif);font-size:clamp(23px,3vw,31px);line-height:1.28;margin:0 30px 5px 0;overflow-wrap:anywhere;}
-.detail-chinese{font-family:var(--serif);font-size:14px;color:var(--muted);margin:0 0 17px;}
+.detail-chinese{font-family:"DM Sans",Arial,sans-serif;font-size:14px;color:var(--muted);margin:0 0 17px;letter-spacing:.1px;}
 .detail-tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px;}
 .detail-tags span{border:1px solid #ffffff20;background:#ffffff08;border-radius:30px;padding:6px 10px;font-size:10px;color:#dedfea;}
 .detail-quote{font-family:var(--serif);font-size:14px;line-height:1.9;color:#e5d6c1;margin:0 0 20px;overflow-wrap:anywhere;}
