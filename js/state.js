@@ -11,7 +11,7 @@ const UI_PREFERENCES_KEY = "starry-hollywood-ui-preferences-v1";
 function normalizeUiPreferences(value){
   const raw=value&&typeof value==="object"?value:{};
   const themes=["classic","rose","ocean","jade","violet"];
-  return {theme:themes.includes(raw.theme)?raw.theme:"classic",density:raw.density==="compact"?"compact":"comfortable"};
+  return {theme:themes.includes(raw.theme)?raw.theme:"classic",density:raw.density==="compact"?"compact":"comfortable",autoPlayAudio:raw.autoPlayAudio!==false};
 }
 function readUiPreferences(){
   try{return normalizeUiPreferences(JSON.parse(localStorage.getItem(UI_PREFERENCES_KEY)||"{}"));}
@@ -61,7 +61,7 @@ function stopCardAudio(){
 }
 function prepareCardAudio(card){
   stopCardAudio();
-  if(!card?.audioData)return;
+  if(uiPreferences?.autoPlayAudio===false||!card?.audioData)return;
   const audio=new Audio(card.audioData);
   audio.muted=true;
   audio.loop=true;
@@ -74,7 +74,7 @@ function prepareCardAudio(card){
   });
 }
 function playCardAudio(card){
-  if(!card?.audioData){stopCardAudio();return;}
+  if(uiPreferences?.autoPlayAudio===false||!card?.audioData){stopCardAudio();return;}
   if(activeCardAudio?._cardAudioData===card.audioData){
     const audio=activeCardAudio;
     audio.loop=false;
