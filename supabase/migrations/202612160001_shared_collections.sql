@@ -14,3 +14,13 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('shared-media', 'shared-media', true, 25000000, array['image/jpeg','image/png','image/webp','image/gif','audio/mpeg','audio/wav','audio/mp4','audio/ogg'])
 on conflict (id) do update set public = true, file_size_limit = 25000000;
 -- Writes are performed only by the Edge Function using its server-side service role key.
+
+-- Minimal per-IP throttle for the public create-share endpoint.
+create table if not exists public.share_creation_events (
+  id bigint generated always as identity primary key,
+  ip_hash text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists share_creation_events_ip_created_idx
+on public.share_creation_events (ip_hash, created_at desc);
+alter table public.share_creation_events enable row level security;
