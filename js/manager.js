@@ -200,16 +200,23 @@ $("characterForm").addEventListener("paste",async event=>{
   event.preventDefault();
   await usePastedPhoto(file);
 });
+function isSingerCard(card){
+  return normalizedSearchKey(card?.style).includes("ca si");
+}
 function isLatestPhotoYear(value){
   const text=String(value||"").trim();
-  if(!/^\d{4}$/.test(text))return false;
-  const year=Number(text);
-  const maxExisting=characters.reduce((max,card)=>card.id===editingId?max:Math.max(max,Number(card.photoYear)||0),0);
-  return year>=maxExisting;
+  if(!/^\\d{4}$/.test(text))return false;
+  const year=Number(text),nameKey=normalizedSearchKey($("fieldName").value);
+  if(!nameKey||!isSingerCard({style:$("fieldStyle").value}))return false;
+  const sameSinger=characters.filter(card=>card.id!==editingId&&isSingerCard(card)&&normalizedSearchKey(card.name)===nameKey);
+  const maxExisting=sameSinger.reduce((max,card)=>Math.max(max,Number(card.photoYear)||0),0);
+  if(year<maxExisting)return false;
+  if(year>maxExisting)return true;
+  return !sameSinger.some(card=>Number(card.photoYear)===year&&card.rarity==="SSR");
 }
 $("fieldPhotoYear").addEventListener("input",()=>{
   if(isLatestPhotoYear($("fieldPhotoYear").value))$("fieldRarity").value="SSR";
-  else if($("fieldPhotoYear").value.trim())$("fieldRarity").value="R";
+  else if($("fieldPhotoYear").value.trim()&&isSingerCard({style:$("fieldStyle").value}))$("fieldRarity").value="R";
 });
 $("fieldAudio").addEventListener("change",async event=>{
   const file=event.target.files?.[0];if(!file)return;
@@ -236,7 +243,7 @@ $("characterForm").addEventListener("submit",async event=>{
     const sameCard=characters.some(card=>normalizedSearchKey(card.name)===normalizedSearchKey(name)&&String(card.movie||"")===movie&&normalizedSearchKey(card.role)===normalizedSearchKey(role)&&String(card.rarity||"")===String($("fieldRarity").value||""));
     if(sameCard&&!confirm(`Đã có thẻ ${name}${movie?" · "+movie:""}${role?" · "+role:""} · ${$("fieldRarity").value}. Bạn vẫn muốn thêm một thẻ trùng thông tin?`))return;
   }
-  if(isLatestPhotoYear(photoYear))$("fieldRarity").value="SSR";
+  if(isSingerCard({style}))$("fieldRarity").value=isLatestPhotoYear(photoYear)?"SSR":"R";
   const wasEditing=Boolean(editingId),rarity=$("fieldRarity").value,current=editingId?getAnyCharacter(editingId):null,art=makeArt(rarity);
   const changedPhoto=Boolean(pendingPhotoData);
   const fields={name,chinese:$("fieldChinese").value.trim(),movie,photoYear,role,gender:$("fieldGender").value,style,rarity,initials:makeInitials($("fieldChinese").value,name),photo:pendingPhotoData||current?.photo||"",photoFallback:changedPhoto?null:(current?.photoFallback||null),audioData:pendingAudioData||(audioRemoved||current?.audioData?.startsWith("youtube:")?"":(current?.audioData||"")),audioName:pendingAudioData?($("fieldAudio").files?.[0]?.name||"audio"):(audioRemoved||current?.audioData?.startsWith("youtube:")?"":(current?.audioName||"")),...art};
