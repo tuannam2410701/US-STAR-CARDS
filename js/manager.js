@@ -132,7 +132,7 @@ function renderAutocomplete(fieldId){
     .slice(0,6);
   if(exact){
     note.classList.add("has-match");
-    note.textContent=fieldId==="fieldName"?`Đã có ${exact.count} thẻ dùng tên này. Có thể chọn gợi ý để điền nhanh hoặc tiếp tục tạo thẻ khác.`:fieldId==="fieldMovie"?`Đã có ${exact.count} thẻ gắn với năm sinh này.`:`Tên tác phẩm này đã xuất hiện ở ${exact.count} thẻ.`;
+    note.textContent=fieldId==="fieldName"?`Đã có ${exact.count} thẻ dùng tên này. Có thể chọn gợi ý để điền nhanh hoặc tiếp tục tạo thẻ khác.`:fieldId==="fieldMovie"?`Đã có ${exact.count} thẻ gắn với năm sinh này.`:`Sản phẩm này đã xuất hiện ở ${exact.count} thẻ.`;
   }
   for(const entry of matches){
     const button=document.createElement("button");button.type="button";button.className="field-suggestion";button.setAttribute("role","option");button.setAttribute("aria-selected","false");
