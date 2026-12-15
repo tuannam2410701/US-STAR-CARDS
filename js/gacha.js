@@ -155,6 +155,7 @@ function openCard(){
   const card=weightedRandom();
   if(!card){btn.disabled=false;if(threeBtn)threeBtn.disabled=false;updateDrawControls();return;}
   const completionBefore=movieCompletionSnapshot(card.movie);
+   prepareCardAudio(card);
   if(!consumeTickets(1)){drawAnimationInProgress=false;updateDrawControls();return;}
   recordPityResult(card.rarity);
   drawAnimationInProgress=true;updateDrawControls();
@@ -213,6 +214,7 @@ function openThreeCards(){
   const rarityRank={R:1,SR:2,SSR:3,UR:4,LR:5,MR:6,SP:7};
   const orderedPulled=pulled.map((card,index)=>({card,index})).sort((a,b)=>rarityRank[b.card.rarity]-rarityRank[a.card.rarity]||a.index-b.index).map(item=>item.card);
   const highlight=orderedPulled[0],seen=new Map();
+   prepareCardAudio(highlight);
   const results=orderedPulled.map(card=>{
     const previous=(Number(state.owned[card.id])||0)+(seen.get(card.id)||0);
     seen.set(card.id,(seen.get(card.id)||0)+1);

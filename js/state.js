@@ -32,9 +32,31 @@ let activeCardAudio = null;
 function stopCardAudio(){
   if(activeCardAudio){activeCardAudio.pause();activeCardAudio.currentTime=0;activeCardAudio=null;}
 }
-function playCardAudio(card){
+function prepareCardAudio(card){
   stopCardAudio();
   if(!card?.audioData)return;
+  const audio=new Audio(card.audioData);
+  audio.muted=true;
+  audio.loop=true;
+  audio._cardAudioData=card.audioData;
+  activeCardAudio=audio;
+  // Start silently during the user's click/tap so the browser grants playback permission.
+  audio.play().catch(error=>{
+    if(activeCardAudio===audio)activeCardAudio=null;
+    console.info("Trình duyệt không cho phép chuẩn bị âm thanh:",error);
+  });
+}
+function playCardAudio(card){
+  if(!card?.audioData){stopCardAudio();return;}
+  if(activeCardAudio?._cardAudioData===card.audioData){
+    const audio=activeCardAudio;
+    audio.loop=false;
+    audio.muted=false;
+    try{audio.currentTime=0;}catch(error){}
+    if(audio.paused)audio.play().catch(error=>console.info("Không thể phát âm thanh:",error));
+    return;
+  }
+  stopCardAudio();
   const audio=new Audio(card.audioData);
   activeCardAudio=audio;
   audio.addEventListener("ended",()=>{if(activeCardAudio===audio)activeCardAudio=null;},{once:true});
