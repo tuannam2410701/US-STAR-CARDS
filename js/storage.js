@@ -3,12 +3,9 @@
 */
 
 // IndexedDB stores custom cards, modified built-in cards, visibility and deleted built-ins.
-function normalizeStoredRarity(card){if(card&&typeof card==="object"&&String(card.rarity||"").toUpperCase()==="N")card.rarity="R";return card;}
+function normalizeStoredRarity(card){if(card&&typeof card==="object"){const rarity=String(card.rarity||"R").toUpperCase();card.rarity=["SSR","UR","LR","MR","SP","SSR+"].includes(rarity)?"SSR":"R";}return card;}
 function migrateLegacyRarity(card){
   if(!card||typeof card!=="object")return card;
-  const oldRarity=String(card.rarity||"").toUpperCase();
-  const migrated={ "SSR+":"UR", UR:"LR", SP:"MR" }[oldRarity];
-  if(migrated)card.rarity=migrated;
   return normalizeStoredRarity(card);
 }
 function openDatabase(){
