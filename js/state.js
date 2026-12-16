@@ -77,7 +77,7 @@ function prepareCardAudio(card){
   audio.play().catch(error=>{if(activeCardAudio===audio)activeCardAudio=null;console.info("Trình duyệt không cho phép chuẩn bị âm thanh:",error);});
 }
 function playCardAudio(card){
-  if(uiPreferences?.autoPlayAudio===false||!card?.audioData){stopCardAudio();return;}
+  if(!card?.audioData){stopCardAudio();return;}
   if(card.audioData.startsWith("youtube:")){
     stopCardAudio();
     showToast("Âm thanh YouTube cũ không còn hỗ trợ. Hãy thay bằng MP3/WAV trong Quản lý thẻ.");
