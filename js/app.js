@@ -12,14 +12,13 @@ function updateStats(){
 function showToast(message){const toast=$("toast");toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2800);}
 function applyUiPreferencesToPage(){
   uiPreferences=normalizeUiPreferences(uiPreferences);
-  document.body.dataset.uiTheme=uiPreferences.theme;document.body.dataset.cardDensity=uiPreferences.density;
+  document.body.dataset.uiTheme=uiPreferences.theme;
   if($("uiThemeSelect"))$("uiThemeSelect").value=uiPreferences.theme;
-  if($("uiDensitySelect"))$("uiDensitySelect").value=uiPreferences.density;
   if($("uiAutoPlayAudio"))$("uiAutoPlayAudio").checked=uiPreferences.autoPlayAudio;
   if($("uiArtistGenderSelect"))$("uiArtistGenderSelect").value=uiPreferences.artistGender;
 }
 function saveUiPreferencesFromControls(){
-  uiPreferences=normalizeUiPreferences({theme:$("uiThemeSelect")?.value,density:$("uiDensitySelect")?.value,autoPlayAudio:$("uiAutoPlayAudio")?.checked,artistGender:$("uiArtistGenderSelect")?.value});
+  uiPreferences=normalizeUiPreferences({theme:$("uiThemeSelect")?.value,autoPlayAudio:$("uiAutoPlayAudio")?.checked,artistGender:$("uiArtistGenderSelect")?.value});
   if(persistUiPreferences()){
     if(!uiPreferences.autoPlayAudio)stopCardAudio();
     applyUiPreferencesToPage();renderCollection();renderLeaderboard();renderRarityOdds();updateStats();$("uiPreferencesNote").textContent="Đã lưu tùy chỉnh trên thiết bị này.";showToast("Đã áp dụng tùy chỉnh.");
@@ -64,7 +63,7 @@ document.querySelectorAll("[data-collection-mode]").forEach(button=>button.addEv
 }));
 $("saveUiPrefsBtn").addEventListener("click",saveUiPreferencesFromControls);
 $("resetUiPrefsBtn").addEventListener("click",()=>{
-  uiPreferences={theme:"classic",density:"comfortable",autoPlayAudio:true,artistGender:"all"};
+  uiPreferences={theme:"classic",autoPlayAudio:true,artistGender:"all"};
   if(persistUiPreferences()){applyUiPreferencesToPage();renderCollection();renderLeaderboard();renderRarityOdds();updateStats();$("uiPreferencesNote").textContent="Đã khôi phục tùy chỉnh mặc định.";showToast("Đã đặt lại tùy chỉnh.");}
   else showToast("Không thể lưu tùy chỉnh giao diện.");
 });
