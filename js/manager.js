@@ -42,19 +42,39 @@ function renderManagerList(){
   const visibleEntries=entries.filter(card=>normalizedSearchKey([card.name,card.chinese,card.movie,card.role,card.style,card.rarity].filter(Boolean).join(" ")).includes(search));
   $("managerCount").textContent=entries.filter(card=>!card._hidden).length+" thẻ đang dùng · "+entries.length+" hồ sơ";
   if(!visibleEntries.length){const empty=document.createElement("p");empty.className="manager-empty";empty.textContent="Không tìm thấy thẻ phù hợp.";list.appendChild(empty);return;}
+
+  // Group every card under its artist name; normalized keys keep spelling/case variants together.
+  const artistGroups=new Map();
   visibleEntries.forEach(card=>{
-    const row=document.createElement("article");row.className="manager-item"+(card._hidden?" is-hidden":"");
-    const thumb=document.createElement("div");thumb.className="manager-thumb";
-    if(card.photo){const img=document.createElement("img");img.src=card.photo;img.alt="";img.loading="lazy";img.onerror=()=>{img.remove();thumb.textContent=card.initials||"✦";};thumb.appendChild(img);}else thumb.textContent=card.initials||"✦";
-    const detail=document.createElement("div");detail.className="manager-item-detail";
-    const title=document.createElement("strong");title.textContent=card.name;
-    const meta=document.createElement("small");meta.textContent=[card.movie,card.role,card.chinese,card.rarity==="SSR"?"Đặc biệt":"Bình thường",displayStyleLabel(card.style)].filter(Boolean).join(" · ");
-    const status=document.createElement("span");status.className="manager-status";status.textContent=card._hidden?"Đang ẩn":(card._builtIn?"Thẻ mẫu":"Thẻ của bạn");detail.append(title,meta,status);
-    const actions=document.createElement("div");actions.className="manager-item-actions";
-    const edit=document.createElement("button");edit.className="outline-btn compact-btn";edit.type="button";edit.textContent="Sửa";edit.addEventListener("click",()=>editCharacter(card.id));actions.appendChild(edit);
-    const toggle=document.createElement("button");toggle.className="outline-btn compact-btn";toggle.type="button";toggle.textContent=card._hidden?"Hiện":"Ẩn";toggle.addEventListener("click",()=>toggleCharacterVisibility(card.id));actions.appendChild(toggle);
-    const del=document.createElement("button");del.className="outline-btn compact-btn danger-btn";del.type="button";del.textContent="Xóa hẳn";del.title="Xóa thẻ khỏi trò chơi và bộ sưu tập";del.addEventListener("click",()=>deleteCharacter(card.id));actions.appendChild(del);
-    row.append(thumb,detail,actions);list.appendChild(row);
+    const artistName=String(card.name||"Chưa xác định nghệ sĩ").trim()||"Chưa xác định nghệ sĩ";
+    const artistKey=normalizedSearchKey(artistName)||artistName.toLocaleLowerCase("vi");
+    if(!artistGroups.has(artistKey))artistGroups.set(artistKey,{name:artistName,cards:[]});
+    artistGroups.get(artistKey).cards.push(card);
+  });
+
+  const sortedGroups=[...artistGroups.values()].sort((a,b)=>a.name.localeCompare(b.name,"vi"));
+  sortedGroups.forEach(group=>{
+    const section=document.createElement("details");section.className="manager-artist-group";section.open=true;
+    const heading=document.createElement("summary");heading.className="manager-artist-heading";
+    const artist=document.createElement("strong");artist.textContent=group.name;
+    const count=document.createElement("span");count.className="manager-artist-count";count.textContent=group.cards.length+" thẻ";
+    heading.append(artist,count);section.appendChild(heading);
+
+    group.cards.forEach(card=>{
+      const row=document.createElement("article");row.className="manager-item"+(card._hidden?" is-hidden":"");
+      const thumb=document.createElement("div");thumb.className="manager-thumb";
+      if(card.photo){const img=document.createElement("img");img.src=card.photo;img.alt="";img.loading="lazy";img.onerror=()=>{img.remove();thumb.textContent=card.initials||"✦";};thumb.appendChild(img);}else thumb.textContent=card.initials||"✦";
+      const detail=document.createElement("div");detail.className="manager-item-detail";
+      const title=document.createElement("strong");title.textContent=card.name;
+      const meta=document.createElement("small");meta.textContent=[card.movie,card.role,card.chinese,card.rarity==="SSR"?"Đặc biệt":"Bình thường",displayStyleLabel(card.style)].filter(Boolean).join(" · ");
+      const status=document.createElement("span");status.className="manager-status";status.textContent=card._hidden?"Đang ẩn":(card._builtIn?"Thẻ mẫu":"Thẻ của bạn");detail.append(title,meta,status);
+      const actions=document.createElement("div");actions.className="manager-item-actions";
+      const edit=document.createElement("button");edit.className="outline-btn compact-btn";edit.type="button";edit.textContent="Sửa";edit.addEventListener("click",()=>editCharacter(card.id));actions.appendChild(edit);
+      const toggle=document.createElement("button");toggle.className="outline-btn compact-btn";toggle.type="button";toggle.textContent=card._hidden?"Hiện":"Ẩn";toggle.addEventListener("click",()=>toggleCharacterVisibility(card.id));actions.appendChild(toggle);
+      const del=document.createElement("button");del.className="outline-btn compact-btn danger-btn";del.type="button";del.textContent="Xóa hẳn";del.title="Xóa thẻ khỏi trò chơi và bộ sưu tập";del.addEventListener("click",()=>deleteCharacter(card.id));actions.appendChild(del);
+      row.append(thumb,detail,actions);section.appendChild(row);
+    });
+    list.appendChild(section);
   });
 }
 async function toggleCharacterVisibility(id){
