@@ -49,6 +49,7 @@ function updateCardAudioButton(){
     detailButton.textContent=isPlaying?"Ⅱ Tạm dừng":"▶ Phát tiếp";
     detailButton.setAttribute("aria-label",isPlaying?"Tạm dừng audio":"Phát tiếp audio");
   }
+  if(typeof libraryUpdateVariantAudioButtons==="function")libraryUpdateVariantAudioButtons();
 }
 function bindCardAudioControls(audio){
   if(!audio||audio._controlsBound)return;
