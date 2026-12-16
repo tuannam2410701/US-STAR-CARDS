@@ -177,7 +177,7 @@ function renderBatchSpotlight(card,result){
   art.querySelectorAll("img.spotlight-photo").forEach(image=>image.remove());art.classList.remove("has-photo");
   $("batchSpotlightInitials").textContent=card.initials||makeInitials(card.chinese,card.name);
   $("batchSpotlightTier").textContent=info.shortLabel;$("batchSpotlightRarity").textContent=info.label;$("batchSpotlightRarity").style.color=info.color;
-  $("batchSpotlightName").textContent=card.name;$("batchSpotlightMovie").textContent=[card.movie,card.role].filter(Boolean).join(" · ")||"Chưa rõ";
+  $("batchSpotlightName").textContent=card.name;$("batchSpotlightMovie").textContent=[card.movie,card.role,card.photoYear?("Năm chụp "+card.photoYear):""].filter(Boolean).join(" · ")||"Chưa rõ";
   
   $("batchSpotlightCopy").textContent=result.duplicate?"↻ Bản trùng · ×"+result.copyNumber+" · đã thêm vào bộ sưu tập":"✦ Lần đầu sở hữu thẻ này";
   setCardImage(art,card,"spotlight-photo","Ảnh nổi bật của "+card.name+" trong "+card.movie);
@@ -284,7 +284,7 @@ function renderBatchResults(results){
     const content=document.createElement("div");content.className="batch-info";
     const rarity=document.createElement("p");rarity.className="batch-rarity";rarity.textContent=info.label;
     const name=document.createElement("h3");name.textContent=card.name;
-    const movie=document.createElement("p");movie.className="batch-movie";movie.textContent=card.movie||"Năm sinh chưa rõ";
+    const movie=document.createElement("p");movie.className="batch-movie";movie.textContent=[card.movie||"Năm sinh chưa rõ",card.photoYear?("Năm chụp "+card.photoYear):""].filter(Boolean).join(" · ");
     const role=document.createElement("p");role.className="batch-role";role.textContent=card.role||displayStyleLabel(card.style)||"Thẻ ngôi sao";
     const copy=document.createElement("span");copy.className="batch-copy"+(result.duplicate?" is-duplicate":"");copy.textContent=result.duplicate?"↻ Trùng · ×"+result.copyNumber:"✦ Mới sở hữu";
     content.append(rarity,name,movie,role,copy);article.appendChild(content);grid.appendChild(article);
