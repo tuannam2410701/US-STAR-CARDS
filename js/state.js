@@ -11,13 +11,17 @@ const UI_PREFERENCES_KEY = "starry-hollywood-ui-preferences-v1";
 function normalizeUiPreferences(value){
   const raw=value&&typeof value==="object"?value:{};
   const themes=["classic","rose","ocean","jade","violet"];
-  return {theme:themes.includes(raw.theme)?raw.theme:"classic",density:raw.density==="compact"?"compact":"comfortable",autoPlayAudio:raw.autoPlayAudio!==false};
+  return {theme:themes.includes(raw.theme)?raw.theme:"classic",density:raw.density==="compact"?"compact":"comfortable",autoPlayAudio:raw.autoPlayAudio!==false,artistGender:["female","male"].includes(raw.artistGender)?raw.artistGender:"all"};
 }
 function readUiPreferences(){
   try{return normalizeUiPreferences(JSON.parse(localStorage.getItem(UI_PREFERENCES_KEY)||"{}"));}
   catch(error){console.warn("Không đọc được tùy chỉnh giao diện:",error);return normalizeUiPreferences(null);}
 }
 let uiPreferences = readUiPreferences();
+function getGenderFilteredCharacters(source=characters){
+  const gender=uiPreferences?.artistGender||"all";
+  return gender==="all"?source:source.filter(card=>card.gender===gender);
+}
 function persistUiPreferences(){
   try{localStorage.setItem(UI_PREFERENCES_KEY,JSON.stringify(normalizeUiPreferences(uiPreferences)));return true;}
   catch(error){console.warn("Không thể lưu tùy chỉnh giao diện:",error);return false;}
