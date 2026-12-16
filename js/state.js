@@ -31,13 +31,14 @@ let dbPromise = null;
 let activeCardAudio = null;
 function updateCardAudioButton(){
   const player=$("cardAudioControls"),button=$("cardAudioToggle");
-  if(!player||!button)return;
   const audio=activeCardAudio;
-  player.hidden=!audio;
-  button.hidden=false;
-  button.disabled=!audio;
-  button.textContent=audio&&!audio.paused&&!audio.ended?"Ⅱ Tạm dừng":"▶ Phát tiếp";
-  button.setAttribute("aria-label",audio&&!audio.paused&&!audio.ended?"Tạm dừng audio":"Phát tiếp audio");
+  if(player&&button){
+    player.hidden=!audio;
+    button.hidden=false;
+    button.disabled=!audio;
+    button.textContent=audio&&!audio.paused&&!audio.ended?"Ⅱ Tạm dừng":"▶ Phát tiếp";
+    button.setAttribute("aria-label",audio&&!audio.paused&&!audio.ended?"Tạm dừng audio":"Phát tiếp audio");
+  }
   const detailButton=$("detailAudioToggle");
   if(detailButton){
     const card=characters.find(item=>item.id===currentDetailId);
