@@ -45,8 +45,8 @@ function updateCardAudioButton(){
     const isPlaying=!!audio&&!audio.paused&&!audio.ended&&audio._cardAudioData===card?.audioData;
     detailButton.hidden=!card||!hasAudio;
     detailButton.disabled=!hasAudio;
-    detailButton.textContent=isPlaying?"Ⅱ Tạm dừng":"▶ Phát audio";
-    detailButton.setAttribute("aria-label",isPlaying?"Tạm dừng audio":"Phát audio");
+    detailButton.textContent=isPlaying?"Ⅱ Tạm dừng":"▶ Phát tiếp";
+    detailButton.setAttribute("aria-label",isPlaying?"Tạm dừng audio":"Phát tiếp audio");
   }
 }
 function bindCardAudioControls(audio){
