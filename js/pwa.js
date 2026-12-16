@@ -1,8 +1,5 @@
-/* pwa.js — Đăng ký Service Worker và thông báo cập nhật (không đụng dữ liệu game)
-
-*/
-
-// Progressive Web App update prompt. This code does not read, rewrite, or clear game data.
+/* pwa.js — Đăng ký Service Worker và hỏi người chơi trước khi cập nhật.
+   Không đọc, sửa hoặc xóa localStorage / IndexedDB của trò chơi. */
 (function setupAppUpdates(){
   if (!("serviceWorker" in navigator)) return;
   if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") return;
@@ -18,20 +15,25 @@
   }
 
   function showUpdateBanner(){
+    if (!document.body) return;
     if (!banner){
       banner = document.createElement("aside");
       banner.className = "app-update-banner";
-      banner.setAttribute("role", "status");
-      banner.setAttribute("aria-live", "polite");
+      banner.setAttribute("role", "dialog");
+      banner.setAttribute("aria-modal", "false");
+      banner.setAttribute("aria-labelledby", "appUpdateTitle");
+      banner.setAttribute("aria-describedby", "appUpdateMessage");
 
       const copy = document.createElement("div");
       copy.className = "app-update-copy";
       const title = document.createElement("p");
       title.className = "app-update-title";
-      title.textContent = "US STAR CARDS vừa có bản cập nhật mới ✨";
+      title.id = "appUpdateTitle";
+      title.textContent = "Có bản cập nhật mới! ✨";
       const message = document.createElement("p");
       message.className = "app-update-message";
-      message.textContent = "Nhấn Cập nhật để tải phiên bản mới. Bộ sưu tập hiện tại của bạn sẽ được giữ nguyên.";
+      message.id = "appUpdateMessage";
+      message.textContent = "US STAR CARDS đã có phiên bản mới. Bạn có muốn cập nhật ngay không? Dữ liệu bộ sưu tập của bạn vẫn được giữ nguyên.";
       copy.append(title, message);
 
       const actions = document.createElement("div");
@@ -39,27 +41,26 @@
       updateButton = document.createElement("button");
       updateButton.type = "button";
       updateButton.className = "app-update-button app-update-button-primary";
-      updateButton.textContent = "Cập nhật";
+      updateButton.textContent = "Cập nhật ngay";
       updateButton.addEventListener("click", async () => {
         if (!registrationRef) return;
         acceptedUpdate = true;
         updateButton.disabled = true;
         updateButton.textContent = "Đang cập nhật…";
-        const waitingWorker = registrationRef.waiting;
+        let waitingWorker = registrationRef.waiting;
+        if (!waitingWorker){
+          try { await registrationRef.update(); } catch (error) {
+            console.warn("Không kiểm tra lại được bản cập nhật:", error);
+          }
+          waitingWorker = registrationRef.waiting;
+        }
         if (waitingWorker){
           waitingWorker.postMessage({type: "SKIP_WAITING"});
-        }else{
-          try{ await registrationRef.update(); }catch(error){ console.warn("Không kiểm tra lại được bản cập nhật:", error); }
-          const newWaitingWorker = registrationRef.waiting;
-          if (newWaitingWorker) newWaitingWorker.postMessage({type: "SKIP_WAITING"});
-          else{
-            updateButton.disabled = false;
-            updateButton.textContent = "Thử lại";
-            acceptedUpdate = false;
-            return;
-          }
+        } else {
+          acceptedUpdate = false;
+          updateButton.disabled = false;
+          updateButton.textContent = "Thử lại";
         }
-        // A controllerchange event will reload after the waiting worker activates.
       });
 
       const laterButton = document.createElement("button");
@@ -72,7 +73,8 @@
       document.body.appendChild(banner);
     }
     banner.hidden = false;
-    if (updateButton){updateButton.disabled = false;updateButton.textContent = "Cập nhật";}
+    updateButton.disabled = false;
+    updateButton.textContent = "Cập nhật ngay";
   }
 
   navigator.serviceWorker.addEventListener("controllerchange", () => {
@@ -86,7 +88,13 @@
     .then((registration) => {
       registrationRef = registration;
 
-      const watchInstallingWorker = () => {
+      function checkForWaitingUpdate(){
+        if (registration.waiting && navigator.serviceWorker.controller){
+          showUpdateBanner();
+        }
+      }
+
+      function watchInstallingWorker(){
         const installing = registration.installing;
         if (!installing) return;
         installing.addEventListener("statechange", () => {
@@ -94,13 +102,17 @@
             showUpdateBanner();
           }
         });
-      };
+      }
 
       registration.addEventListener("updatefound", watchInstallingWorker);
-      if (registration.waiting && navigator.serviceWorker.controller) showUpdateBanner();
+      checkForWaitingUpdate();
       watchInstallingWorker();
-      // Check on each app open instead of forcing an update during play.
-      registration.update().catch((error) => console.info("Chưa thể kiểm tra bản cập nhật:", error));
+
+      // Kiểm tra khi mở trang; không tự cài đặt khi người chơi chưa đồng ý.
+      registration.update().then(() => {
+        checkForWaitingUpdate();
+        watchInstallingWorker();
+      }).catch((error) => console.info("Chưa thể kiểm tra bản cập nhật:", error));
     })
     .catch((error) => console.warn("Không thể bật tính năng cập nhật của app:", error));
 })();
