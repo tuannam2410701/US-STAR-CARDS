@@ -8,7 +8,7 @@ function renderRarityControls(){
 }
 renderRarityControls();
 function getAvailableRarityWeights(){
- const available=Object.entries(rarityInfo).filter(([rarity,info])=>info.weight>0&&characters.some(card=>card.rarity===rarity));if(!available.length)return [];
+ const available=Object.entries(rarityInfo).filter(([rarity,info])=>info.weight>0&&getGenderFilteredCharacters().some(card=>card.rarity===rarity));if(!available.length)return [];
  const spAvailable=available.some(([rarity])=>rarity==="SP"),nonSp=available.filter(([rarity])=>rarity!=="SP"),nonSpTotal=nonSp.reduce((sum,[,info])=>sum+info.weight,0);
  if(spAvailable&&nonSpTotal===0)return available.map(([rarity,info])=>({rarity,info,weight:rarity==="SP"?TOTAL_RARITY_WEIGHT:0}));
  if(spAvailable&&nonSpTotal>0)return available.map(([rarity,info])=>({rarity,info,weight:rarity==="SP"?rarityInfo.SP.weight:info.weight*(TOTAL_RARITY_WEIGHT-rarityInfo.SP.weight)/nonSpTotal}));
@@ -32,7 +32,7 @@ function renderRarityOdds(){
  if(!total){target.textContent="Kho thẻ đang trống.";return;}
  const odds=available.map(({rarity,weight})=>(rarity==="SSR"?"Đặc biệt":"Bình thường")+" "+(weight/total*100).toLocaleString("vi-VN",{maximumFractionDigits:2})+"%");
  let hint="";
- if(!characters.some(card=>isPityRarity(card.rarity)))hint="Kho chưa có thẻ Đặc biệt.";
+ if(!getGenderFilteredCharacters().some(card=>isPityRarity(card.rarity)))hint="Kho chưa có thẻ Đặc biệt.";
  else{const misses=typeof getConsecutiveRareMisses==="function"?getConsecutiveRareMisses():0,rarePct=available.filter(item=>isPityRarity(item.rarity)).reduce((sum,item)=>sum+item.weight,0)/total*100;
   hint=misses>=PITY_GUARANTEE_AFTER_MISSES-1?"Thẻ Đặc biệt: 100% lượt kế tiếp.":misses>=PITY_START_AFTER_MISSES?"Thẻ Đặc biệt: "+rarePct.toLocaleString("vi-VN",{maximumFractionDigits:2})+"% · hụt "+misses+".":"Bảo hiểm: "+misses+"/"+PITY_START_AFTER_MISSES+" lượt hụt.";
  }
@@ -41,5 +41,5 @@ function renderRarityOdds(){
 function weightedRandom(){
  if(!characters.length)return null;const available=getPityAdjustedRarityWeights(),total=available.reduce((sum,item)=>sum+item.weight,0);if(!total)return null;
  let roll=Math.random()*total,chosen=available[0].rarity;for(const item of available){roll-=item.weight;if(roll<0){chosen=item.rarity;break;}}
- const pool=characters.filter(card=>card.rarity===chosen);return pool[Math.floor(Math.random()*pool.length)]||null;
+ const pool=getGenderFilteredCharacters().filter(card=>card.rarity===chosen);return pool[Math.floor(Math.random()*pool.length)]||null;
 }
