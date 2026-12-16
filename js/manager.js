@@ -288,13 +288,39 @@ function summarizeBackupForRestore(backup){
     presetCount:Array.isArray(raw.collectionPresets)?raw.collectionPresets.length:0,copies,unique,duplicateIds:duplicateIds.size,
     duplicateEntries:duplicateEntries.size,staleOwned};
 }
-$("exportBtn").addEventListener("click",()=>{
-  const backup={app:"Starry Hollywood Cards",version:5,createdAt:new Date().toISOString(),managerData,state,uiPreferences};
-  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="starry-hollywood-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast("Đã tạo bản sao lưu JSON V5.");
+$("exportBtn").addEventListener("click",async()=>{
+  const button=$("exportBtn");
+  if(button)button.disabled=true;
+  try{
+    // Read persisted snapshots rather than relying only on possibly stale in-memory values.
+    const [savedManagerData,savedState,savedUiPreferences,savedTicketState]=await Promise.all([
+      dbGet("managerData"),
+      Promise.resolve(localStorage.getItem(STORAGE_KEY)),
+      Promise.resolve(localStorage.getItem(UI_PREFERENCES_KEY)),
+      Promise.resolve(localStorage.getItem(TICKET_STATE_KEY))
+    ]);
+    const backup={
+      app:"Starry Hollywood Cards",version:6,createdAt:new Date().toISOString(),
+      managerData:normalizeManagerData(savedManagerData??managerData),
+      state:savedState?JSON.parse(savedState):state,
+      uiPreferences:savedUiPreferences?normalizeUiPreferences(JSON.parse(savedUiPreferences)):uiPreferences,
+      ticketState:savedTicketState?JSON.parse(savedTicketState):ticketState
+    };
+    const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob);const a=document.createElement("a");
+    a.href=url;a.download="us-star-cards-backup-"+new Date().toISOString().slice(0,10)+".json";
+    a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    showToast("Đã tạo bản sao lưu đầy đủ V6.");
+  }catch(error){console.error("Sao lưu thất bại:",error);showToast("Không thể tạo bản sao lưu. Hãy thử lại.");}
+  finally{if(button)button.disabled=false;}
 });
 $("importBtn").addEventListener("click",()=>$("importFile").click());
 $("importFile").addEventListener("change",async event=>{
   const file=event.target.files?.[0];if(!file)return;
+  const previous={
+    managerData:JSON.parse(JSON.stringify(managerData)),state:JSON.parse(JSON.stringify(state)),
+    uiPreferences:JSON.parse(JSON.stringify(uiPreferences)),ticketState:ticketState?JSON.parse(JSON.stringify(ticketState)):null
+  };
   try{
     const backup=JSON.parse(await file.text());
     if(backup.app!=="Starry Hollywood Cards"||!backup.managerData||typeof backup.managerData!=="object"||!backup.state||typeof backup.state!=="object"||Array.isArray(backup.state))
@@ -317,16 +343,50 @@ $("importFile").addEventListener("change",async event=>{
         "\nTiếp tục có thể tạo dữ liệu lặp hoặc mục sở hữu bị bỏ qua. Bạn vẫn muốn khôi phục?";
       if(!confirm(warning))return;
     }
-    const previous=JSON.parse(JSON.stringify(managerData));managerData=normalizeManagerData(backup.managerData);
-    if(await persistManagerData()){
-      const rawOwned=backup.state.owned&&typeof backup.state.owned==="object"&&!Array.isArray(backup.state.owned)?backup.state.owned:{};
-      state={owned:rawOwned,favorites:Array.isArray(backup.state.favorites)?backup.state.favorites:[],cardProgress:backup.state.cardProgress&&typeof backup.state.cardProgress==="object"&&!Array.isArray(backup.state.cardProgress)?backup.state.cardProgress:{}};
-      saveState();
-      if(backup.uiPreferences&&typeof backup.uiPreferences==="object"){
-        uiPreferences=normalizeUiPreferences(backup.uiPreferences);persistUiPreferences();applyUiPreferencesToPage();
-      }
-      clearCharacterForm();rebuildCharacters();showToast("Đã khôi phục dữ liệu từ bản sao lưu.");
-    }else managerData=normalizeManagerData(previous);
-  }catch(error){showToast(error.message||"Không thể đọc tệp sao lưu.");}
-  finally{event.target.value="";}
+
+    managerData=normalizeManagerData(backup.managerData);
+    state={
+      owned:backup.state.owned&&typeof backup.state.owned==="object"&&!Array.isArray(backup.state.owned)?backup.state.owned:{},
+      favorites:Array.isArray(backup.state.favorites)?backup.state.favorites:[],
+      cardProgress:backup.state.cardProgress&&typeof backup.state.cardProgress==="object"&&!Array.isArray(backup.state.cardProgress)?backup.state.cardProgress:{}
+    };
+    uiPreferences=normalizeUiPreferences(backup.uiPreferences);
+    if(backup.ticketState&&typeof backup.ticketState==="object"&&!Array.isArray(backup.ticketState)){
+      const raw=backup.ticketState,now=Date.now();
+      ticketState={
+        tickets:Math.max(0,Math.floor(Number(raw.tickets)||0)),
+        earnedToday:Math.max(0,Math.floor(Number(raw.earnedToday)||0)),
+        day:typeof raw.day==="string"?raw.day:localDayKey(now),
+        lastAccrualAt:Math.min(now,Math.max(0,Number(raw.lastAccrualAt)||now)),
+        missedRareDraws:Math.max(0,Math.min(PITY_GUARANTEE_AFTER_MISSES-1,Math.floor(Number(raw.missedRareDraws)||0))),
+        completedMovies:raw.completedMovies&&typeof raw.completedMovies==="object"&&!Array.isArray(raw.completedMovies)?raw.completedMovies:{}
+      };
+    }
+
+    // All storage writes must succeed before the restore is reported as successful.
+    const managerSaved=await persistManagerData();
+    const stateSaved=saveState();
+    const preferencesSaved=persistUiPreferences();
+    const ticketsSaved=backup.ticketState?saveTicketState():true;
+    if(!managerSaved||!stateSaved||!preferencesSaved||!ticketsSaved)throw new Error("Một phần dữ liệu không thể ghi xuống thiết bị. Đang hoàn tác khôi phục.");
+
+    applyUiPreferencesToPage();
+    clearCharacterForm();
+    rebuildCharacters();
+    if(typeof updateDrawControls==="function")updateDrawControls();
+    showToast("Đã khôi phục dữ liệu và cập nhật giao diện từ bản sao lưu.");
+  }catch(error){
+    console.error("Khôi phục thất bại:",error);
+    managerData=normalizeManagerData(previous.managerData);state=previous.state;uiPreferences=previous.uiPreferences;ticketState=previous.ticketState;
+    try{
+      await dbPut("managerData",managerData);
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+      localStorage.setItem(UI_PREFERENCES_KEY,JSON.stringify(uiPreferences));
+      if(ticketState)localStorage.setItem(TICKET_STATE_KEY,JSON.stringify(ticketState));
+      applyUiPreferencesToPage();
+      rebuildCharacters();
+      if(typeof updateDrawControls==="function")updateDrawControls();
+    }catch(rollbackError){console.error("Không thể hoàn tác hoàn toàn:",rollbackError);}
+    showToast(error.message||"Không thể đọc hoặc khôi phục tệp sao lưu.");
+  }finally{event.target.value="";}
 });

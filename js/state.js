@@ -120,8 +120,8 @@ function loadState(){
 }
 function genderLabel(gender){return gender==="male"?"Nam":gender==="female"?"Nữ":"Khác / nhóm";}
 function saveState(){
-  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
-  catch(error){showToast("Không thể lưu dữ liệu. Hãy kiểm tra dung lượng trình duyệt.");}
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));return true;}
+  catch(error){console.error("Không thể lưu tiến độ:",error);showToast("Không thể lưu dữ liệu. Hãy kiểm tra dung lượng trình duyệt.");return false;}
 }
 
 function clearBatchTimers(){for(const timerId of batchTimerIds)clearTimeout(timerId);batchTimerIds=[];}
