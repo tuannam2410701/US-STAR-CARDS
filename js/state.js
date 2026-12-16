@@ -95,7 +95,11 @@ function playCardAudio(card){
     updateCardAudioButton();return;
   }
   stopCardAudio();
-  const audio=new Audio(card.audioData);activeCardAudio=audio;bindCardAudioControls(audio);
+  const audio=new Audio(card.audioData);
+  audio.loop=false;
+  audio._cardAudioData=card.audioData;
+  activeCardAudio=audio;
+  bindCardAudioControls(audio);
   audio.play().catch(error=>{if(activeCardAudio===audio)activeCardAudio=null;updateCardAudioButton();console.info("Trình duyệt chưa cho phép tự phát âm thanh:",error);});
 }
 let currentDetailId = null;
@@ -120,8 +124,8 @@ function loadState(){
 }
 function genderLabel(gender){return gender==="male"?"Nam":gender==="female"?"Nữ":"Khác / nhóm";}
 function saveState(){
-  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));return true;}
-  catch(error){console.error("Không thể lưu tiến độ:",error);showToast("Không thể lưu dữ liệu. Hãy kiểm tra dung lượng trình duyệt.");return false;}
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
+  catch(error){showToast("Không thể lưu dữ liệu. Hãy kiểm tra dung lượng trình duyệt.");}
 }
 
 function clearBatchTimers(){for(const timerId of batchTimerIds)clearTimeout(timerId);batchTimerIds=[];}

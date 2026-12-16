@@ -30,8 +30,7 @@ function loadTicketState(){
   accrueHourlyTickets(now);
 }
 function saveTicketState(){
-  try{localStorage.setItem(TICKET_STATE_KEY,JSON.stringify(ticketState));return true;}
-  catch(error){console.error("Không thể lưu trạng thái vé:",error);return false;}
+  try{localStorage.setItem(TICKET_STATE_KEY,JSON.stringify(ticketState));}catch(error){}
 }
 function getConsecutiveRareMisses(){return ticketState?Math.max(0,Math.floor(Number(ticketState.missedRareDraws)||0)):0;}
 function recordPityResult(rarity){
