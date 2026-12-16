@@ -21,8 +21,20 @@ function showCharacterDetails(id,allowUnowned=false){
   if(typeof dialog.showModal==="function"){if(!dialog.open)dialog.showModal();}else dialog.setAttribute("open","");
   playCardAudio(card);
 }
+function toggleDetailCardAudio(){
+  const card=characters.find(item=>item.id===currentDetailId);
+  if(!card?.audioData||card.audioData.startsWith("youtube:"))return;
+  if(activeCardAudio?._cardAudioData===card.audioData){toggleCardAudio();return;}
+  stopCardAudio();
+  const audio=new Audio(card.audioData);
+  audio.loop=false;audio._cardAudioData=card.audioData;activeCardAudio=audio;
+  bindCardAudioControls(audio);
+  audio.play().catch(error=>{if(activeCardAudio===audio)activeCardAudio=null;updateCardAudioButton();console.info("Không thể phát audio:",error);});
+  updateCardAudioButton();
+}
 function closeCharacterDetails(){stopCardAudio();const dialog=$("characterDetailDialog");if(typeof dialog.close==="function"&&dialog.open)dialog.close();else dialog.removeAttribute("open");currentDetailId=null;}
 function toggleFavorite(id){state.favorites=state.favorites.includes(id)?state.favorites.filter(item=>item!==id):[...state.favorites,id];saveState();renderCollection();if($("characterDetailDialog").open&&currentDetailId===id)showCharacterDetails(id);}
+$("detailAudioToggle").addEventListener("click",toggleDetailCardAudio);
 $("detailCloseBtn").addEventListener("click",closeCharacterDetails);
 $("characterDetailDialog").addEventListener("click",event=>{if(event.target===$("characterDetailDialog"))closeCharacterDetails();});
 $("characterDetailDialog").addEventListener("cancel",()=>{stopCardAudio();currentDetailId=null;});
