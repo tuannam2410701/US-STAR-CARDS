@@ -30,31 +30,35 @@ let audioRemoved = false;
 let dbPromise = null;
 let activeCardAudio = null;
 function updateCardAudioButton(){
-  const player=$("cardAudioControls"),button=$("cardAudioToggle");
   const audio=activeCardAudio;
+  const isPlaying=!!audio&&!audio.paused&&!audio.ended;
+  const player=$("cardAudioControls"),button=$("cardAudioToggle");
   if(player&&button){
     player.hidden=!audio;
     button.hidden=false;
     button.disabled=!audio;
-    button.textContent=audio&&!audio.paused&&!audio.ended?"Ⅱ Tạm dừng":"▶ Phát tiếp";
-    button.setAttribute("aria-label",audio&&!audio.paused&&!audio.ended?"Tạm dừng audio":"Phát tiếp audio");
+    button.textContent=isPlaying?"Ⅱ Tạm dừng":"▶ Phát tiếp";
+    button.setAttribute("aria-label",isPlaying?"Tạm dừng audio":"Phát tiếp audio");
+    button.setAttribute("aria-pressed",String(isPlaying));
   }
   const detailButton=$("detailAudioToggle");
   if(detailButton){
     const card=characters.find(item=>item.id===currentDetailId);
     const hasAudio=!!card?.audioData&&!card.audioData.startsWith("youtube:");
-    const isPlaying=!!audio&&!audio.paused&&!audio.ended&&audio._cardAudioData===card?.audioData;
+    const detailIsPlaying=isPlaying&&audio._cardAudioData===card?.audioData;
     detailButton.hidden=!card||!hasAudio;
     detailButton.disabled=!hasAudio;
-    detailButton.textContent=isPlaying?"Ⅱ Tạm dừng":"▶ Phát tiếp";
-    detailButton.setAttribute("aria-label",isPlaying?"Tạm dừng audio":"Phát tiếp audio");
+    detailButton.textContent=detailIsPlaying?"Ⅱ Tạm dừng":"▶ Phát tiếp";
+    detailButton.setAttribute("aria-label",detailIsPlaying?"Tạm dừng audio":"Phát tiếp audio");
+    detailButton.setAttribute("aria-pressed",String(detailIsPlaying));
+    detailButton.classList.toggle("is-playing",detailIsPlaying);
   }
   if(typeof libraryUpdateVariantAudioButtons==="function")libraryUpdateVariantAudioButtons();
 }
 function bindCardAudioControls(audio){
   if(!audio||audio._controlsBound)return;
   audio._controlsBound=true;
-  ["play","pause","ended"].forEach(eventName=>audio.addEventListener(eventName,updateCardAudioButton));
+  ["play","playing","pause","ended","emptied"].forEach(eventName=>audio.addEventListener(eventName,updateCardAudioButton));
   updateCardAudioButton();
 }
 function toggleCardAudio(){
