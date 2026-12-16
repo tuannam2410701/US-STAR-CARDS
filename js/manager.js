@@ -349,9 +349,27 @@ async function exportCardImages(){
   finally{if(button){button.disabled=false;button.textContent="▧ Sao lưu ảnh";}}
 }
 $("exportImagesBtn").addEventListener("click",exportCardImages);
+function createBackupWithoutAudio(){
+  const cleanManagerData=JSON.parse(JSON.stringify(managerData));
+  const stripAudio=card=>{
+    if(!card||typeof card!=="object")return;
+    delete card.audioData;
+    delete card.audioName;
+  };
+  if(Array.isArray(cleanManagerData.custom))cleanManagerData.custom.forEach(stripAudio);
+  if(cleanManagerData.overrides&&typeof cleanManagerData.overrides==="object")Object.values(cleanManagerData.overrides).forEach(stripAudio);
+  return {app:"Starry Hollywood Cards",version:5,createdAt:new Date().toISOString(),managerData:cleanManagerData,state:JSON.parse(JSON.stringify(state)),uiPreferences:JSON.parse(JSON.stringify(uiPreferences))};
+}
+function downloadBackupFile(backup,filename,message){
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast(message);
+}
 $("exportBtn").addEventListener("click",()=>{
   const backup={app:"Starry Hollywood Cards",version:5,createdAt:new Date().toISOString(),managerData,state,uiPreferences};
-  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="starry-hollywood-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast("Đã tạo bản sao lưu JSON V5.");
+  downloadBackupFile(backup,"starry-hollywood-backup-"+new Date().toISOString().slice(0,10)+".json","Đã tạo bản sao lưu JSON V5 (có dữ liệu âm thanh).");
+});
+$("exportNoAudioBtn").addEventListener("click",()=>{
+  const backup=createBackupWithoutAudio();
+  downloadBackupFile(backup,"starry-hollywood-backup-no-audio-"+new Date().toISOString().slice(0,10)+".json","Đã tạo bản sao lưu không kèm Audio.");
 });
 $("importBtn").addEventListener("click",()=>$("importFile").click());
 $("importFile").addEventListener("change",async event=>{
