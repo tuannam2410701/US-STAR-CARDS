@@ -38,6 +38,16 @@ function updateCardAudioButton(){
   button.disabled=!audio;
   button.textContent=audio&&!audio.paused&&!audio.ended?"Ⅱ Tạm dừng":"▶ Phát tiếp";
   button.setAttribute("aria-label",audio&&!audio.paused&&!audio.ended?"Tạm dừng audio":"Phát tiếp audio");
+  const detailButton=$("detailAudioToggle");
+  if(detailButton){
+    const card=characters.find(item=>item.id===currentDetailId);
+    const hasAudio=!!card?.audioData&&!card.audioData.startsWith("youtube:");
+    const isPlaying=!!audio&&!audio.paused&&!audio.ended&&audio._cardAudioData===card?.audioData;
+    detailButton.hidden=!card||!hasAudio;
+    detailButton.disabled=!hasAudio;
+    detailButton.textContent=isPlaying?"Ⅱ Tạm dừng":"▶ Phát audio";
+    detailButton.setAttribute("aria-label",isPlaying?"Tạm dừng audio":"Phát audio");
+  }
 }
 function bindCardAudioControls(audio){
   if(!audio||audio._controlsBound)return;
