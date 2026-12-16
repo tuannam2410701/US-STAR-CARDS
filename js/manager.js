@@ -39,8 +39,10 @@ function renderManagerList(){
   const list=$("managerList");if(!list)return;list.innerHTML="";
   const entries=baseCharacters.filter(base=>!managerData.deleted.includes(base.id)).map(base=>({...normalizeCard({...base,...(managerData.overrides[base.id]||{})},base),_builtIn:true,_hidden:managerData.hidden.includes(base.id)})).concat(managerData.custom.map(card=>({...normalizeCard(card),_builtIn:false,_hidden:false})));
   const search=normalizedSearchKey($("managerSearch")?.value||"");
-  const visibleEntries=entries.filter(card=>normalizedSearchKey([card.name,card.chinese,card.movie,card.role,card.style,card.rarity].filter(Boolean).join(" ")).includes(search));
-  $("managerCount").textContent=entries.filter(card=>!card._hidden).length+" thẻ đang dùng · "+entries.length+" hồ sơ";
+  const gender=uiPreferences?.artistGender||"all";
+  const visibleEntries=entries.filter(card=>(gender==="all"||card.gender===gender)&&normalizedSearchKey([card.name,card.chinese,card.movie,card.role,card.style,card.rarity].filter(Boolean).join(" ")).includes(search));
+  const genderEntries=entries.filter(card=>gender==="all"||card.gender===gender);
+  $("managerCount").textContent=genderEntries.filter(card=>!card._hidden).length+" thẻ đang dùng · "+genderEntries.length+" hồ sơ";
   if(!visibleEntries.length){const empty=document.createElement("p");empty.className="manager-empty";empty.textContent="Không tìm thấy thẻ phù hợp.";list.appendChild(empty);return;}
 
   // Group every card under its artist name; normalized keys keep spelling/case variants together.
