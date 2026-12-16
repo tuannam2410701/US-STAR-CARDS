@@ -108,11 +108,29 @@
       checkForWaitingUpdate();
       watchInstallingWorker();
 
-      // Kiểm tra khi mở trang; không tự cài đặt khi người chơi chưa đồng ý.
-      registration.update().then(() => {
-        checkForWaitingUpdate();
-        watchInstallingWorker();
-      }).catch((error) => console.info("Chưa thể kiểm tra bản cập nhật:", error));
+      // Kiểm tra ngay khi mở trang; không tự cài đặt khi người chơi chưa đồng ý.
+      async function checkForUpdates(){
+        try {
+          await registration.update();
+          checkForWaitingUpdate();
+          watchInstallingWorker();
+        } catch (error) {
+          console.info("Chưa thể kiểm tra bản cập nhật:", error);
+        }
+      }
+
+      checkForUpdates();
+
+      // Nếu trang vẫn mở khi có bản phát hành mới, kiểm tra lại định kỳ.
+      // Đồng thời kiểm tra ngay khi người chơi quay lại tab hoặc cửa sổ.
+      window.setInterval(() => {
+        if (document.visibilityState === "visible") checkForUpdates();
+      }, 60 * 1000);
+
+      window.addEventListener("focus", checkForUpdates);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") checkForUpdates();
+      });
     })
     .catch((error) => console.warn("Không thể bật tính năng cập nhật của app:", error));
 })();
