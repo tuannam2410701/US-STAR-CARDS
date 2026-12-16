@@ -172,3 +172,6 @@
 .manager-artist-heading strong{font-size:13px;letter-spacing:.02em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .manager-artist-count{margin-left:auto;color:var(--muted);font-size:10px;white-space:nowrap;}
 .manager-artist-group .manager-item{margin:0;}
+
+
+.manager-image-backup-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-8px 0 18px;padding-left:2px}.manager-image-backup-row small{color:var(--muted);font-size:10px;line-height:1.5}.manager-image-backup-row button:disabled{opacity:.6;cursor:wait}
