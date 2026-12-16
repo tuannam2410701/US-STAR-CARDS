@@ -35,7 +35,7 @@ function saveTicketState(){
 function getConsecutiveRareMisses(){return ticketState?Math.max(0,Math.floor(Number(ticketState.missedRareDraws)||0)):0;}
 function recordPityResult(rarity){
   if(!ticketState)return;
-  const hasRareCards=Array.isArray(characters)&&characters.some(card=>isPityRarity(card.rarity));
+  const hasRareCards=getGenderFilteredCharacters().some(card=>isPityRarity(card.rarity));
   if(!hasRareCards||isPityRarity(rarity))ticketState.missedRareDraws=0;
   else ticketState.missedRareDraws=Math.min(PITY_GUARANTEE_AFTER_MISSES-1,getConsecutiveRareMisses()+1);
   saveTicketState();if(typeof renderRarityOdds==="function")renderRarityOdds();
@@ -135,7 +135,7 @@ function resetBatchExperience(){
 function openCard(){
   if(!canStartDraw(1))return;
   stopCardAudio();
-  if(!characters.length){showToast("Kho thẻ đang trống. Hãy thêm thẻ hoặc khôi phục thẻ mẫu.");return;}
+  if(!getGenderFilteredCharacters().length){showToast("Không có nghệ sĩ phù hợp với chế độ giới tính đang chọn. Hãy đổi bộ lọc trong Cài đặt.");return;}
   resetBatchExperience();
   const btn=$("openBtn"),threeBtn=$("openThreeBtn");btn.disabled=true;if(threeBtn)threeBtn.disabled=true;$("againBtn").hidden=true;
   $("revealHint").textContent="Ánh sao đang hội tụ…";
@@ -185,7 +185,7 @@ function renderBatchSpotlight(card,result){
 function openThreeCards(){
   if(!canStartDraw(3))return;
   stopCardAudio();
-  if(!characters.length){showToast("Kho thẻ đang trống. Hãy thêm thẻ hoặc khôi phục thẻ mẫu.");return;}
+  if(!getGenderFilteredCharacters().length){showToast("Không có nghệ sĩ phù hợp với chế độ giới tính đang chọn. Hãy đổi bộ lọc trong Cài đặt.");return;}
   resetBatchExperience();
   const buttons=[$("openBtn"),$("openThreeBtn")];buttons.forEach(button=>{if(button)button.disabled=true;});
   $("againBtn").hidden=true;$("characterCard").classList.add("hidden");$("cardBack").classList.remove("hidden");$("cardBack").style.opacity="1";$("cardBack").style.transform="rotateY(0)";
