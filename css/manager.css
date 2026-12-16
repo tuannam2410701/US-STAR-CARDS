@@ -162,3 +162,13 @@
 .audio-preview-wrap{margin-top:14px;padding:14px;border:1px solid var(--line,rgba(255,255,255,.14));border-radius:14px;background:var(--surface-soft,rgba(255,255,255,.035))}
 .audio-preview-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
 .audio-preview-wrap audio{display:block;width:100%;max-width:100%}
+
+/* Artist-based groups in the card manager */
+.manager-artist-group{display:flex;flex-direction:column;gap:7px;padding:9px;border:1px solid #ffffff18;border-radius:12px;background:#ffffff04;}
+.manager-artist-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:3px 2px 7px;cursor:pointer;list-style:none;}
+.manager-artist-heading::-webkit-details-marker{display:none;}
+.manager-artist-heading::after{content:"⌄";color:var(--muted);font-size:15px;transition:transform .2s ease;}
+.manager-artist-group:not([open]) .manager-artist-heading::after{transform:rotate(-90deg);}
+.manager-artist-heading strong{font-size:13px;letter-spacing:.02em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.manager-artist-count{margin-left:auto;color:var(--muted);font-size:10px;white-space:nowrap;}
+.manager-artist-group .manager-item{margin:0;}
