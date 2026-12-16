@@ -21,7 +21,7 @@ function rarityPoints(card){return String(card.rarity||"R").toUpperCase()==="SSR
 
 function buildActorRankingData(){
   const byName=new Map();
-  for(const card of characters){
+  for(const card of getGenderFilteredCharacters()){
     const key=leaderboardTextKey(card.name);if(!key)continue;
     if(!byName.has(key))byName.set(key,{key,name:String(card.name||"").trim(),cards:[],genderCounts:{male:0,female:0}});
     const actor=byName.get(key);actor.cards.push(card);
