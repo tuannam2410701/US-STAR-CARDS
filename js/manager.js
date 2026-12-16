@@ -310,47 +310,6 @@ function summarizeBackupForRestore(backup){
     presetCount:Array.isArray(raw.collectionPresets)?raw.collectionPresets.length:0,copies,unique,duplicateIds:duplicateIds.size,
     duplicateEntries:duplicateEntries.size,staleOwned};
 }
-async function exportCardImages(){
-  const button=$("exportImagesBtn");if(button){button.disabled=true;button.textContent="Đang chuẩn bị ảnh…";}
-  try{
-    const entries=baseCharacters.filter(base=>!managerData.deleted.includes(base.id)).map(base=>({...normalizeCard({...base,...(managerData.overrides[base.id]||{})},base)})).concat(managerData.custom.map(card=>({...normalizeCard(card)})));
-    const images=entries.filter(card=>card.photo);
-    if(!images.length){showToast("Chưa có ảnh nào để sao lưu.");return;}
-    const encoder=new TextEncoder(),files=[];
-    for(let i=0;i<images.length;i++){
-      const card=images[i];
-      try{
-        const response=await fetch(card.photo);if(!response.ok)throw new Error("Không tải được ảnh");
-        const blob=await response.blob();if(!blob.size)continue;
-        const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","image/avif":"avif","image/svg+xml":"svg"})[blob.type]||"img";
-        const safeName=String(card.name||"nghe-si").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60)||"nghe-si";
-        files.push({name:encoder.encode(String(i+1).padStart(3,"0")+"-"+safeName+"."+ext),data:new Uint8Array(await blob.arrayBuffer())});
-      }catch(error){/* Skip unavailable remote images and continue the backup. */}
-    }
-    if(!files.length){showToast("Không lấy được ảnh nào. Hãy kiểm tra kết nối hoặc ảnh trên thẻ.");return;}
-    const crcTable=new Uint32Array(256);
-    for(let n=0;n<256;n++){let value=n;for(let k=0;k<8;k++)value=(value&1)?(0xedb88320^(value>>>1)):(value>>>1);crcTable[n]=value>>>0;}
-    const crc32=data=>{let crc=0xffffffff;for(const byte of data)crc=crcTable[(crc^byte)&255]^(crc>>>8);return (crc^0xffffffff)>>>0;};
-    const u16=value=>new Uint8Array([value&255,(value>>>8)&255]);
-    const u32=value=>new Uint8Array([value&255,(value>>>8)&255,(value>>>16)&255,(value>>>24)&255]);
-    const join=parts=>{const size=parts.reduce((sum,part)=>sum+part.length,0),out=new Uint8Array(size);let offset=0;for(const part of parts){out.set(part,offset);offset+=part.length;}return out;};
-    const local=[],central=[];let offset=0;
-    for(const file of files){
-      const crc=crc32(file.data),size=file.data.length,name=file.name;
-      const header=join([u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0),u32(crc),u32(size),u32(size),u16(name.length),u16(0),name]);
-      local.push(header,file.data);
-      central.push(join([u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0),u32(crc),u32(size),u32(size),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset),name]));
-      offset+=header.length+size;
-    }
-    const centralBytes=join(central),localBytes=join(local);
-    const end=join([u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(centralBytes.length),u32(localBytes.length),u16(0)]);
-    const zip=new Blob([localBytes,centralBytes,end],{type:"application/zip"});
-    const url=URL.createObjectURL(zip),link=document.createElement("a");link.href=url;link.download="starry-hollywood-images-"+new Date().toISOString().slice(0,10)+".zip";link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
-    showToast("Đã sao lưu "+files.length+" ảnh vào tệp ZIP.");
-  }catch(error){showToast("Không thể sao lưu ảnh: "+(error.message||"Lỗi không xác định"));}
-  finally{if(button){button.disabled=false;button.textContent="▧ Sao lưu ảnh";}}
-}
-$("exportImagesBtn").addEventListener("click",exportCardImages);
 function createBackupWithoutAudio(){
   const cleanManagerData=JSON.parse(JSON.stringify(managerData));
   const stripAudio=card=>{
