@@ -3,9 +3,10 @@
 */
 
 function updateStats(){
-  const total=Object.values(state.owned).reduce((sum,value)=>sum+(Number(value)||0),0);
-  const unique=characters.filter(card=>(state.owned[card.id]||0)>0).length;
-  $("totalOwned").textContent=total;$("uniqueOwned").textContent=unique;$("totalCards").textContent=characters.length;
+  const visibleCards=getGenderFilteredCharacters();
+  const total=visibleCards.reduce((sum,card)=>sum+(Number(state.owned[card.id])||0),0);
+  const unique=visibleCards.filter(card=>(Number(state.owned[card.id])||0)>0).length;
+  $("totalOwned").textContent=total;$("uniqueOwned").textContent=unique;$("totalCards").textContent=visibleCards.length;
   if($("page-leaderboard")?.classList.contains("active"))renderLeaderboard();
 }
 function showToast(message){const toast=$("toast");toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2800);}
@@ -15,12 +16,13 @@ function applyUiPreferencesToPage(){
   if($("uiThemeSelect"))$("uiThemeSelect").value=uiPreferences.theme;
   if($("uiDensitySelect"))$("uiDensitySelect").value=uiPreferences.density;
   if($("uiAutoPlayAudio"))$("uiAutoPlayAudio").checked=uiPreferences.autoPlayAudio;
+  if($("uiArtistGenderSelect"))$("uiArtistGenderSelect").value=uiPreferences.artistGender;
 }
 function saveUiPreferencesFromControls(){
-  uiPreferences=normalizeUiPreferences({theme:$("uiThemeSelect")?.value,density:$("uiDensitySelect")?.value,autoPlayAudio:$("uiAutoPlayAudio")?.checked});
+  uiPreferences=normalizeUiPreferences({theme:$("uiThemeSelect")?.value,density:$("uiDensitySelect")?.value,autoPlayAudio:$("uiAutoPlayAudio")?.checked,artistGender:$("uiArtistGenderSelect")?.value});
   if(persistUiPreferences()){
     if(!uiPreferences.autoPlayAudio)stopCardAudio();
-    applyUiPreferencesToPage();$("uiPreferencesNote").textContent="Đã lưu giao diện trên thiết bị này.";showToast("Đã áp dụng giao diện.");
+    applyUiPreferencesToPage();renderCollection();renderLeaderboard();renderRarityOdds();updateStats();$("uiPreferencesNote").textContent="Đã lưu tùy chỉnh trên thiết bị này.";showToast("Đã áp dụng tùy chỉnh.");
   }else{$("uiPreferencesNote").textContent="Không thể lưu tùy chỉnh. Hãy kiểm tra dung lượng trình duyệt.";showToast("Không lưu được tùy chỉnh giao diện.");}
 }
 applyUiPreferencesToPage();
@@ -62,8 +64,8 @@ document.querySelectorAll("[data-collection-mode]").forEach(button=>button.addEv
 }));
 $("saveUiPrefsBtn").addEventListener("click",saveUiPreferencesFromControls);
 $("resetUiPrefsBtn").addEventListener("click",()=>{
-  uiPreferences={theme:"classic",density:"comfortable",autoPlayAudio:true};
-  if(persistUiPreferences()){applyUiPreferencesToPage();$("uiPreferencesNote").textContent="Đã khôi phục giao diện mặc định.";showToast("Đã đặt lại giao diện.");}
+  uiPreferences={theme:"classic",density:"comfortable",autoPlayAudio:true,artistGender:"all"};
+  if(persistUiPreferences()){applyUiPreferencesToPage();renderCollection();renderLeaderboard();renderRarityOdds();updateStats();$("uiPreferencesNote").textContent="Đã khôi phục tùy chỉnh mặc định.";showToast("Đã đặt lại tùy chỉnh.");}
   else showToast("Không thể lưu tùy chỉnh giao diện.");
 });
 $("resetBtn").addEventListener("click",()=>{
