@@ -154,9 +154,13 @@ function getAutocompleteEntries(fieldId){
   const config=AUTOCOMPLETE_CONFIG[fieldId],entries=new Map();
   for(const card of characters){
     const value=String(config.value(card)||"").trim();if(!value)continue;
-    const key=normalizedSearchKey(value);if(!key)return;
-    if(!entries.has(key))entries.set(key,{value,count:0,meta:config.meta(card),card});
+    const key=normalizedSearchKey(value);if(!key)continue;
+    if(!entries.has(key))entries.set(key,{value,count:0,meta:config.meta(card),card:{...card}});
     const entry=entries.get(key);entry.count+=1;if(!entry.meta)entry.meta=config.meta(card);
+    // Reuse the first available artist details across all of that artist's cards.
+    for(const field of ["chinese","movie","style","gender"]){
+      if(!entry.card[field]&&card[field])entry.card[field]=card[field];
+    }
   }
   return [...entries.values()].sort((a,b)=>a.value.localeCompare(b.value,"vi"));
 }
@@ -193,9 +197,12 @@ function renderAutocomplete(fieldId){
 function selectAutocompleteEntry(fieldId,entry){
   const config=AUTOCOMPLETE_CONFIG[fieldId];$(fieldId).value=entry.value;closeAutocomplete(fieldId);
   if(fieldId==="fieldName"&&entry.card){
-    if(!$('fieldChinese').value.trim()&&entry.card.chinese)$('fieldChinese').value=entry.card.chinese;
+    const autofillFields=[["fieldChinese","chinese"],["fieldMovie","movie"],["fieldStyle","style"]];
+    for(const [inputId,cardField] of autofillFields){
+      if(!$(inputId).value.trim()&&entry.card[cardField])$(inputId).value=entry.card[cardField];
+    }
     $('fieldGender').value=entry.card.gender||$('fieldGender').value;
-    $(config.noteId).textContent=`Đã chọn nghệ sĩ có sẵn (${entry.count} thẻ). Bạn vẫn có thể thêm thẻ cho bộ sưu tập hoặc tác phẩm khác.`;
+    $(config.noteId).textContent=`Đã chọn nghệ sĩ có sẵn (${entry.count} thẻ). Đã tự điền các thông tin còn trống; bạn vẫn có thể chỉnh sửa.`;
   }else if(fieldId==="fieldMovie"){
     $(config.noteId).textContent=`Đã chọn bộ sưu tập có ${entry.count} thẻ. Liên kết bạn diễn sẽ được tạo tự động dựa trên tên bộ sưu tập này.`;
   }else $(config.noteId).textContent=`Đã điền tác phẩm có sẵn từ ${entry.count} thẻ.`;
