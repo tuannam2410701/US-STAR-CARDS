@@ -7,3 +7,11 @@
 @media(max-width:420px){.song-guess-row{flex-direction:column}.song-guess-row button{padding:12px}.song-game-stats article{flex-direction:column;align-items:flex-start}}
 
 .song-card-sync{display:grid;gap:11px}.song-card-sync-copy strong{font-size:12px;color:var(--text)}.song-card-sync-copy p{font-size:10px;color:var(--muted);line-height:1.7;margin:6px 0 0}.song-card-sync .song-save-btn{margin-top:2px}
+
+.song-import-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.song-mode-btn{border:1px solid var(--line,rgba(255,255,255,.14));border-radius:10px;padding:11px 10px;background:rgba(255,255,255,.035);color:var(--muted);font:inherit;font-size:10px;cursor:pointer;transition:.2s}
+.song-mode-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(212,175,55,.09)}
+.song-external-files{display:grid;gap:8px;padding-top:4px}
+.song-external-files p{font-size:10px;color:var(--muted);margin:0;line-height:1.6}
+.song-file-pick-btn{width:100%}
+@media(max-width:420px){.song-import-modes{grid-template-columns:1fr}}
