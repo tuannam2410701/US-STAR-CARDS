@@ -10,7 +10,7 @@ function normalizeSongGameData(value){
   const raw=value&&typeof value==="object"?value:{};
   return {songs:Array.isArray(raw.songs)?raw.songs.filter(song=>song&&song.id&&song.title&&(song.audioBlob instanceof Blob||typeof song.audioData==="string"&&song.audioData.startsWith("data:audio/"))).map(song=>({
     id:String(song.id),title:String(song.title).slice(0,160),artist:String(song.artist||"").slice(0,100),
-    audioBlob:song.audioBlob||null,audioData:typeof song.audioData==="string"?song.audioData:"",sourceCardId:String(song.sourceCardId||""),correctCount:Math.max(0,Math.min(SONG_MASTERY_TARGET,Number(song.correctCount)||0))
+    audioBlob:song.audioBlob||null,audioData:typeof song.audioData==="string"?song.audioData:"",sourceCardId:String(song.sourceCardId||""),sourceFileName:String(song.sourceFileName||""),sourceFileSize:Number(song.sourceFileSize)||0,correctCount:Math.max(0,Math.min(SONG_MASTERY_TARGET,Number(song.correctCount)||0))
   })) : []};
 }
 async function saveSongGameData(){
@@ -86,6 +86,37 @@ async function confirmSongAnswer(isCorrect){
   $("songCorrectBtn").disabled=true;$("songWrongBtn").disabled=true;
   $("songNextBtn").hidden=false;$("songNextBtn").textContent="Bài tiếp theo →";
 }
+function setSongImportMode(mode){
+  const includeFiles=mode==="cards-and-files";
+  $("songModeCardsBtn")?.classList.toggle("active",!includeFiles);
+  $("songModeAllBtn")?.classList.toggle("active",includeFiles);
+  $("songModeCardsBtn")?.setAttribute("aria-pressed",String(!includeFiles));
+  $("songModeAllBtn")?.setAttribute("aria-pressed",String(includeFiles));
+  const filePanel=$("songExternalFilesPanel");if(filePanel)filePanel.hidden=!includeFiles;
+}
+async function importSongFiles(fileList){
+  const files=Array.from(fileList||[]).filter(file=>file&&file.type.startsWith("audio/"));
+  if(!files.length){showToast("Hãy chọn tệp âm thanh hợp lệ.");return;}
+  let added=0,skipped=0;
+  for(const file of files){
+    const duplicate=songGameData.songs.some(song=>song.sourceFileName===file.name&&song.sourceFileSize===file.size);
+    if(duplicate){skipped++;continue;}
+    const title=file.name.replace(/\\.[^.]+$/,"").replace(/[_-]+/g," ").trim()||"Bài hát mới";
+    songGameData.songs.push({
+      id:"file-audio-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9),
+      title,artist:"Từ tệp âm thanh",audioBlob:file,audioData:"",
+      sourceCardId:"",sourceFileName:file.name,sourceFileSize:file.size,correctCount:0
+    });
+    added++;
+  }
+  if(added&&await saveSongGameData()){
+    renderSongGameLibrary();
+    $("songStartBtn").disabled=false;$("songStartBtn").textContent="✦ Bắt đầu chơi";
+    showToast("Đã thêm "+added+" file nhạc"+(skipped?", bỏ qua "+skipped+" file trùng":"")+".");
+    if(!currentSongQuestionId)chooseSongQuestion();
+  }else if(!added)showToast("Các file bạn chọn đã có trong thư viện.");
+  $("songExternalFilesInput").value="";
+}
 function songTitleFromCardAudio(card){
   const raw=String(card.audioName||"").split(/[\\/]/).pop().trim();
   const title=raw.replace(/\\.(mp3|wav|m4a|ogg|aac|flac|webm)$/i,"").replace(/[_-]+/g," ").trim();
@@ -155,6 +186,11 @@ async function initSongGame(){
   await syncCardAudiosToSongLibrary();
   renderSongGameLibrary();
   $("songSyncCardsBtn")?.addEventListener("click",syncSongCards);
+  $("songModeCardsBtn")?.addEventListener("click",()=>setSongImportMode("cards"));
+  $("songModeAllBtn")?.addEventListener("click",()=>setSongImportMode("cards-and-files"));
+  $("songExternalFilesInput")?.addEventListener("change",event=>importSongFiles(event.target.files));
+  $("songChooseFilesBtn")?.addEventListener("click",()=>$("songExternalFilesInput")?.click());
+  setSongImportMode("cards");
   $("songStartBtn")?.addEventListener("click",chooseSongQuestion);
   $("songNextBtn")?.addEventListener("click",chooseSongQuestion);
   $("songCheckBtn")?.addEventListener("click",revealSongAnswer);
