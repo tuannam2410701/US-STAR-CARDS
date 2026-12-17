@@ -209,11 +209,11 @@ function selectAutocompleteEntry(fieldId,entry){
   $(config.noteId).classList.add("has-match");
 }
 for(const fieldId of Object.keys(AUTOCOMPLETE_CONFIG)){
-  $(fieldId).setAttribute("autocomplete","off");$(fieldId).setAttribute("aria-autocomplete","list");$(fieldId).setAttribute("aria-controls",AUTOCOMPLETE_CONFIG[fieldId].suggestionId);$(fieldId).setAttribute("aria-expanded","false");
+  $(fieldId).setAttribute("autocomplete","off");if(fieldId==="fieldRole")$(fieldId).setAttribute("autocapitalize","off");$(fieldId).setAttribute("aria-autocomplete","list");$(fieldId).setAttribute("aria-controls",AUTOCOMPLETE_CONFIG[fieldId].suggestionId);$(fieldId).setAttribute("aria-expanded","false");
   $(fieldId).addEventListener("input",()=>renderAutocomplete(fieldId));
   $(fieldId).addEventListener("focus",()=>{if($(fieldId).value.trim())renderAutocomplete(fieldId);});
   $(fieldId).addEventListener("blur",event=>{
-    if(fieldId!=="fieldRole")event.target.value=titleCaseName(event.target.value);
+    if(fieldId==="fieldRole"){event.target.value=String(event.target.value||"").trim();}else{event.target.value=titleCaseName(event.target.value);}
     window.setTimeout(()=>closeAutocomplete(fieldId),160);
   });
 }
