@@ -10,8 +10,32 @@ function normalizeSongGameData(value){
   const raw=value&&typeof value==="object"?value:{};
   return {songs:Array.isArray(raw.songs)?raw.songs.filter(song=>song&&song.id&&song.title&&(song.audioBlob instanceof Blob||typeof song.audioData==="string"&&song.audioData.startsWith("data:audio/"))).map(song=>({
     id:String(song.id),title:String(song.title).slice(0,160),artist:String(song.artist||"").slice(0,100),
-    audioBlob:song.audioBlob||null,audioData:typeof song.audioData==="string"?song.audioData:"",sourceCardId:String(song.sourceCardId||""),sourceFileName:String(song.sourceFileName||""),sourceFileSize:Number(song.sourceFileSize)||0,correctCount:Math.max(0,Math.min(SONG_MASTERY_TARGET,Number(song.correctCount)||0))
+    audioBlob:song.audioBlob||null,audioData:typeof song.audioData==="string"?song.audioData:"",sourceCardId:String(song.sourceCardId||""),sourceFileName:String(song.sourceFileName||""),sourceFileSize:Number(song.sourceFileSize)||0,sha256:String(song.sha256||""),correctCount:Math.max(0,Math.min(SONG_MASTERY_TARGET,Number(song.correctCount)||0))
   })) : []};
+}
+async function calculateAudioSha256(blob){
+  if(!blob||typeof blob.arrayBuffer!=="function")throw new Error("Không đọc được dữ liệu audio để kiểm tra SHA-256.");
+  if(!globalThis.crypto?.subtle)throw new Error("Trình duyệt không hỗ trợ SHA-256. Hãy mở trò chơi bằng kết nối HTTPS trên trình duyệt hiện đại.");
+  const digest=await globalThis.crypto.subtle.digest("SHA-256",await blob.arrayBuffer());
+  return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
+}
+async function getSongAudioBlob(song){
+  if(song.audioBlob instanceof Blob)return song.audioBlob;
+  if(typeof song.audioData==="string"&&song.audioData.startsWith("data:audio/")){
+    const response=await fetch(song.audioData);
+    if(!response.ok)throw new Error("Không đọc được audio trong thư viện.");
+    return await response.blob();
+  }
+  throw new Error("Không tìm thấy dữ liệu audio hợp lệ.");
+}
+async function ensureSongAudioHashes(){
+  let changed=false;
+  for(const song of songGameData.songs){
+    if(song.sha256)continue;
+    try{song.sha256=await calculateAudioSha256(await getSongAudioBlob(song));changed=true;}
+    catch(error){console.warn("Không thể tạo SHA-256 cho bài hát:",song.title,error);}
+  }
+  if(changed)await saveSongGameData();
 }
 async function saveSongGameData(){
   try{await dbPut(SONG_GAME_DB_KEY,songGameData);return true;}
@@ -97,24 +121,30 @@ function setSongImportMode(mode){
 async function importSongFiles(fileList){
   const files=Array.from(fileList||[]).filter(file=>file&&file.type.startsWith("audio/"));
   if(!files.length){showToast("Hãy chọn tệp âm thanh hợp lệ.");return;}
-  let added=0,skipped=0;
-  for(const file of files){
-    const duplicate=songGameData.songs.some(song=>song.sourceFileName===file.name&&song.sourceFileSize===file.size);
-    if(duplicate){skipped++;continue;}
-    const title=file.name.replace(/\\.[^.]+$/,"").replace(/[_-]+/g," ").trim()||"Bài hát mới";
-    songGameData.songs.push({
-      id:"file-audio-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9),
-      title,artist:"Từ tệp âm thanh",audioBlob:file,audioData:"",
-      sourceCardId:"",sourceFileName:file.name,sourceFileSize:file.size,correctCount:0
-    });
-    added++;
+  try{
+    await ensureSongAudioHashes();
+    let added=0,skipped=0;
+    for(const file of files){
+      const sha256=await calculateAudioSha256(file);
+      if(songGameData.songs.some(song=>song.sha256===sha256)){skipped++;continue;}
+      const title=file.name.replace(/\\.[^.]+$/,"").replace(/[_-]+/g," ").trim()||"Bài hát mới";
+      songGameData.songs.push({
+        id:"file-audio-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9),
+        title,artist:"Từ tệp âm thanh",audioBlob:file,audioData:"",
+        sourceCardId:"",sourceFileName:file.name,sourceFileSize:file.size,sha256,correctCount:0
+      });
+      added++;
+    }
+    if(added&&await saveSongGameData()){
+      renderSongGameLibrary();
+      $("songStartBtn").disabled=false;$("songStartBtn").textContent="✦ Bắt đầu chơi";
+      showToast("Đã thêm "+added+" file nhạc"+(skipped?", bỏ qua "+skipped+" file có nội dung trùng":"")+".");
+      if(!currentSongQuestionId)chooseSongQuestion();
+    }else if(!added)showToast("Các file bạn chọn đều đã có nội dung trong thư viện.");
+  }catch(error){
+    console.error("Không thể kiểm tra SHA-256 cho audio:",error);
+    showToast(error.message||"Không thể kiểm tra trùng lặp audio bằng SHA-256.");
   }
-  if(added&&await saveSongGameData()){
-    renderSongGameLibrary();
-    $("songStartBtn").disabled=false;$("songStartBtn").textContent="✦ Bắt đầu chơi";
-    showToast("Đã thêm "+added+" file nhạc"+(skipped?", bỏ qua "+skipped+" file trùng":"")+".");
-    if(!currentSongQuestionId)chooseSongQuestion();
-  }else if(!added)showToast("Các file bạn chọn đã có trong thư viện.");
   $("songExternalFilesInput").value="";
 }
 function songTitleFromCardAudio(card){
@@ -177,6 +207,7 @@ async function syncCardAudiosToSongLibrary(){
       songGameData.songs.push({id:"card-audio-"+id,sourceCardId:id,title,artist:String(card.name||""),audioBlob:null,audioData,correctCount:0});
     }
   }
+  await ensureSongAudioHashes();
   await saveSongGameData();
 }
 
