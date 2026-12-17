@@ -213,7 +213,7 @@ for(const fieldId of Object.keys(AUTOCOMPLETE_CONFIG)){
   $(fieldId).addEventListener("input",()=>renderAutocomplete(fieldId));
   $(fieldId).addEventListener("focus",()=>{if($(fieldId).value.trim())renderAutocomplete(fieldId);});
   $(fieldId).addEventListener("blur",event=>{
-    event.target.value=titleCaseName(event.target.value);
+    if(fieldId!=="fieldRole")event.target.value=titleCaseName(event.target.value);
     window.setTimeout(()=>closeAutocomplete(fieldId),160);
   });
 }
@@ -261,7 +261,7 @@ $("removeAudioBtn").addEventListener("click",()=>{
 });
 $("characterForm").addEventListener("submit",async event=>{
   event.preventDefault();
-  const name=titleCaseName($("fieldName").value),movie=String($("fieldMovie").value||"").trim(),photoYear=String($("fieldPhotoYear").value||"").trim(),role=titleCaseName($("fieldRole").value),style=titleCaseName($("fieldStyle").value);
+  const name=titleCaseName($("fieldName").value),movie=String($("fieldMovie").value||"").trim(),photoYear=String($("fieldPhotoYear").value||"").trim(),role=String($("fieldRole").value||"").trim(),style=titleCaseName($("fieldStyle").value);
   $("fieldName").value=name;$("fieldMovie").value=movie;$("fieldPhotoYear").value=photoYear;$("fieldRole").value=role;$("fieldStyle").value=style;
   if(!name){showToast("Hãy nhập tên nghệ sĩ.");return;}
   if(movie&&!/^\d{4}$/.test(movie)){showToast("Năm sinh cần gồm 4 chữ số, hoặc để trống nếu chưa rõ.");return;}
