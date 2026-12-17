@@ -23,6 +23,14 @@ function saveUiPreferencesFromControls(){
   if(persistUiPreferences()){
     if(!uiPreferences.autoPlayAudio)stopCardAudio();
     applyUiPreferencesToPage();
+    renderCollection();renderLeaderboard();renderRarityOdds();updateStats();
+    $("uiPreferencesNote").textContent="Đã lưu tùy chỉnh trên thiết bị này.";
+    showToast("Đã áp dụng tùy chỉnh.");
+  }else{
+    $("uiPreferencesNote").textContent="Không thể lưu tùy chỉnh. Hãy kiểm tra dung lượng trình duyệt.";
+    showToast("Không lưu được tùy chỉnh giao diện.");
+  }
+}
 
 function formatStorageSize(bytes){
   const value=Math.max(0,Number(bytes)||0);
@@ -32,7 +40,7 @@ async function updateStorageUsage(){
   const usedText=$("storageUsageText"),freeText=$("storageFreeText"),usedBar=$("storageUsedSegment"),track=$("storageUsageTrack"),button=$("refreshStorageBtn");
   if(!usedText||!freeText||!usedBar||!track)return;
   if(button)button.disabled=true;
-  usedText.textContent="";freeText.textContent="";
+  usedText.textContent="Đang tải…";freeText.textContent="";
   try{
     if(!navigator.storage?.estimate)throw new Error("Trình duyệt không hỗ trợ Storage Estimate API.");
     const estimate=await navigator.storage.estimate();
@@ -43,14 +51,12 @@ async function updateStorageUsage(){
     usedBar.style.width=percent.toFixed(2)+"%";
     track.setAttribute("aria-label","Đã sử dụng "+formatStorageSize(usage)+" trên "+formatStorageSize(quota)+", còn trống "+formatStorageSize(free));
   }catch(error){
+    console.warn("Không thể đọc dung lượng lưu trữ:",error);
     usedText.textContent="Không thể đọc dung lượng";
     freeText.textContent="Trình duyệt không hỗ trợ";
     usedBar.style.width="0%";
     track.setAttribute("aria-label","Không thể đọc thông tin dung lượng lưu trữ");
   }finally{if(button)button.disabled=false;}
-}
-renderCollection();renderLeaderboard();renderRarityOdds();updateStats();$("uiPreferencesNote").textContent="Đã lưu tùy chỉnh trên thiết bị này.";showToast("Đã áp dụng tùy chỉnh.");
-  }else{$("uiPreferencesNote").textContent="Không thể lưu tùy chỉnh. Hãy kiểm tra dung lượng trình duyệt.";showToast("Không lưu được tùy chỉnh giao diện.");}
 }
 applyUiPreferencesToPage();
 
