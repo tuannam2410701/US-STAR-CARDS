@@ -40,10 +40,10 @@ function renderRarityOdds(){
  }
  target.textContent="Tỉ lệ: "+odds.join(" · ")+" · "+hint;
 }
-function weightedRandom(excludedIds=new Set()){
+function weightedRandom(excludedIds=new Set(),sourceOverride=null){
  if(!characters.length)return null;
- const basePool=getGenderFilteredCharacters(),eligible=uiPreferences?.avoidDuplicates?basePool.filter(card=>(Number(state.owned[card.id])||0)===0):basePool;
- const pool=eligible.filter(card=>!excludedIds.has(card.id));
+ const basePool=sourceOverride||getGenderFilteredCharacters();
+ const pool=basePool.filter(card=>!excludedIds.has(card.id));
  if(!pool.length)return null;
  const available=getPityAdjustedRarityWeights(pool),total=available.reduce((sum,item)=>sum+item.weight,0);if(!total)return null;
  let roll=Math.random()*total,chosen=available[0].rarity;for(const item of available){roll-=item.weight;if(roll<0){chosen=item.rarity;break;}}
