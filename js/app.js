@@ -40,7 +40,7 @@ async function updateStorageUsage(){
   const usedText=$("storageUsageText"),freeText=$("storageFreeText"),usedBar=$("storageUsedSegment"),track=$("storageUsageTrack"),button=$("refreshStorageBtn");
   if(!usedText||!freeText||!usedBar||!track)return;
   if(button)button.disabled=true;
-  usedText.textContent="Đang tải…";freeText.textContent="";
+  usedText.textContent="";freeText.textContent="";
   try{
     if(!navigator.storage?.estimate)throw new Error("Trình duyệt không hỗ trợ Storage Estimate API.");
     const estimate=await navigator.storage.estimate();
