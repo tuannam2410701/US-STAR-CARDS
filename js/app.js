@@ -26,9 +26,7 @@ function saveUiPreferencesFromControls(){
 
 function formatStorageSize(bytes){
   const value=Math.max(0,Number(bytes)||0);
-  if(value>=1024**3)return (value/1024**3).toLocaleString("vi-VN",{maximumFractionDigits:2})+" GB";
-  if(value>=1024**2)return (value/1024**2).toLocaleString("vi-VN",{maximumFractionDigits:1})+" MB";
-  return (value/1024).toLocaleString("vi-VN",{maximumFractionDigits:0})+" KB";
+  return (value/1024**3).toLocaleString("vi-VN",{minimumFractionDigits:3,maximumFractionDigits:3})+" GB";
 }
 async function updateStorageUsage(){
   const usedText=$("storageUsageText"),freeText=$("storageFreeText"),usedBar=$("storageUsedSegment"),track=$("storageUsageTrack"),note=$("storageUsageNote"),button=$("refreshStorageBtn");
