@@ -81,7 +81,7 @@ async function confirmSongAnswer(isCorrect){
     $("songFeedback").textContent="Đã ghi nhận câu trả lời Sai. Tiến độ thành thạo không thay đổi.";
     $("songSelfCheckHint").textContent="Đã ghi nhận xác nhận Sai.";
   }
-  await saveSongGameData();renderSongGameLibrary();
+  await saveSongGameData();renderSongGameLibrary();if(typeof updateStats==="function")updateStats();
   $("songCorrectBtn").disabled=false;$("songWrongBtn").disabled=false;
   $("songCorrectBtn").disabled=true;$("songWrongBtn").disabled=true;
   $("songNextBtn").hidden=false;$("songNextBtn").textContent="Bài tiếp theo →";
@@ -185,6 +185,7 @@ async function initSongGame(){
   catch(error){console.warn("Không đọc được dữ liệu game âm nhạc:",error);songGameData={songs:[]};}
   await syncCardAudiosToSongLibrary();
   renderSongGameLibrary();
+  if(typeof updateStats==="function")updateStats();
   $("songModeCardsBtn")?.addEventListener("click",()=>setSongImportMode("cards"));
   $("songModeAllBtn")?.addEventListener("click",()=>setSongImportMode("cards-and-files"));
   $("songExternalFilesInput")?.addEventListener("change",event=>importSongFiles(event.target.files));
