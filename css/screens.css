@@ -84,3 +84,20 @@
 .stage.opening-rarity-ssr-plus .card-back{animation:card-charge .98s ease-in-out both;border-color:#c18aff;box-shadow:0 0 25px #a56bffbb,0 0 55px #a56bff66}
 .stage.opening-rarity-ssr-plus .back-seal{animation:seal-charge 1s ease-in-out infinite;color:#ead5ff}
 @media(prefers-reduced-motion:reduce){.character-card.rarity-ssr-plus,.character-card.rarity-ssr-plus .rarity-overlay:before,.character-card.rarity-ssr-plus .rarity-overlay:after,.stage.opening-rarity-ssr-plus:before,.stage.opening-rarity-ssr-plus:after,.stage.opening-rarity-ssr-plus .card-back,.stage.opening-rarity-ssr-plus .back-seal{animation:none!important}}
+
+
+/* Browser storage usage panel */
+.storage-usage-card{grid-column:1/-1;max-width:none}
+.storage-usage-summary{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:10px 0 13px;flex-wrap:wrap}
+.storage-usage-summary strong{font-size:clamp(15px,2vw,19px);font-weight:600;color:var(--text)}
+.storage-usage-summary span{font-size:12px;color:var(--muted)}
+.storage-usage-track{display:flex;width:100%;height:22px;overflow:hidden;border-radius:7px;background:#ffffff12;border:1px solid #ffffff16}
+.storage-used-segment{display:block;width:0;height:100%;background:linear-gradient(90deg,#e7c58c,#c18aff);border-right:2px solid #ffffff70;transition:width .45s ease}
+.storage-usage-legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:11px}
+.storage-usage-legend span{display:inline-flex;align-items:center;gap:7px}
+.storage-usage-legend i{display:inline-block;width:10px;height:10px;border-radius:50%}
+.storage-legend-used{background:#d7b77f}.storage-legend-free{background:#777b91}
+.storage-usage-note{margin:12px 0 0;color:var(--muted);font-size:10px;line-height:1.6}
+.storage-refresh-btn{margin-top:13px;min-height:35px;padding:8px 12px;font-size:10px}
+.storage-refresh-btn:disabled{opacity:.55;cursor:wait}
+@media(max-width:600px){.storage-usage-summary{align-items:flex-start;flex-direction:column;gap:4px}.storage-usage-track{height:19px}}
