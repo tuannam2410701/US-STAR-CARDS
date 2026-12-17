@@ -5,6 +5,42 @@ const TICKET_INTERVAL_MS = 60 * 60 * 1000;
 let drawAnimationInProgress = false;
 let ticketState = null;
 
+// Short original cinematic stingers. Audio is synthesized locally; no external track is loaded.
+let revealAudioContext=null;
+function playCinematicCue(rarity="R",phase="reveal"){
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
+    revealAudioContext=revealAudioContext||new AudioCtx();
+    if(revealAudioContext.state==="suspended")revealAudioContext.resume();
+    const ctx=revealAudioContext,now=ctx.currentTime;
+    const rare=isPityRarity(rarity),notes=phase==="charge"?[rare?196:164.81,rare?293.66:220]:rare?[523.25,659.25,783.99]:[392,493.88];
+    notes.forEach((frequency,index)=>{
+      const osc=ctx.createOscillator(),gain=ctx.createGain();
+      osc.type=rare?"sine":"triangle";osc.frequency.setValueAtTime(frequency,now);
+      gain.gain.setValueAtTime(0.0001,now);
+      gain.gain.exponentialRampToValueAtTime(rare?0.055:0.025,now+0.035);
+      gain.gain.exponentialRampToValueAtTime(0.0001,now+(phase==="charge"?.42:.72)+index*.045);
+      osc.connect(gain);gain.connect(ctx.destination);
+      osc.start(now+index*.055);osc.stop(now+.85+index*.055);
+    });
+  }catch(error){console.info("Cinematic sound unavailable:",error);}
+}
+function showSingleSpotlight(card,isDuplicate){
+  const dialog=$("singleSpotlightDialog");if(!dialog||typeof dialog.showModal!=="function")return;
+  const info=rarityInfo[card.rarity]||rarityInfo.R,art=$("singleSpotlightArt");
+  dialog.className="single-spotlight-dialog rarity-"+rarityCssKey(card.rarity);
+  dialog.style.setProperty("--rarity",info.color);
+  art.style.setProperty("--art1",card.art1||info.art[0]);art.style.setProperty("--art2",card.art2||info.art[1]);art.style.setProperty("--accent",card.accent||info.art[2]);
+  art.classList.remove("has-photo");art.querySelectorAll("img").forEach(img=>img.remove());
+  $("singleSpotlightTier").textContent=info.shortLabel;$("singleSpotlightName").textContent=card.name;
+  $("singleSpotlightMeta").textContent=[card.movie,card.role,card.photoYear?("Năm chụp "+card.photoYear):""].filter(Boolean).join(" · ");
+  $("singleSpotlightCopy").textContent=isDuplicate?"BẢN TRÙNG · ĐÃ THÊM VÀO BỘ SƯU TẬP":"MỘT NGÔI SAO MỚI ĐÃ XUẤT HIỆN";
+  setCardImage(art,card,"single-spotlight-photo","Ảnh spotlight "+card.name);
+  if(!dialog.open)dialog.showModal();
+  playCinematicCue(card.rarity,"spotlight");
+}
+
+
 function localDayKey(timestamp=Date.now()){
   const d=new Date(timestamp);
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -148,6 +184,7 @@ function openCard(){
   recordPityResult(card.rarity);
   drawAnimationInProgress=true;updateDrawControls();
   const stage=document.querySelector(".stage");
+  playCinematicCue(card.rarity,"charge");
   stage.style.setProperty("--rarity",rarityInfo[card.rarity].color);
   const openingClasses=Object.keys(rarityInfo).map(rarity=>"opening-rarity-"+rarityCssKey(rarity));
   stage.classList.remove(...openingClasses);
@@ -159,6 +196,7 @@ function openCard(){
     $("cardBack").classList.remove("charging");
     stage.classList.remove(...openingClasses);
     const info=displayMainCard(card);
+    playCinematicCue(card.rarity,"reveal");
     playCardAudio(card);
     const isDuplicate=(Number(state.owned[card.id])||0)>0;
     $("revealHint").textContent=isDuplicate?"Bản trùng · đã cộng vào bộ sưu tập":"Đã nhận thẻ mới";
@@ -167,6 +205,7 @@ function openCard(){
     saveState();renderCollection();updateStats();
     $("luckLabel").textContent=rarityInfo[card.rarity]?.shortLabel||card.rarity;$("luckBar").style.width=info.luck+"%";$("againBtn").hidden=false;drawAnimationInProgress=false;updateDrawControls();
     showToast(info.toastPrefix+card.name+(card.movie?" · "+card.movie:"")+(isDuplicate?" · bản trùng":"")+(rewardedMovies.length?" · Hoàn thành bộ sưu tập nghệ sĩ +15 vé: "+rewardedMovies.join(", "):""));
+    if(isPityRarity(card.rarity))showSingleSpotlight(card,isDuplicate);
   },revealDelay);
 }
 function renderBatchSpotlight(card,result){
