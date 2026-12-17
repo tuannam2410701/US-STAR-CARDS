@@ -18,7 +18,7 @@ function playCinematicCue(rarity="R",phase="reveal"){
       const osc=ctx.createOscillator(),gain=ctx.createGain();
       osc.type=rare?"sine":"triangle";osc.frequency.setValueAtTime(frequency,now);
       gain.gain.setValueAtTime(0.0001,now);
-      gain.gain.exponentialRampToValueAtTime(rare?0.07:0.0325,now+0.035);
+      gain.gain.exponentialRampToValueAtTime(rare?0.095:0.045,now+0.035);
       gain.gain.exponentialRampToValueAtTime(0.0001,now+(phase==="charge"?.42:.72)+index*.045);
       osc.connect(gain);gain.connect(ctx.destination);
       osc.start(now+index*.055);osc.stop(now+.85+index*.055);
