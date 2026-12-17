@@ -86,20 +86,39 @@ async function confirmSongAnswer(isCorrect){
   $("songCorrectBtn").disabled=true;$("songWrongBtn").disabled=true;
   $("songNextBtn").hidden=false;$("songNextBtn").textContent="Bài tiếp theo →";
 }
-async function addSongToLibrary(event){
-  event.preventDefault();
-  const title=$("songTitleInput").value.trim(),artist=$("songArtistInput").value.trim(),file=$("songAudioInput").files?.[0];
-  if(!title||!file){showToast("Vui lòng nhập tên bài hát và chọn tệp âm thanh.");return;}
-  if(!file.type.startsWith("audio/")&&!/\.(mp3|wav|m4a|ogg|aac|flac)$/i.test(file.name)){showToast("Tệp đã chọn không phải tệp âm thanh hợp lệ.");return;}
-  const button=$("songSaveBtn");button.disabled=true;button.textContent="Đang lưu…";
-  const id=(crypto.randomUUID?crypto.randomUUID():"song-"+Date.now()+"-"+Math.random().toString(36).slice(2));
-  songGameData.songs.push({id,title,artist,audioBlob:file.slice(0,file.size,file.type||"audio/mpeg"),audioData:"",sourceCardId:"",correctCount:0});
+function songTitleFromCardAudio(card){
+  const raw=String(card.audioName||"").split(/[\\/]/).pop().trim();
+  const title=raw.replace(/\\.(mp3|wav|m4a|ogg|aac|flac|webm)$/i,"").replace(/[_-]+/g," ").trim();
+  return title&&title.toLowerCase()!=="audio"?title:(String(card.name||"Bài hát")+" (audio)");
+}
+async function syncSongCards(){
+  const eligible=(Array.isArray(characters)?characters:[]).filter(card=>
+    card&&card.id&&typeof card.audioData==="string"&&/^data:audio\\//i.test(card.audioData)
+  );
+  if(!eligible.length){showToast("Chưa tìm thấy thẻ nào có audio hợp lệ. Hãy thêm audio trong mục Quản lý thẻ.");return;}
+  let added=0,updated=0;
+  for(const card of eligible){
+    const title=songTitleFromCardAudio(card);
+    const existing=songGameData.songs.find(song=>song.sourceCardId===String(card.id));
+    if(existing){
+      if(existing.audioData!==card.audioData||existing.title!==title||existing.artist!==String(card.name||"")){
+        existing.audioData=card.audioData;existing.audioBlob=null;existing.title=title;existing.artist=String(card.name||"");updated++;
+      }
+    }else{
+      songGameData.songs.push({
+        id:"card-audio-"+String(card.id),title,artist:String(card.name||""),
+        audioBlob:null,audioData:card.audioData,sourceCardId:String(card.id),correctCount:0
+      });
+      added++;
+    }
+  }
+  if(!added&&!updated){showToast("Các audio trong thẻ đã được đồng bộ rồi.");return;}
   if(await saveSongGameData()){
-    $("songAddForm").reset();renderSongGameLibrary();$("songStartBtn").disabled=false;$("songStartBtn").textContent="✦ Bắt đầu chơi";
-    showToast("Đã thêm bài hát vào thư viện.");
+    renderSongGameLibrary();
+    $("songStartBtn").disabled=false;$("songStartBtn").textContent="✦ Bắt đầu chơi";
+    showToast("Đã lấy "+added+" audio mới"+(updated?", cập nhật "+updated+" audio":"")+" từ thẻ.");
     if(!currentSongQuestionId)chooseSongQuestion();
-  }else songGameData.songs=songGameData.songs.filter(song=>song.id!==id);
-  button.disabled=false;button.textContent="Lưu bài hát";
+  }
 }
 async function deleteSongFromLibrary(id){
   const song=songGameData.songs.find(item=>item.id===id);if(!song)return;
@@ -135,7 +154,7 @@ async function initSongGame(){
   catch(error){console.warn("Không đọc được dữ liệu game âm nhạc:",error);songGameData={songs:[]};}
   await syncCardAudiosToSongLibrary();
   renderSongGameLibrary();
-  $("songAddForm")?.addEventListener("submit",addSongToLibrary);
+  $("songSyncCardsBtn")?.addEventListener("click",syncSongCards);
   $("songStartBtn")?.addEventListener("click",chooseSongQuestion);
   $("songNextBtn")?.addEventListener("click",chooseSongQuestion);
   $("songCheckBtn")?.addEventListener("click",revealSongAnswer);
