@@ -18,14 +18,14 @@ function updateStats(){
   const visibleCards=getGenderFilteredCharacters();
   const total=visibleCards.reduce((sum,card)=>sum+(Number(state.owned[card.id])||0),0);
   const unique=visibleCards.filter(card=>(Number(state.owned[card.id])||0)>0).length;
-  const allUnique=characters.filter(card=>(Number(state.owned[card.id])||0)>0).length;
-  const collector=getCollectorLevel(allUnique);
+  const masteredSongs=typeof getSongMasteredCount==="function"?getSongMasteredCount():0;
+  const collector=getCollectorLevel(masteredSongs);
   $("totalOwned").textContent=total;$("uniqueOwned").textContent=unique;$("totalCards").textContent=visibleCards.length;
   const levelName=$("collectorLevelName"),levelProgress=$("collectorLevelProgress"),levelCount=$("collectorLevelCount"),levelTrack=$("collectorLevelTrack");
   if(levelName)levelName.textContent=collector.name;
   if(levelProgress)levelProgress.style.width=collector.progress.toFixed(2)+"%";
-  if(levelCount)levelCount.textContent=collector.next===null?allUnique.toLocaleString("vi-VN")+" thẻ · Tối đa":allUnique.toLocaleString("vi-VN")+" / "+collector.next.toLocaleString("vi-VN")+" thẻ";
-  if(levelTrack){levelTrack.setAttribute("aria-valuenow",String(Math.round(collector.progress)));levelTrack.setAttribute("aria-label",collector.name+": "+allUnique+" thẻ khác nhau đã sở hữu");}
+  if(levelCount)levelCount.textContent=collector.next===null?masteredSongs.toLocaleString("vi-VN")+" bài hát · Tối đa":masteredSongs.toLocaleString("vi-VN")+" / "+collector.next.toLocaleString("vi-VN")+" bài hát";
+  if(levelTrack){levelTrack.setAttribute("aria-valuenow",String(Math.round(collector.progress)));levelTrack.setAttribute("aria-label",collector.name+": "+masteredSongs+" bài hát đã thành thạo");}
   if($("page-leaderboard")?.classList.contains("active"))renderLeaderboard();
 }
 function showToast(message){const toast=$("toast");toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2800);}
