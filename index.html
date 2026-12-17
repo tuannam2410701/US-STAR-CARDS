@@ -263,16 +263,11 @@
           </section>
           <aside class="song-library-card">
             <div class="song-library-heading"><div><p class="eyebrow left-eyebrow">YOUR MUSIC LIBRARY</p><h3>Thư viện <em>bài hát</em></h3></div><span id="songLibraryCount">0</span></div>
-            <details class="song-add-details" open>
-              <summary>＋ Thêm bài hát mới</summary>
-              <form id="songAddForm" class="song-add-form">
-                <label>Tên bài hát *<input id="songTitleInput" type="text" maxlength="160" required placeholder="Ví dụ: Billie Jean" /></label>
-                <label>Nghệ sĩ<input id="songArtistInput" type="text" maxlength="100" placeholder="Ví dụ: Michael Jackson" /></label>
-                <label>Tệp âm thanh *<input id="songAudioInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" required /><small>Chọn đoạn nhạc MP3, WAV hoặc định dạng âm thanh trình duyệt hỗ trợ.</small></label>
-                <button type="submit" class="song-save-btn" id="songSaveBtn">Lưu bài hát</button>
-                <p class="song-storage-note">Bài hát và tiến độ được lưu trên thiết bị/trình duyệt này.</p>
-              </form>
-            </details>
+            <div class="song-add-details song-card-sync">
+              <div class="song-card-sync-copy"><strong>Âm thanh từ thẻ của bạn</strong><p>Game sẽ lấy tất cả audio đã gắn trong thẻ. Tên tệp audio được dùng làm đáp án, tên nghệ sĩ lấy từ thẻ tương ứng.</p></div>
+              <button type="button" class="song-save-btn" id="songSyncCardsBtn">♫ Lấy audio từ các thẻ</button>
+              <p class="song-storage-note">Thẻ không có audio hoặc audio YouTube sẽ được bỏ qua. Những thẻ đã nhập sẽ không bị nhân đôi.</p>
+            </div>
             <div class="song-library-list" id="songLibraryList"><div class="song-library-empty">Chưa có bài hát nào. Hãy thêm tệp âm thanh đầu tiên.</div></div>
           </aside>
         </div>
