@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="css/suggestions.css" />
   <link rel="stylesheet" href="css/leaderboard.css" />
   <link rel="stylesheet" href="css/collection-tools.css" />
+  <link rel="stylesheet" href="css/song-game.css" />
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -47,6 +48,7 @@
   <main id="mainContent">
     <nav class="main-nav" aria-label="Điều hướng chính">
       <button class="nav-tab active" type="button" data-page="open" aria-current="page"><span>✦</span> Mở thẻ</button>
+      <button class="nav-tab" type="button" data-page="song-game"><span>♫</span> Đoán bài hát</button>
       <button class="nav-tab" type="button" data-page="collection"><span>▦</span> Bộ sưu tập</button>
       <button class="nav-tab" type="button" data-page="leaderboard"><span>♛</span> Xếp hạng</button>
       <button class="nav-tab" type="button" data-page="manager"><span>✎</span> Quản lý thẻ</button>
@@ -226,6 +228,61 @@
 
     </section>
 
+    <section class="app-page" id="page-song-game" data-app-page="song-game" hidden>
+      <section class="song-game-page">
+        <div class="song-game-heading">
+          <p class="eyebrow left-eyebrow">MUSIC MEMORY CHALLENGE</p>
+          <h2>Đoán tên <em>bài hát</em></h2>
+          <p class="song-game-intro">Lắng nghe giai điệu, tự nhập đáp án và kiểm tra khả năng nhận diện âm nhạc của bạn.</p>
+        </div>
+        <div class="song-game-stats">
+          <article><span>♪</span><div><strong id="songTotalCount">0</strong><small>BÀI HÁT</small></div></article>
+          <article><span>✦</span><div><strong id="songMasteredCount">0</strong><small>ĐÃ THÀNH THẠO</small></div></article>
+          <article><span>◎</span><div><strong id="songRemainingCount">0</strong><small>CHƯA THÀNH THẠO</small></div></article>
+        </div>
+        <div class="song-game-layout">
+          <section class="song-quiz-card">
+            <div class="song-quiz-topline"><span>SONG QUIZ</span><span id="songQuestionNumber">SẴN SÀNG</span></div>
+            <div class="song-vinyl" aria-hidden="true"><div class="vinyl-disc"><span>♫</span></div></div>
+            <h3>Nghe và đoán bài hát</h3>
+            <p class="song-quiz-hint" id="songQuizHint">Thêm bài hát vào thư viện để bắt đầu thử thách.</p>
+            <audio id="songQuizAudio" controls preload="metadata" class="song-audio-player"></audio>
+            <button class="song-next-btn" id="songStartBtn" type="button">✦ Bắt đầu chơi</button>
+            <div class="song-answer-area" id="songAnswerArea" hidden>
+              <label for="songGuessInput">Tên bài hát bạn đoán là gì?</label>
+              <div class="song-guess-row"><input id="songGuessInput" type="text" maxlength="160" placeholder="Nhập tên bài hát..." autocomplete="off" /><button id="songCheckBtn" type="button">Kiểm tra</button></div>
+            </div>
+            <div class="song-reveal-panel" id="songRevealPanel" hidden aria-live="polite">
+              <div class="song-reveal-item"><small>ĐÁP ÁN CHÍNH XÁC</small><strong id="songCorrectAnswer"></strong></div>
+              <div class="song-reveal-item"><small>CÂU TRẢ LỜI CỦA BẠN</small><strong id="songPlayerAnswer"></strong></div>
+              <p id="songSelfCheckHint">Hãy tự xác nhận câu trả lời của bạn.</p>
+              <div class="song-confirm-actions"><button class="song-correct-btn" id="songCorrectBtn" type="button">✓ Đúng</button><button class="song-wrong-btn" id="songWrongBtn" type="button">✕ Sai</button></div>
+            </div>
+            <div class="song-feedback" id="songFeedback" role="status" aria-live="polite"></div>
+            <button class="song-next-btn" id="songNextBtn" type="button" hidden>Bài tiếp theo →</button>
+          </section>
+          <aside class="song-library-card">
+            <div class="song-library-heading"><div><p class="eyebrow left-eyebrow">YOUR MUSIC LIBRARY</p><h3>Thư viện <em>bài hát</em></h3></div><span id="songLibraryCount">0</span></div>
+            <details class="song-add-details" open>
+              <summary>＋ Thêm bài hát mới</summary>
+              <form id="songAddForm" class="song-add-form">
+                <label>Tên bài hát *<input id="songTitleInput" type="text" maxlength="160" required placeholder="Ví dụ: Billie Jean" /></label>
+                <label>Nghệ sĩ<input id="songArtistInput" type="text" maxlength="100" placeholder="Ví dụ: Michael Jackson" /></label>
+                <label>Tệp âm thanh *<input id="songAudioInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" required /><small>Chọn đoạn nhạc MP3, WAV hoặc định dạng âm thanh trình duyệt hỗ trợ.</small></label>
+                <button type="submit" class="song-save-btn" id="songSaveBtn">Lưu bài hát</button>
+                <p class="song-storage-note">Bài hát và tiến độ được lưu trên thiết bị/trình duyệt này.</p>
+              </form>
+            </details>
+            <div class="song-library-list" id="songLibraryList"><div class="song-library-empty">Chưa có bài hát nào. Hãy thêm tệp âm thanh đầu tiên.</div></div>
+          </aside>
+        </div>
+        <section class="song-mastery-rules">
+          <h3>Quy tắc thành thạo</h3>
+          <p>Mỗi bài hát cần được bạn xác nhận <strong>Đúng 5 lần</strong>. Chọn Sai không cộng tiến độ. Khi đủ 5/5, bài hát được đánh dấu Đã thành thạo và không xuất hiện trong lượt đoán thông thường nữa.</p>
+        </section>
+      </section>
+    </section>
+
     <section class="app-page" id="page-collection" data-app-page="collection" hidden>
     <section class="collection-section" id="collection">
       <div class="section-heading">
@@ -376,6 +433,7 @@
   <script src="js/leaderboard.js"></script>
   <script src="js/app.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/song-game.js"></script>
   <script src="js/manager.js"></script>
   <script src="js/bulk-import.js"></script>
   <script src="js/main.js"></script>
