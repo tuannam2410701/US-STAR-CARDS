@@ -127,7 +127,7 @@ async function importSongFiles(fileList){
     for(const file of files){
       const sha256=await calculateAudioSha256(file);
       if(songGameData.songs.some(song=>song.sha256===sha256)){skipped++;continue;}
-      const title=file.name.replace(/\\.[^.]+$/,"").replace(/[_-]+/g," ").trim()||"Bài hát mới";
+      const title=file.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim()||"Bài hát mới";
       songGameData.songs.push({
         id:"file-audio-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9),
         title,artist:"Từ tệp âm thanh",audioBlob:file,audioData:"",
