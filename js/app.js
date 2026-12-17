@@ -2,11 +2,30 @@
 
 */
 
+function getCollectorLevel(uniqueOwned){
+  const levels=[
+    {name:"New Collector",min:0,next:50},
+    {name:"Rising Collector",min:50,next:200},
+    {name:"Star Hunter",min:200,next:600},
+    {name:"Superstar Collector",min:600,next:1000},
+    {name:"Legendary Collector",min:1000,next:null}
+  ];
+  const level=levels.slice().reverse().find(item=>uniqueOwned>=item.min)||levels[0];
+  const progress=level.next===null?100:Math.min(100,Math.max(0,(uniqueOwned-level.min)/(level.next-level.min)*100));
+  return {...level,progress};
+}
 function updateStats(){
   const visibleCards=getGenderFilteredCharacters();
   const total=visibleCards.reduce((sum,card)=>sum+(Number(state.owned[card.id])||0),0);
   const unique=visibleCards.filter(card=>(Number(state.owned[card.id])||0)>0).length;
+  const allUnique=characters.filter(card=>(Number(state.owned[card.id])||0)>0).length;
+  const collector=getCollectorLevel(allUnique);
   $("totalOwned").textContent=total;$("uniqueOwned").textContent=unique;$("totalCards").textContent=visibleCards.length;
+  const levelName=$("collectorLevelName"),levelProgress=$("collectorLevelProgress"),levelCount=$("collectorLevelCount"),levelTrack=$("collectorLevelTrack");
+  if(levelName)levelName.textContent=collector.name;
+  if(levelProgress)levelProgress.style.width=collector.progress.toFixed(2)+"%";
+  if(levelCount)levelCount.textContent=collector.next===null?allUnique.toLocaleString("vi-VN")+" thẻ · Tối đa":allUnique.toLocaleString("vi-VN")+" / "+collector.next.toLocaleString("vi-VN")+" thẻ";
+  if(levelTrack){levelTrack.setAttribute("aria-valuenow",String(Math.round(collector.progress)));levelTrack.setAttribute("aria-label",collector.name+": "+allUnique+" thẻ khác nhau đã sở hữu");}
   if($("page-leaderboard")?.classList.contains("active"))renderLeaderboard();
 }
 function showToast(message){const toast=$("toast");toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2800);}
