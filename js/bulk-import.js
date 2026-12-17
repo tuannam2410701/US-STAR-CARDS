@@ -34,7 +34,7 @@
   const src=matrix.slice(1).filter(r=>r.some(Boolean));if(src.length>500)throw Error("Mỗi lần chỉ nhập tối đa 500 dòng. Hãy chia tệp nhỏ hơn.");
   const existing=new Set((characters||[]).map(signature)),seen=new Set();
   return src.map((cells,i)=>{
-   const get=f=>map[f]===undefined?"":String(cells[map[f]]||"").trim(),name=titleCaseName(get("name")),movie=get("movie"),role=titleCaseName(get("role")),chinese=get("chinese"),gender=genderOf(get("gender")),style=styleOf(get("style")),rarity=rarityOf(get("rarity")||"R"),photo=photoOf(get("photo")),errors=[],warnings=[];
+   const get=f=>map[f]===undefined?"":String(cells[map[f]]||"").trim(),name=titleCaseName(get("name")),movie=get("movie"),role=String(get("role")||"").trim(),chinese=get("chinese"),gender=genderOf(get("gender")),style=styleOf(get("style")),rarity=rarityOf(get("rarity")||"R"),photo=photoOf(get("photo")),errors=[],warnings=[];
    if(!name)errors.push("Thiếu tên nghệ sĩ.");if(movie&&!/^\d{4}$/.test(movie))errors.push("Năm sinh phải gồm 4 chữ số.");if(!style.value)errors.push("Thiếu lĩnh vực.");
    if(name.length>60)errors.push("Tên nghệ sĩ quá 60 ký tự.");if(role.length>80)errors.push("Sản phẩm quá 80 ký tự.");if(chinese.length>60)errors.push("Thể loại quá 60 ký tự.");
    if(!gender)errors.push("Giới tính không hợp lệ.");if(!rarity)errors.push("Cấp thẻ phải là Bình thường hoặc Đặc biệt.");if(photo.error)errors.push(photo.error);if(style.warning)warnings.push(style.warning);
