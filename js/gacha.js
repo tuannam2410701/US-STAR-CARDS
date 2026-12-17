@@ -158,6 +158,13 @@ function displayMainCard(card){
   visibleCard.classList.remove("hidden");$("cardBack").classList.add("hidden");
   return info;
 }
+
+$("singleSpotlightClose")?.addEventListener("click",()=>$("singleSpotlightDialog")?.close());
+$("singleSpotlightContinue")?.addEventListener("click",()=>$("singleSpotlightDialog")?.close());
+$("singleSpotlightDialog")?.addEventListener("click",event=>{
+  if(event.target===$("singleSpotlightDialog"))$("singleSpotlightDialog").close();
+});
+
 function resetBatchExperience(){
   clearBatchTimers();skipBatchFlow=null;
   const page=$("page-open");page.classList.remove("is-batch-focus");
@@ -252,6 +259,7 @@ function openThreeCards(){
   const duplicateCount=results.filter(result=>result.duplicate).length;
   const newCount=results.length-duplicateCount;
   const stage=document.querySelector(".stage"),openingClasses=Object.keys(rarityInfo).map(rarity=>"opening-rarity-"+rarityCssKey(rarity));
+  playCinematicCue(highlight.rarity,"charge");
   // Intentionally use the exact same rarity classes and delay as openCard(). The former
   // batch-summoning class overrode some tier effects and made UR/SP feel rushed.
   stage.classList.remove(...openingClasses,"batch-summoning");stage.style.setProperty("--rarity",rarityInfo[highlight.rarity].color);
@@ -277,6 +285,7 @@ function openThreeCards(){
     heroCommitted=true;
     $("cardBack").classList.remove("charging");stage.classList.remove(...openingClasses,"batch-summoning");
     const bestInfo=displayMainCard(highlight),firstResult=results[0];
+    playCinematicCue(highlight.rarity,"reveal");
     playCardAudio(highlight);
     $("revealHint").textContent="Cao nhất: "+highlight.rarity+" · "+highlight.name;
     // Hold the central card reveal briefly, then transition to the full results scene.
