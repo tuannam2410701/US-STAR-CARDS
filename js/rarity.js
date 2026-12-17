@@ -29,7 +29,7 @@ function getPityAdjustedRarityWeights(source=getGenderFilteredCharacters()){
 }
 function renderRarityOdds(){
  const target=$("rarityOdds");if(!target)return;
- const basePool=getGenderFilteredCharacters(),pool=uiPreferences?.avoidDuplicates?basePool.filter(card=>(Number(state.owned[card.id])||0)===0):basePool;
+ const basePool=getGenderFilteredCharacters(),pool=uiPreferences?.avoidDuplicates&&typeof getDrawCyclePool==="function"?(()=>{const {pool,cycle}=getDrawCyclePool(),remaining=pool.filter(card=>cycle.remainingIds.includes(card.id));return remaining.length?remaining:pool;})():basePool;
  const available=getPityAdjustedRarityWeights(pool),total=available.reduce((sum,item)=>sum+item.weight,0);
  if(!total){target.textContent=uiPreferences?.avoidDuplicates?"Bạn đã sở hữu toàn bộ thẻ trong bộ lọc hiện tại.":"Kho thẻ đang trống.";return;}
  const odds=available.map(({rarity,weight})=>(rarity==="SSR"?"Đặc biệt":"Bình thường")+" "+(weight/total*100).toLocaleString("vi-VN",{maximumFractionDigits:2})+"%");
