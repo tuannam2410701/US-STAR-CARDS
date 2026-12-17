@@ -87,6 +87,7 @@ function prepareCardAudio(card){
 }
 function playCardAudio(card){
   if(!card?.audioData){stopCardAudio();return;}
+  if(uiPreferences?.autoPlayAudio===false){stopCardAudio();return;}
   if(card.audioData.startsWith("youtube:")){
     stopCardAudio();
     showToast("Âm thanh YouTube cũ không còn hỗ trợ. Hãy thay bằng MP3/WAV trong Quản lý thẻ.");
