@@ -317,7 +317,6 @@ function renderBatchResults(results){
   }
 }
 function closeBatchExperience(){
-  stopCardAudio();
   resetBatchExperience();$("page-open").scrollTop=0;showAppPage("open");
   $("revealHint").textContent="Tập trung năng lượng… ngôi sao đang chờ bạn.";
 }
