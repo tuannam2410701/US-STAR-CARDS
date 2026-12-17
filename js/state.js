@@ -11,7 +11,7 @@ const UI_PREFERENCES_KEY = "starry-hollywood-ui-preferences-v1";
 function normalizeUiPreferences(value){
   const raw=value&&typeof value==="object"?value:{};
   const themes=["classic","rose","ocean","jade","violet"];
-  return {theme:themes.includes(raw.theme)?raw.theme:"classic",autoPlayAudio:raw.autoPlayAudio!==false,artistGender:["female","male"].includes(raw.artistGender)?raw.artistGender:"all"};
+  return {theme:themes.includes(raw.theme)?raw.theme:"classic",autoPlayAudio:raw.autoPlayAudio!==false,artistGender:["female","male"].includes(raw.artistGender)?raw.artistGender:"all",avoidDuplicates:raw.avoidDuplicates===true};
 }
 function readUiPreferences(){
   try{return normalizeUiPreferences(JSON.parse(localStorage.getItem(UI_PREFERENCES_KEY)||"{}"));}
