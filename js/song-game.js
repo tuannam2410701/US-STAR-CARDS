@@ -185,7 +185,6 @@ async function initSongGame(){
   catch(error){console.warn("Không đọc được dữ liệu game âm nhạc:",error);songGameData={songs:[]};}
   await syncCardAudiosToSongLibrary();
   renderSongGameLibrary();
-  $("songSyncCardsBtn")?.addEventListener("click",syncSongCards);
   $("songModeCardsBtn")?.addEventListener("click",()=>setSongImportMode("cards"));
   $("songModeAllBtn")?.addEventListener("click",()=>setSongImportMode("cards-and-files"));
   $("songExternalFilesInput")?.addEventListener("change",event=>importSongFiles(event.target.files));
