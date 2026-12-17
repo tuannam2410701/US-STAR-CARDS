@@ -68,7 +68,7 @@ function renderManagerList(){
       if(card.photo){const img=document.createElement("img");img.src=card.photo;img.alt="";img.loading="lazy";img.onerror=()=>{img.remove();thumb.textContent=card.initials||"✦";};thumb.appendChild(img);}else thumb.textContent=card.initials||"✦";
       const detail=document.createElement("div");detail.className="manager-item-detail";
       const title=document.createElement("strong");title.textContent=card.name;
-      const meta=document.createElement("small");meta.textContent=[card.movie,card.role,card.chinese,card.rarity==="SSR"?"Đặc biệt":"Bình thường",displayStyleLabel(card.style)].filter(Boolean).join(" · ");
+      const meta=document.createElement("small");meta.textContent=[card.photoYear,card.role,card.chinese,card.rarity==="SSR"?"Đặc biệt":"Bình thường",displayStyleLabel(card.style)].filter(Boolean).join(" · ");
       const status=document.createElement("span");status.className="manager-status";status.textContent=card._hidden?"Đang ẩn":(card._builtIn?"Thẻ mẫu":"Thẻ của bạn");detail.append(title,meta,status);
       const actions=document.createElement("div");actions.className="manager-item-actions";
       const edit=document.createElement("button");edit.className="outline-btn compact-btn";edit.type="button";edit.textContent="Sửa";edit.addEventListener("click",()=>editCharacter(card.id));actions.appendChild(edit);
