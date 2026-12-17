@@ -29,10 +29,10 @@ function formatStorageSize(bytes){
   return (value/1024**3).toLocaleString("vi-VN",{minimumFractionDigits:3,maximumFractionDigits:3})+" GB";
 }
 async function updateStorageUsage(){
-  const usedText=$("storageUsageText"),freeText=$("storageFreeText"),usedBar=$("storageUsedSegment"),track=$("storageUsageTrack"),note=$("storageUsageNote"),button=$("refreshStorageBtn");
+  const usedText=$("storageUsageText"),freeText=$("storageFreeText"),usedBar=$("storageUsedSegment"),track=$("storageUsageTrack"),button=$("refreshStorageBtn");
   if(!usedText||!freeText||!usedBar||!track)return;
   if(button)button.disabled=true;
-  usedText.textContent="Đang kiểm tra dung lượng…";freeText.textContent="—";
+  usedText.textContent="";freeText.textContent="";
   try{
     if(!navigator.storage?.estimate)throw new Error("Trình duyệt không hỗ trợ Storage Estimate API.");
     const estimate=await navigator.storage.estimate();
@@ -42,13 +42,11 @@ async function updateStorageUsage(){
     freeText.textContent="Còn trống "+formatStorageSize(free);
     usedBar.style.width=percent.toFixed(2)+"%";
     track.setAttribute("aria-label","Đã sử dụng "+formatStorageSize(usage)+" trên "+formatStorageSize(quota)+", còn trống "+formatStorageSize(free));
-    if(note)note.textContent="Đây là dung lượng website đang dùng và hạn mức lưu trữ trình duyệt cấp cho website trên thiết bị này; không phải tổng dung lượng iPhone.";
   }catch(error){
     usedText.textContent="Không thể đọc dung lượng";
     freeText.textContent="Trình duyệt không hỗ trợ";
     usedBar.style.width="0%";
     track.setAttribute("aria-label","Không thể đọc thông tin dung lượng lưu trữ");
-    if(note)note.textContent="Hãy mở website bằng trình duyệt hỗ trợ Storage Estimate API để xem dung lượng.";
   }finally{if(button)button.disabled=false;}
 }
 renderCollection();renderLeaderboard();renderRarityOdds();updateStats();$("uiPreferencesNote").textContent="Đã lưu tùy chỉnh trên thiết bị này.";showToast("Đã áp dụng tùy chỉnh.");
