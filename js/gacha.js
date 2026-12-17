@@ -159,7 +159,6 @@ function openCard(){
   if(!canStartDraw(1))return;
   stopCardAudio();
   if(!getGenderFilteredCharacters().length){showToast("Không có nghệ sĩ phù hợp với chế độ giới tính đang chọn. Hãy đổi bộ lọc trong Cài đặt.");return;}
-  if(uiPreferences?.avoidDuplicates){const remaining=getGenderFilteredCharacters().filter(card=>(Number(state.owned[card.id])||0)===0).length;if(remaining<3){showToast("Chỉ còn "+remaining+" thẻ chưa sở hữu. Cần ít nhất 3 thẻ mới để mở 3 thẻ không trùng.");return;}}
   resetBatchExperience();
   const btn=$("openBtn"),threeBtn=$("openThreeBtn");btn.disabled=true;if(threeBtn)threeBtn.disabled=true;$("againBtn").hidden=true;
   $("revealHint").textContent="Ánh sao đang hội tụ…";
@@ -211,6 +210,7 @@ function openThreeCards(){
   if(!canStartDraw(3))return;
   stopCardAudio();
   if(!getGenderFilteredCharacters().length){showToast("Không có nghệ sĩ phù hợp với chế độ giới tính đang chọn. Hãy đổi bộ lọc trong Cài đặt.");return;}
+  if(uiPreferences?.avoidDuplicates){const remaining=getGenderFilteredCharacters().filter(card=>(Number(state.owned[card.id])||0)===0).length;if(remaining<3){showToast("Chỉ còn "+remaining+" thẻ chưa sở hữu. Cần ít nhất 3 thẻ mới để mở 3 thẻ không trùng.");return;}}
   resetBatchExperience();
   const buttons=[$("openBtn"),$("openThreeBtn")];buttons.forEach(button=>{if(button)button.disabled=true;});
   $("againBtn").hidden=true;$("characterCard").classList.add("hidden");$("cardBack").classList.remove("hidden");$("cardBack").style.opacity="1";$("cardBack").style.transform="rotateY(0)";
