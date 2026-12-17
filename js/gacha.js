@@ -238,6 +238,7 @@ function openThreeCards(){
   const newCount=results.length-duplicateCount;
   const stage=document.querySelector(".stage"),openingClasses=Object.keys(rarityInfo).map(rarity=>"opening-rarity-"+rarityCssKey(rarity));
   playCinematicCue(highlight.rarity,"charge");
+  playCinematicCue(highlight.rarity,"charge");
   // Intentionally use the exact same rarity classes and delay as openCard(). The former
   // batch-summoning class overrode some tier effects and made UR/SP feel rushed.
   stage.classList.remove(...openingClasses,"batch-summoning");stage.style.setProperty("--rarity",rarityInfo[highlight.rarity].color);
