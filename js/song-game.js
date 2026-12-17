@@ -1,0 +1,125 @@
+/* song-game.js — Trò chơi đoán tên bài hát, lưu tệp âm thanh và tiến độ trong IndexedDB. */
+const SONG_GAME_DB_KEY="songGameData";
+const SONG_MASTERY_TARGET=5;
+let songGameData={songs:[]};
+let currentSongQuestionId=null;
+let currentSongQuestionUrl=null;
+let songAnswerRevealed=false;
+let songQuestionCount=0;
+function normalizeSongGameData(value){
+  const raw=value&&typeof value==="object"?value:{};
+  return {songs:Array.isArray(raw.songs)?raw.songs.filter(song=>song&&song.id&&song.title&&song.audioBlob instanceof Blob).map(song=>({
+    id:String(song.id),title:String(song.title).slice(0,160),artist:String(song.artist||"").slice(0,100),
+    audioBlob:song.audioBlob,correctCount:Math.max(0,Math.min(SONG_MASTERY_TARGET,Number(song.correctCount)||0))
+  })) : []};
+}
+async function saveSongGameData(){
+  try{await dbPut(SONG_GAME_DB_KEY,songGameData);return true;}
+  catch(error){console.error("Không thể lưu thư viện bài hát:",error);showToast("Không lưu được bài hát. Hãy kiểm tra dung lượng trình duyệt.");return false;}
+}
+function getSongMasteredCount(){return songGameData.songs.filter(song=>song.correctCount>=SONG_MASTERY_TARGET).length;}
+function renderSongGameLibrary(){
+  const list=$("songLibraryList");if(!list)return;
+  const songs=songGameData.songs;
+  $("songTotalCount").textContent=songs.length;
+  $("songMasteredCount").textContent=getSongMasteredCount();
+  $("songRemainingCount").textContent=songs.length-getSongMasteredCount();
+  $("songLibraryCount").textContent=songs.length;
+  if(!songs.length){list.innerHTML='<div class="song-library-empty">Chưa có bài hát nào. Hãy thêm tệp âm thanh đầu tiên.</div>';return;}
+  list.innerHTML=songs.map(song=>{
+    const mastered=song.correctCount>=SONG_MASTERY_TARGET;
+    return '<article class="song-library-item" data-song-id="'+escapeSongHtml(song.id)+'"><div class="song-library-item-main"><span class="song-library-note">♫</span><div class="song-library-meta"><strong>'+escapeSongHtml(song.title)+'</strong><small>'+escapeSongHtml(song.artist||"Chưa có nghệ sĩ")+'</small><div class="song-progress-track"><span style="width:'+(song.correctCount/SONG_MASTERY_TARGET*100)+'%"></span></div><small>'+(mastered?'✦ Đã thành thạo':song.correctCount+'/'+SONG_MASTERY_TARGET+' lần đúng')+'</small></div></div><button type="button" class="song-delete-btn" data-delete-song="'+escapeSongHtml(song.id)+'" aria-label="Xóa bài hát">×</button></article>';
+  }).join("");
+}
+function escapeSongHtml(value){
+  return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+function clearSongQuestionAudio(){
+  const audio=$("songQuizAudio");if(audio){audio.pause();audio.removeAttribute("src");audio.load();}
+  if(currentSongQuestionUrl){URL.revokeObjectURL(currentSongQuestionUrl);currentSongQuestionUrl=null;}
+}
+function setSongQuizMessage(message){$("songQuizHint").textContent=message;}
+function chooseSongQuestion(){
+  const candidates=songGameData.songs.filter(song=>song.correctCount<SONG_MASTERY_TARGET);
+  if(!candidates.length){
+    clearSongQuestionAudio();currentSongQuestionId=null;
+    $("songAnswerArea").hidden=true;$("songRevealPanel").hidden=true;$("songStartBtn").hidden=false;$("songNextBtn").hidden=true;
+    $("songStartBtn").disabled=true;$("songStartBtn").textContent=songGameData.songs.length?"✦ Đã thành thạo tất cả":"✦ Thêm bài hát để bắt đầu";
+    $("songQuestionNumber").textContent="HOÀN THÀNH";setSongQuizMessage(songGameData.songs.length?"Tuyệt vời! Bạn đã thành thạo tất cả bài hát trong thư viện.":"Thêm bài hát vào thư viện để bắt đầu thử thách.");
+    return;
+  }
+  let pool=candidates.filter(song=>song.id!==currentSongQuestionId);if(!pool.length)pool=candidates;
+  const song=pool[Math.floor(Math.random()*pool.length)];
+  clearSongQuestionAudio();currentSongQuestionId=song.id;songAnswerRevealed=false;songQuestionCount++;
+  const audio=$("songQuizAudio");currentSongQuestionUrl=URL.createObjectURL(song.audioBlob);audio.src=currentSongQuestionUrl;audio.load();
+  $("songQuestionNumber").textContent="LƯỢT "+songQuestionCount;
+  $("songAnswerArea").hidden=false;$("songRevealPanel").hidden=true;$("songNextBtn").hidden=true;$("songStartBtn").hidden=true;
+  $("songGuessInput").value="";$("songCheckBtn").disabled=false;
+  $("songFeedback").textContent="";
+  setSongQuizMessage("Nghe đoạn nhạc và nhập tên bài hát bạn nhận ra.");
+  $("songGuessInput").focus();
+}
+function revealSongAnswer(){
+  if(!currentSongQuestionId||songAnswerRevealed)return;
+  const guess=$("songGuessInput").value.trim();if(!guess){$("songGuessInput").focus();showToast("Hãy nhập câu trả lời trước khi kiểm tra.");return;}
+  const song=songGameData.songs.find(item=>item.id===currentSongQuestionId);if(!song)return;
+  songAnswerRevealed=true;$("songCorrectAnswer").textContent=song.title+ (song.artist?" — "+song.artist:"");$("songPlayerAnswer").textContent=guess;
+  $("songRevealPanel").hidden=false;$("songCheckBtn").disabled=true;
+  $("songSelfCheckHint").textContent="Hãy tự xác nhận: câu trả lời của bạn có đúng không?";
+}
+async function confirmSongAnswer(isCorrect){
+  if(!songAnswerRevealed)return;
+  const song=songGameData.songs.find(item=>item.id===currentSongQuestionId);if(!song)return;
+  songAnswerRevealed=false;
+  $("songCorrectBtn").disabled=true;$("songWrongBtn").disabled=true;
+  if(isCorrect){
+    song.correctCount=Math.min(SONG_MASTERY_TARGET,song.correctCount+1);
+    const mastered=song.correctCount>=SONG_MASTERY_TARGET;
+    $("songFeedback").textContent=mastered?"✦ Thành thạo! Bạn đã nhận diện đúng bài hát này 5/5 lần.":"Chính xác! Tiến độ bài hát: "+song.correctCount+"/"+SONG_MASTERY_TARGET+" lần đúng.";
+    $("songSelfCheckHint").textContent=mastered?"Bài hát đã được đánh dấu Đã thành thạo.":"Đã ghi nhận xác nhận Đúng.";
+  }else{
+    $("songFeedback").textContent="Đã ghi nhận câu trả lời Sai. Tiến độ thành thạo không thay đổi.";
+    $("songSelfCheckHint").textContent="Đã ghi nhận xác nhận Sai.";
+  }
+  await saveSongGameData();renderSongGameLibrary();
+  $("songCorrectBtn").disabled=false;$("songWrongBtn").disabled=false;
+  $("songCorrectBtn").disabled=true;$("songWrongBtn").disabled=true;
+  $("songNextBtn").hidden=false;$("songNextBtn").textContent="Bài tiếp theo →";
+}
+async function addSongToLibrary(event){
+  event.preventDefault();
+  const title=$("songTitleInput").value.trim(),artist=$("songArtistInput").value.trim(),file=$("songAudioInput").files?.[0];
+  if(!title||!file){showToast("Vui lòng nhập tên bài hát và chọn tệp âm thanh.");return;}
+  if(!file.type.startsWith("audio/")&&!/\.(mp3|wav|m4a|ogg|aac|flac)$/i.test(file.name)){showToast("Tệp đã chọn không phải tệp âm thanh hợp lệ.");return;}
+  const button=$("songSaveBtn");button.disabled=true;button.textContent="Đang lưu…";
+  const id=(crypto.randomUUID?crypto.randomUUID():"song-"+Date.now()+"-"+Math.random().toString(36).slice(2));
+  songGameData.songs.push({id,title,artist,audioBlob:file.slice(0,file.size,file.type||"audio/mpeg"),correctCount:0});
+  if(await saveSongGameData()){
+    $("songAddForm").reset();renderSongGameLibrary();$("songStartBtn").disabled=false;$("songStartBtn").textContent="✦ Bắt đầu chơi";
+    showToast("Đã thêm bài hát vào thư viện.");
+    if(!currentSongQuestionId)chooseSongQuestion();
+  }else songGameData.songs=songGameData.songs.filter(song=>song.id!==id);
+  button.disabled=false;button.textContent="Lưu bài hát";
+}
+async function deleteSongFromLibrary(id){
+  const song=songGameData.songs.find(item=>item.id===id);if(!song)return;
+  if(!confirm('Xóa bài hát "'+song.title.replace(/"/g,'\"')+'" và tiến độ thành thạo của bài này?'))return;
+  if(currentSongQuestionId===id){clearSongQuestionAudio();currentSongQuestionId=null;$("songAnswerArea").hidden=true;$("songRevealPanel").hidden=true;$("songNextBtn").hidden=true;$("songStartBtn").hidden=false;}
+  const previous=songGameData.songs;songGameData.songs=previous.filter(item=>item.id!==id);
+  if(await saveSongGameData()){renderSongGameLibrary();if(!currentSongQuestionId){$("songStartBtn").disabled=false;$("songStartBtn").textContent="✦ Bắt đầu chơi";setSongQuizMessage("Bài hát đã được xóa khỏi thư viện.");}}
+  else songGameData.songs=previous;
+}
+async function initSongGame(){
+  try{songGameData=normalizeSongGameData(await dbGet(SONG_GAME_DB_KEY));}
+  catch(error){console.warn("Không đọc được dữ liệu game âm nhạc:",error);songGameData={songs:[]};}
+  renderSongGameLibrary();
+  $("songAddForm")?.addEventListener("submit",addSongToLibrary);
+  $("songStartBtn")?.addEventListener("click",chooseSongQuestion);
+  $("songNextBtn")?.addEventListener("click",chooseSongQuestion);
+  $("songCheckBtn")?.addEventListener("click",revealSongAnswer);
+  $("songGuessInput")?.addEventListener("keydown",event=>{if(event.key==="Enter")revealSongAnswer();});
+  $("songCorrectBtn")?.addEventListener("click",()=>confirmSongAnswer(true));
+  $("songWrongBtn")?.addEventListener("click",()=>confirmSongAnswer(false));
+  $("songLibraryList")?.addEventListener("click",event=>{const button=event.target.closest("[data-delete-song]");if(button)deleteSongFromLibrary(button.dataset.deleteSong);});
+  if(songGameData.songs.length){$("songStartBtn").disabled=false;$("songStartBtn").textContent="✦ Bắt đầu chơi";setSongQuizMessage("Có "+songGameData.songs.length+" bài hát trong thư viện. Nhấn bắt đầu để chơi.");}
+}
