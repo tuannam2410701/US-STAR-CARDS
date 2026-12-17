@@ -12,7 +12,7 @@ function titleCaseName(value){
 }
 function normalizeSavedNameFields(card){
   if(!card || typeof card!=="object")return card;
-  for(const field of ["name","movie","role"]){
+  for(const field of ["name","movie"]){
     if(typeof card[field]==="string"&&card[field].trim())card[field]=titleCaseName(card[field]);
   }
   return card;
@@ -51,7 +51,7 @@ function normalizeCard(card,fallback={}){
   const result={...fallback,...(card||{})};
   result.name=titleCaseName(result.name||"Chưa đặt tên");
   result.movie=String(result.movie||"").trim();if(!/^\d{4}$/.test(result.movie))result.movie="";
-  result.role=titleCaseName(String(result.role||"").trim());
+  result.role=String(result.role||"").trim();
   delete result.costume; // Ignore legacy outfit metadata; cards are no longer split by costume.
   delete result.quote; // Remove legacy character-description fields from normalized cards.
   result.symbol=result.symbol||result.icon||"✦";
