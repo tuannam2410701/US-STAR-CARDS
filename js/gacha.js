@@ -5,6 +5,36 @@ const TICKET_INTERVAL_MS = 60 * 60 * 1000;
 let drawAnimationInProgress = false;
 let ticketState = null;
 
+// A persistent draw cycle: every eligible card appears once before the pool is reshuffled.
+const DRAW_CYCLE_KEY = "starry-hollywood-draw-cycle-v1";
+function getDrawCyclePool(){
+  const pool=getGenderFilteredCharacters();
+  const signature=pool.map(card=>card.id).sort().join("|");
+  let cycle=null;
+  try{cycle=JSON.parse(localStorage.getItem(DRAW_CYCLE_KEY)||"null");}catch(error){}
+  if(!cycle||cycle.signature!==signature||!Array.isArray(cycle.remainingIds)){
+    cycle={signature,remainingIds:pool.map(card=>card.id)};
+  }
+  const validIds=new Set(pool.map(card=>card.id));
+  cycle.remainingIds=cycle.remainingIds.filter(id=>validIds.has(id));
+  return {pool,cycle};
+}
+function drawCardFromCycle(excludedIds=new Set()){
+  if(!uiPreferences?.avoidDuplicates)return weightedRandom(excludedIds);
+  const {pool,cycle}=getDrawCyclePool();
+  let remaining=pool.filter(card=>cycle.remainingIds.includes(card.id)&&!excludedIds.has(card.id));
+  if(!remaining.length){
+    cycle.remainingIds=pool.map(card=>card.id);
+    remaining=pool.filter(card=>!excludedIds.has(card.id));
+  }
+  if(!remaining.length)return null;
+  const card=weightedRandom(new Set(),remaining);
+  if(!card)return null;
+  cycle.remainingIds=cycle.remainingIds.filter(id=>id!==card.id);
+  try{localStorage.setItem(DRAW_CYCLE_KEY,JSON.stringify(cycle));}catch(error){}
+  return card;
+}
+
 // Short original cinematic stingers. Audio is synthesized locally; no external track is loaded.
 let revealAudioContext=null;
 function playCinematicCue(rarity="R",phase="reveal"){
@@ -163,8 +193,8 @@ function openCard(){
   const btn=$("openBtn"),threeBtn=$("openThreeBtn");btn.disabled=true;if(threeBtn)threeBtn.disabled=true;$("againBtn").hidden=true;
   $("revealHint").textContent="Ánh sao đang hội tụ…";
   $("characterCard").classList.add("hidden");$("cardBack").classList.remove("hidden");$("cardBack").style.opacity="1";$("cardBack").style.transform="rotateY(0)";
-  const card=weightedRandom();
-  if(!card){btn.disabled=false;if(threeBtn)threeBtn.disabled=false;updateDrawControls();if(uiPreferences?.avoidDuplicates)showToast("Bạn đã lật hết các thẻ chưa sở hữu trong bộ lọc này.");return;}
+  const card=drawCardFromCycle();
+  if(!card){btn.disabled=false;if(threeBtn)threeBtn.disabled=false;updateDrawControls();return;}
   const completionBefore=movieCompletionSnapshot(card.name);
    prepareCardAudio(card);
   if(!consumeTickets(1)){drawAnimationInProgress=false;updateDrawControls();return;}
@@ -210,14 +240,14 @@ function openThreeCards(){
   if(!canStartDraw(3))return;
   stopCardAudio();
   if(!getGenderFilteredCharacters().length){showToast("Không có nghệ sĩ phù hợp với chế độ giới tính đang chọn. Hãy đổi bộ lọc trong Cài đặt.");return;}
-  if(uiPreferences?.avoidDuplicates){const remaining=getGenderFilteredCharacters().filter(card=>(Number(state.owned[card.id])||0)===0).length;if(remaining<3){showToast("Chỉ còn "+remaining+" thẻ chưa sở hữu. Cần ít nhất 3 thẻ mới để mở 3 thẻ không trùng.");return;}}
+
   resetBatchExperience();
   const buttons=[$("openBtn"),$("openThreeBtn")];buttons.forEach(button=>{if(button)button.disabled=true;});
   $("againBtn").hidden=true;$("characterCard").classList.add("hidden");$("cardBack").classList.remove("hidden");$("cardBack").style.opacity="1";$("cardBack").style.transform="rotateY(0)";
   $("revealHint").textContent="Ba lá bài đang được gọi về…";$("summonKicker").hidden=false;$("skipBatchBtn").hidden=false;lastBatchCards=[];
   const pulled=[];
   for(let drawIndex=0;drawIndex<3;drawIndex++){
-    const card=weightedRandom(uiPreferences?.avoidDuplicates?new Set(pulled.map(item=>item.id)):new Set());if(!card)continue;
+    const card=drawCardFromCycle(new Set(pulled.map(item=>item.id)));if(!card)continue;
     pulled.push(card);recordPityResult(card.rarity);
   }
   const completionBefore=new Map([...new Set(pulled.map(card=>normalizedSearchKey(card.name)))].map(key=>{const artistName=pulled.find(card=>normalizedSearchKey(card.name)===key)?.name||key;const snapshot=movieCompletionSnapshot(artistName);return [snapshot.key,snapshot.complete];}));
