@@ -264,9 +264,18 @@
           <aside class="song-library-card">
             <div class="song-library-heading"><div><p class="eyebrow left-eyebrow">YOUR MUSIC LIBRARY</p><h3>Thư viện <em>bài hát</em></h3></div><span id="songLibraryCount">0</span></div>
             <div class="song-add-details song-card-sync">
-              <div class="song-card-sync-copy"><strong>Âm thanh từ thẻ của bạn</strong><p>Game sẽ lấy tất cả audio đã gắn trong thẻ. Tên tệp audio được dùng làm đáp án, tên nghệ sĩ lấy từ thẻ tương ứng.</p></div>
-              <button type="button" class="song-save-btn" id="songSyncCardsBtn">♫ Lấy audio từ các thẻ</button>
-              <p class="song-storage-note">Thẻ không có audio hoặc audio YouTube sẽ được bỏ qua. Những thẻ đã nhập sẽ không bị nhân đôi.</p>
+              <div class="song-card-sync-copy"><strong>Chọn chế độ lấy nhạc</strong><p>Chọn nguồn bài hát cho trò chơi đoán tên bài hát.</p></div>
+              <div class="song-import-modes" role="group" aria-label="Chế độ lấy nhạc">
+                <button type="button" class="song-mode-btn active" id="songModeCardsBtn" aria-pressed="true">♫ Chỉ lấy nhạc trong thẻ</button>
+                <button type="button" class="song-mode-btn" id="songModeAllBtn" aria-pressed="false">♫ Trong thẻ + file khác</button>
+              </div>
+              <button type="button" class="song-save-btn" id="songSyncCardsBtn">Lấy audio từ các thẻ</button>
+              <div class="song-external-files" id="songExternalFilesPanel" hidden>
+                <p>Bạn có thể thêm các file nhạc bên ngoài mà không cần tạo thẻ.</p>
+                <input id="songExternalFilesInput" type="file" accept="audio/*" multiple hidden>
+                <button type="button" class="song-save-btn song-file-pick-btn" id="songChooseFilesBtn">＋ Chọn file nhạc từ máy tính</button>
+              </div>
+              <p class="song-storage-note">Audio YouTube và thẻ không có audio sẽ được bỏ qua. File trùng tên và dung lượng sẽ không được thêm lần nữa.</p>
             </div>
             <div class="song-library-list" id="songLibraryList"><div class="song-library-empty">Chưa có bài hát nào. Hãy thêm tệp âm thanh đầu tiên.</div></div>
           </aside>
