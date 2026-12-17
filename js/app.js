@@ -22,7 +22,38 @@ function saveUiPreferencesFromControls(){
   uiPreferences=normalizeUiPreferences({theme:$("uiThemeSelect")?.value,autoPlayAudio:$("uiAutoPlayAudio")?.checked,artistGender:$("uiArtistGenderSelect")?.value,avoidDuplicates:$("uiAvoidDuplicates")?.checked});
   if(persistUiPreferences()){
     if(!uiPreferences.autoPlayAudio)stopCardAudio();
-    applyUiPreferencesToPage();renderCollection();renderLeaderboard();renderRarityOdds();updateStats();$("uiPreferencesNote").textContent="Đã lưu tùy chỉnh trên thiết bị này.";showToast("Đã áp dụng tùy chỉnh.");
+    applyUiPreferencesToPage();
+
+function formatStorageSize(bytes){
+  const value=Math.max(0,Number(bytes)||0);
+  if(value>=1024**3)return (value/1024**3).toLocaleString("vi-VN",{maximumFractionDigits:2})+" GB";
+  if(value>=1024**2)return (value/1024**2).toLocaleString("vi-VN",{maximumFractionDigits:1})+" MB";
+  return (value/1024).toLocaleString("vi-VN",{maximumFractionDigits:0})+" KB";
+}
+async function updateStorageUsage(){
+  const usedText=$("storageUsageText"),freeText=$("storageFreeText"),usedBar=$("storageUsedSegment"),track=$("storageUsageTrack"),note=$("storageUsageNote"),button=$("refreshStorageBtn");
+  if(!usedText||!freeText||!usedBar||!track)return;
+  if(button)button.disabled=true;
+  usedText.textContent="Đang kiểm tra dung lượng…";freeText.textContent="—";
+  try{
+    if(!navigator.storage?.estimate)throw new Error("Trình duyệt không hỗ trợ Storage Estimate API.");
+    const estimate=await navigator.storage.estimate();
+    if(!Number.isFinite(estimate.quota)||estimate.quota<=0)throw new Error("Không lấy được hạn mức lưu trữ.");
+    const usage=Math.max(0,Number(estimate.usage)||0),quota=estimate.quota,free=Math.max(0,quota-usage),percent=Math.min(100,usage/quota*100);
+    usedText.textContent="Đã sử dụng "+formatStorageSize(usage)+" / "+formatStorageSize(quota);
+    freeText.textContent="Còn trống "+formatStorageSize(free);
+    usedBar.style.width=percent.toFixed(2)+"%";
+    track.setAttribute("aria-label","Đã sử dụng "+formatStorageSize(usage)+" trên "+formatStorageSize(quota)+", còn trống "+formatStorageSize(free));
+    if(note)note.textContent="Đây là dung lượng website đang dùng và hạn mức lưu trữ trình duyệt cấp cho website trên thiết bị này; không phải tổng dung lượng iPhone.";
+  }catch(error){
+    usedText.textContent="Không thể đọc dung lượng";
+    freeText.textContent="Trình duyệt không hỗ trợ";
+    usedBar.style.width="0%";
+    track.setAttribute("aria-label","Không thể đọc thông tin dung lượng lưu trữ");
+    if(note)note.textContent="Hãy mở website bằng trình duyệt hỗ trợ Storage Estimate API để xem dung lượng.";
+  }finally{if(button)button.disabled=false;}
+}
+renderCollection();renderLeaderboard();renderRarityOdds();updateStats();$("uiPreferencesNote").textContent="Đã lưu tùy chỉnh trên thiết bị này.";showToast("Đã áp dụng tùy chỉnh.");
   }else{$("uiPreferencesNote").textContent="Không thể lưu tùy chỉnh. Hãy kiểm tra dung lượng trình duyệt.";showToast("Không lưu được tùy chỉnh giao diện.");}
 }
 applyUiPreferencesToPage();
@@ -46,6 +77,7 @@ function showAppPage(pageName){
   const activeSection=document.querySelector(`[data-app-page="${page}"]`);
   if(activeSection)activeSection.scrollTop=0;
   if(page==="leaderboard")renderLeaderboard();
+  if(page==="info")updateStorageUsage();
 }
 document.querySelectorAll(".nav-tab[data-page]").forEach(button=>button.addEventListener("click",()=>showAppPage(button.dataset.page)));
 document.querySelector(".brand")?.addEventListener("click",event=>{event.preventDefault();showAppPage("open");});
@@ -62,6 +94,7 @@ collectionSearchInput.addEventListener("input",()=>{
 document.querySelectorAll("[data-collection-mode]").forEach(button=>button.addEventListener("click",()=>{
  collectionMode=button.dataset.collectionMode;renderCollection();
 }));
+$("refreshStorageBtn")?.addEventListener("click",updateStorageUsage);
 $("saveUiPrefsBtn").addEventListener("click",saveUiPreferencesFromControls);
 $("resetUiPrefsBtn").addEventListener("click",()=>{
   uiPreferences={theme:"classic",autoPlayAudio:true,artistGender:"all",avoidDuplicates:false};
