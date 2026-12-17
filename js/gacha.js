@@ -159,12 +159,13 @@ function openCard(){
   if(!canStartDraw(1))return;
   stopCardAudio();
   if(!getGenderFilteredCharacters().length){showToast("Không có nghệ sĩ phù hợp với chế độ giới tính đang chọn. Hãy đổi bộ lọc trong Cài đặt.");return;}
+  if(uiPreferences?.avoidDuplicates){const remaining=getGenderFilteredCharacters().filter(card=>(Number(state.owned[card.id])||0)===0).length;if(remaining<3){showToast("Chỉ còn "+remaining+" thẻ chưa sở hữu. Cần ít nhất 3 thẻ mới để mở 3 thẻ không trùng.");return;}}
   resetBatchExperience();
   const btn=$("openBtn"),threeBtn=$("openThreeBtn");btn.disabled=true;if(threeBtn)threeBtn.disabled=true;$("againBtn").hidden=true;
   $("revealHint").textContent="Ánh sao đang hội tụ…";
   $("characterCard").classList.add("hidden");$("cardBack").classList.remove("hidden");$("cardBack").style.opacity="1";$("cardBack").style.transform="rotateY(0)";
   const card=weightedRandom();
-  if(!card){btn.disabled=false;if(threeBtn)threeBtn.disabled=false;updateDrawControls();return;}
+  if(!card){btn.disabled=false;if(threeBtn)threeBtn.disabled=false;updateDrawControls();if(uiPreferences?.avoidDuplicates)showToast("Bạn đã lật hết các thẻ chưa sở hữu trong bộ lọc này.");return;}
   const completionBefore=movieCompletionSnapshot(card.name);
    prepareCardAudio(card);
   if(!consumeTickets(1)){drawAnimationInProgress=false;updateDrawControls();return;}
@@ -188,7 +189,7 @@ function openCard(){
     $("revealHint").textContent=isDuplicate?"Bản trùng · đã cộng vào bộ sưu tập":"Đã nhận thẻ mới";
     state.owned[card.id]=(Number(state.owned[card.id])||0)+1;
     const rewardedMovies=rewardNewMovieCompletions(new Map([[completionBefore.key,completionBefore.complete]]));
-    saveState();renderCollection();updateStats();
+    saveState();renderCollection();renderRarityOdds();updateStats();
     $("luckLabel").textContent=rarityInfo[card.rarity]?.shortLabel||card.rarity;$("luckBar").style.width=info.luck+"%";$("againBtn").hidden=false;drawAnimationInProgress=false;updateDrawControls();
     showToast(info.toastPrefix+card.name+(card.movie?" · "+card.movie:"")+(isDuplicate?" · bản trùng":"")+(rewardedMovies.length?" · Hoàn thành bộ sưu tập nghệ sĩ +15 vé: "+rewardedMovies.join(", "):""));
   },revealDelay);
@@ -216,7 +217,7 @@ function openThreeCards(){
   $("revealHint").textContent="Ba lá bài đang được gọi về…";$("summonKicker").hidden=false;$("skipBatchBtn").hidden=false;lastBatchCards=[];
   const pulled=[];
   for(let drawIndex=0;drawIndex<3;drawIndex++){
-    const card=weightedRandom();if(!card)continue;
+    const card=weightedRandom(uiPreferences?.avoidDuplicates?new Set(pulled.map(item=>item.id)):new Set());if(!card)continue;
     pulled.push(card);recordPityResult(card.rarity);
   }
   const completionBefore=new Map([...new Set(pulled.map(card=>normalizedSearchKey(card.name)))].map(key=>{const artistName=pulled.find(card=>normalizedSearchKey(card.name)===key)?.name||key;const snapshot=movieCompletionSnapshot(artistName);return [snapshot.key,snapshot.complete];}));
@@ -269,7 +270,7 @@ function openThreeCards(){
     // Hold the central card reveal briefly, then transition to the full results scene.
     for(const card of orderedPulled)state.owned[card.id]=(Number(state.owned[card.id])||0)+1;
     rewardedMovies=rewardNewMovieCompletions(completionBefore);
-    saveState();renderCollection();updateStats();
+    saveState();renderCollection();renderRarityOdds();updateStats();
     $("luckLabel").textContent=rarityInfo[highlight.rarity]?.shortLabel||highlight.rarity;$("luckBar").style.width=bestInfo.luck+"%";
     if(reducedMotion){enterSpotlight();showResults();}
     else {
