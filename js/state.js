@@ -122,10 +122,11 @@ function loadState(){
     if(parsed&&typeof parsed==="object")return {
       owned:parsed.owned&&typeof parsed.owned==="object"?parsed.owned:{},
       favorites:Array.isArray(parsed.favorites)?parsed.favorites:[],
-      cardProgress:parsed.cardProgress&&typeof parsed.cardProgress==="object"?parsed.cardProgress:{}
+      cardProgress:parsed.cardProgress&&typeof parsed.cardProgress==="object"?parsed.cardProgress:{},
+      productGuessCorrect:parsed.productGuessCorrect&&typeof parsed.productGuessCorrect==="object"?parsed.productGuessCorrect:{}
     };
   } catch(error){console.warn("Không thể đọc bộ sưu tập đã lưu:",error);}
-  return {owned:{},favorites:[],cardProgress:{}};
+  return {owned:{},favorites:[],cardProgress:{},productGuessCorrect:{}};
 }
 function genderLabel(gender){return gender==="male"?"Nam":gender==="female"?"Nữ":"Khác / nhóm";}
 function saveState(){
