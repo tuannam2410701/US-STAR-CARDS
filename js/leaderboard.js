@@ -1,5 +1,6 @@
 /* leaderboard.js — Xếp hạng theo số thẻ Đặc biệt người chơi đã mở của từng nghệ sĩ. */
 let leaderboardGender = "all";
+let leaderboardMode = "special";
 const MAX_LEADERBOARD_ENTRIES = 100;
 
 function leaderboardTextKey(value){return normalizedSearchKey(String(value||"").trim());}
@@ -31,6 +32,7 @@ function buildActorRankingData(){
     for(const card of actor.systemCards)if(card.gender==="male"||card.gender==="female")actor.genderCounts[card.gender]++;
     actor.gender=actor.genderCounts.female>actor.genderCounts.male?"female":actor.genderCounts.male>actor.genderCounts.female?"male":(actor.systemCards.find(card=>card.gender==="male"||card.gender==="female")?.gender||"other");
     actor.specialCardCount=actor.cards.reduce((sum,card)=>sum+(String(card.rarity||"R").toUpperCase()==="SSR"?(Number(state.owned[card.id])||0):0),0);
+    actor.correctGuessCount=actor.cards.reduce((sum,card)=>sum+(Number(state.productGuessCorrect?.[card.id])||0),0);
     actor.totalOpened=actor.cards.reduce((sum,card)=>sum+(Number(state.owned[card.id])||0),0);
     actor.cardCount=actor.systemCards.length;
     actor.beautyScore=actor.specialCardCount;
@@ -94,8 +96,9 @@ function makeLeaderboardEntry(item,rank,podium=false){
   identity.append(name);
   const metric=document.createElement("div");metric.className="leaderboard-metric";
   const score=document.createElement("strong"),label=document.createElement("span");
-  score.textContent=item.specialCardCount.toLocaleString("vi-VN");
-  label.textContent="THẺ ĐẶC BIỆT ĐÃ MỞ";
+  const metricValue=leaderboardMode==="correct"?item.correctGuessCount:item.specialCardCount;
+  score.textContent=metricValue.toLocaleString("vi-VN");
+  label.textContent=leaderboardMode==="correct"?"LẦN ĐOÁN ĐÚNG":"THẺ ĐẶC BIỆT ĐÃ MỞ";
   metric.append(score,label);element.append(badge,avatar,identity,metric);
   element.addEventListener("click",()=>leaderboardOpenEntry(item));
   element.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();leaderboardOpenEntry(item);}});
@@ -106,16 +109,22 @@ function renderLeaderboard(){
   const page=$("page-leaderboard");if(!page)return;
   const podium=$("leaderboardPodium"),list=$("leaderboardList"),empty=$("leaderboardEmpty"),topTenLabel=$("leaderboardTopTenLabel");
   podium.replaceChildren();list.replaceChildren();podium.hidden=true;list.hidden=true;if(topTenLabel)topTenLabel.hidden=true;
+  document.querySelectorAll("[data-rank-mode]").forEach(button=>{
+    const active=button.dataset.rankMode===leaderboardMode;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));
+  });
   document.querySelectorAll("[data-rank-gender]").forEach(button=>{
     const active=button.dataset.rankGender===leaderboardGender;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));
   });
   const query=leaderboardTextKey($("leaderboardSearch")?.value||"");
-  const matches=buildActorRankingData().filter(actor=>(leaderboardGender==="all"||actor.gender===leaderboardGender)&&actor.totalOpened>0&&leaderboardTextKey(actor.name).includes(query))
-    .sort((a,b)=>b.specialCardCount-a.specialCardCount||b.totalOpened-a.totalOpened||compareVietnamese(a.name,b.name));
+  const scoreKey=leaderboardMode==="correct"?"correctGuessCount":"specialCardCount";
+  const matches=buildActorRankingData().filter(actor=>(leaderboardGender==="all"||actor.gender===leaderboardGender)&&actor[scoreKey]>0&&leaderboardTextKey(actor.name).includes(query))
+    .sort((a,b)=>b[scoreKey]-a[scoreKey]||b.totalOpened-a.totalOpened||compareVietnamese(a.name,b.name));
   const sorted=matches.slice(0,MAX_LEADERBOARD_ENTRIES);
   $("leaderboardActorCount").textContent=String(sorted.length);
   $("leaderboardCountLabel").textContent="nghệ sĩ · top 100";
-  $("leaderboardRules").textContent="Xếp hạng cá nhân: nghệ sĩ có nhiều thẻ Đặc biệt bạn đã mở nhất đứng đầu. Nếu bằng số thẻ Đặc biệt, ưu tiên nghệ sĩ có tổng số thẻ đã mở cao hơn.";
+  $("leaderboardRules").textContent=leaderboardMode==="correct"?"Xếp hạng theo tổng số lần bạn chọn đúng sản phẩm trên các thẻ của từng nghệ sĩ. Mỗi câu trả lời đúng được cộng 1 điểm.":"Xếp hạng theo số lần mở thẻ Đặc biệt (SSR) của từng nghệ sĩ. Nếu bằng điểm, ưu tiên nghệ sĩ có tổng số thẻ đã mở cao hơn.";
+  $("leaderboardEmptyTitle").textContent=query?"Không tìm thấy kết quả phù hợp":(leaderboardMode==="correct"?"Chưa có lượt đoán đúng":"Chưa có dữ liệu nghệ sĩ để tính điểm");
+  $("leaderboardEmptyText").textContent=query?"Thử từ khóa khác hoặc xóa nội dung tìm kiếm.":(leaderboardMode==="correct"?"Hãy chơi trò đoán sản phẩm và chọn đúng để tích lũy thứ hạng.":"Hãy mở thẻ để bắt đầu tích lũy thứ hạng cá nhân.");
   empty.hidden=sorted.length>0;
   if(!sorted.length){
     $("leaderboardEmptyTitle").textContent=query?"Không tìm thấy kết quả phù hợp":"Chưa có dữ liệu nghệ sĩ để tính điểm";
@@ -131,6 +140,7 @@ function renderLeaderboard(){
     list.hidden=false;sorted.forEach((item,index)=>list.appendChild(makeLeaderboardEntry(item,index+1,false)));
   }
 }
+for(const button of document.querySelectorAll("[data-rank-mode]"))button.addEventListener("click",()=>{leaderboardMode=button.dataset.rankMode;renderLeaderboard();});
 for(const button of document.querySelectorAll("[data-rank-gender]"))button.addEventListener("click",()=>{leaderboardGender=button.dataset.rankGender;renderLeaderboard();});
 $("leaderboardSearch")?.addEventListener("input",renderLeaderboard);
 $("leaderboardAddCardsBtn").addEventListener("click",()=>{showAppPage("manager");startAddCharacter();});
