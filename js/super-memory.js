@@ -1,6 +1,6 @@
 /* super-memory.js — Siêu trí nhớ: lật thẻ tìm các cặp giống nhau. */
 const SUPER_MEMORY_BEST_KEY="usStarCardsSuperMemoryFewestMoves";
-const SUPER_MEMORY_PAIR_COUNT=6;
+const SUPER_MEMORY_PAIR_COUNT=12;
 let superMemoryCards=[];
 let superMemoryOpen=[];
 let superMemoryMatched=new Set();
