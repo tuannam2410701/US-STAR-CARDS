@@ -238,3 +238,79 @@
   .gacha-layout>.guess-note .product-guess-panel{width:calc(100vw - 34px);margin:18px auto 0}
   .gacha-layout>.right-note{display:none!important}
 }
+
+
+/* Desktop balance: side panels align with the card's top edge and stay
+   within their own columns. Mobile layout below 650px remains unchanged. */
+@media(min-width:851px){
+  .gacha-layout{
+    grid-template-columns:minmax(0,1fr) minmax(280px,390px) minmax(0,1fr);
+    column-gap:clamp(22px,3vw,48px);
+    align-items:start;
+  }
+  .gacha-layout>.guess-note{
+    display:block;
+    align-self:start;
+    justify-self:end;
+    width:100%;
+    max-width:360px;
+    min-width:0;
+    margin:0;
+    padding:0;
+  }
+  .gacha-layout>.guess-note .product-guess-panel{
+    box-sizing:border-box;
+    display:block;
+    width:100%;
+    max-width:360px;
+    margin:0;
+    padding:20px 18px;
+    border-radius:22px;
+  }
+  .gacha-layout>.guess-note .product-guess-question{
+    font-size:clamp(.92rem,1.1vw,1.02rem);
+    line-height:1.45;
+    margin-bottom:16px;
+  }
+  .gacha-layout>.guess-note .product-guess-yes{
+    min-width:132px;
+    padding:12px 26px;
+  }
+  .gacha-layout>.right-note{
+    display:flex;
+    flex-direction:column;
+    align-self:start;
+    justify-self:start;
+    width:100%;
+    max-width:280px;
+    min-width:0;
+    gap:30px;
+    margin:0;
+    padding:0;
+  }
+  .gacha-layout>.right-note .ba-san-dien-note,
+  .gacha-layout>.right-note .luck-note{
+    display:block;
+    width:100%;
+    min-width:0;
+  }
+  .gacha-layout>.right-note .ba-san-dien-note>p{
+    max-width:250px;
+    line-height:1.65;
+  }
+  .gacha-layout>.right-note .luck-note .note-icon{
+    margin-bottom:16px;
+  }
+}
+@media(min-width:651px) and (max-width:850px){
+  .gacha-layout>.guess-note .product-guess-panel{
+    box-sizing:border-box;
+    width:100%;
+    max-width:100%;
+    padding:16px 12px;
+    margin:0;
+  }
+  .gacha-layout>.guess-note .product-guess-question{
+    font-size:.86rem;
+  }
+}
