@@ -295,7 +295,7 @@ function revealSelectedCard(card,guessedProduct=null){
 }
 $("productGuessYesBtn").addEventListener("click",prepareProductGuess);
 $("productGuessFlipBtn").addEventListener("click",openCard);
-$("productGuessCloseBtn").addEventListener("click",()=>{$("productGuessPanel").hidden=true;pendingProductGuessCard=null;pendingProductGuessChoice="";productGuessHasResult=false;});
+$("productGuessCloseBtn").addEventListener("click",()=>{pendingProductGuessCard=null;pendingProductGuessChoice="";productGuessHasResult=false;$("productGuessResult").hidden=true;$("productGuessResult").textContent="";$("productGuessChoices").hidden=true;$("productGuessQuestion").hidden=false;$("productGuessPanel").hidden=false;$("openActions").hidden=false;updateDrawControls();});
 
 function renderBatchSpotlight(card,result){
   const info=rarityInfo[card.rarity]||rarityInfo.R,art=$("batchSpotlightArt"),spotlight=$("batchSpotlight");
