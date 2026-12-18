@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="css/leaderboard.css" />
   <link rel="stylesheet" href="css/collection-tools.css" />
   <link rel="stylesheet" href="css/song-game.css" />
+  <link rel="stylesheet" href="css/super-memory.css" />
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -49,6 +50,7 @@
     <nav class="main-nav" aria-label="Điều hướng chính">
       <button class="nav-tab active" type="button" data-page="open" aria-current="page"><span>✦</span> Mở thẻ</button>
       <button class="nav-tab" type="button" data-page="song-game"><span>♫</span> Đoán bài hát</button>
+      <button class="nav-tab" type="button" data-page="super-memory"><span>✧</span> Siêu trí nhớ</button>
       <button class="nav-tab" type="button" data-page="collection"><span>▦</span> Bộ sưu tập</button>
       <button class="nav-tab" type="button" data-page="leaderboard"><span>♛</span> Xếp hạng</button>
       <button class="nav-tab" type="button" data-page="manager"><span>✎</span> Quản lý thẻ</button>
@@ -303,6 +305,35 @@
       </section>
     </section>
 
+    <section class="app-page" id="page-super-memory" data-app-page="super-memory" hidden>
+      <section class="super-memory-page">
+        <div class="super-memory-heading">
+          <p class="eyebrow left-eyebrow">SUPER STAR MEMORY</p>
+          <h2>Siêu <em>trí nhớ</em></h2>
+          <p class="super-memory-intro">Quan sát vị trí các nghệ sĩ trong vài giây, ghi nhớ thật nhanh rồi tìm đúng người khi tất cả thẻ đã úp xuống.</p>
+        </div>
+        <div class="super-memory-stats">
+          <article><span>✦</span><div><strong id="superMemoryScore">0</strong><small>ĐIỂM VÒNG NÀY</small></div></article>
+          <article><span>◎</span><div><strong id="superMemoryStreak">0</strong><small>CHUỖI ĐÚNG</small></div></article>
+          <article><span>♛</span><div><strong id="superMemoryBest">0</strong><small>KỶ LỤC CHUỖI</small></div></article>
+        </div>
+        <section class="super-memory-game-card">
+          <div class="super-memory-game-topline"><span id="superMemoryRoundLabel">SUPER MEMORY</span><span id="superMemoryCountdown">SẴN SÀNG</span></div>
+          <div class="super-memory-target" id="superMemoryTarget" hidden><small>HÃY TÌM NGHỆ SĨ NÀY</small><strong id="superMemoryTargetName"></strong></div>
+          <p class="super-memory-message" id="superMemoryMessage" role="status" aria-live="polite">Nhấn Bắt đầu để quan sát 6 thẻ. Bạn có 5 giây để ghi nhớ vị trí từng nghệ sĩ.</p>
+          <div class="super-memory-board" id="superMemoryBoard" aria-label="Sáu vị trí thẻ ghi nhớ"></div>
+          <div class="super-memory-actions">
+            <button type="button" id="superMemoryStartBtn">✦ Bắt đầu chơi</button>
+            <button type="button" id="superMemoryNextBtn" hidden>Vòng tiếp theo →</button>
+          </div>
+        </section>
+        <section class="super-memory-rules">
+          <h3>Luật chơi</h3>
+          <p>Mỗi vòng, 6 thẻ nghệ sĩ được xáo trộn và hiển thị trong 5 giây. Khi thẻ úp xuống, trò chơi gọi tên một nghệ sĩ; hãy chọn đúng vị trí của người đó. Trả lời đúng được cộng 1 điểm và tăng chuỗi đúng. Trả lời sai sẽ đặt lại chuỗi đúng. Kỷ lục chuỗi được lưu trên thiết bị này.</p>
+        </section>
+      </section>
+    </section>
+
     <section class="app-page" id="page-collection" data-app-page="collection" hidden>
     <section class="collection-section" id="collection">
       <div class="section-heading">
@@ -455,6 +486,7 @@
   <script src="js/app.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/song-game.js"></script>
+  <script src="js/super-memory.js"></script>
   <script src="js/manager.js"></script>
   <script src="js/bulk-import.js"></script>
   <script src="js/main.js"></script>
