@@ -38,3 +38,18 @@
 .super-memory-rules h3{font-family:var(--serif);font-size:17px;margin:0 0 8px}
 .super-memory-rules p{font-size:11px;color:var(--muted);line-height:1.8;margin:0}
 @media(max-width:600px){.super-memory-page{padding-top:30px}.super-memory-board{gap:8px}.super-memory-tile{min-height:140px;padding:8px}.super-memory-art{height:85px}.super-memory-tile.is-face-down .super-memory-art{height:85px}.super-memory-name{font-size:10px}.super-memory-meta{font-size:8px}.super-memory-stats{gap:8px}.super-memory-stats article{padding:11px 8px;gap:7px}.super-memory-stats article>span{width:29px;height:29px}.super-memory-stats strong{font-size:18px}.super-memory-stats small{font-size:7px;letter-spacing:.7px}}
+
+/* Memory match card backs and pair states */
+.super-memory-board{grid-template-columns:repeat(4,minmax(0,1fr));max-width:760px}
+.super-memory-tile{position:relative;min-height:172px;padding:9px;perspective:700px}
+.super-memory-card-back,.super-memory-card-front{width:100%;height:100%;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:8px;transition:opacity .16s,transform .2s}
+.super-memory-card-back{border:1px solid #c9a86d99;background:radial-gradient(circle at 50% 40%,#30354b,#111522 72%);box-shadow:inset 0 0 0 5px #ffffff06,inset 0 0 0 7px #c9a86d22}
+.super-memory-back-star{font-size:35px;color:#e7c58c;text-shadow:0 0 20px #e7c58c55}
+.super-memory-card-back small{font-size:9px;letter-spacing:2px;color:#e7c58c}
+.super-memory-card-front{display:none}
+.super-memory-tile.is-face-up .super-memory-card-back{display:none}
+.super-memory-tile.is-face-up .super-memory-card-front{display:flex}
+.super-memory-tile.is-matched{border-color:#68c99a;background:#153327;box-shadow:0 0 0 2px #68c99a25}
+.super-memory-tile.is-mismatch{border-color:#d77b8a}
+.super-memory-tile.is-matched .super-memory-meta{color:#8be0b2}
+@media(max-width:600px){.super-memory-board{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.super-memory-tile{min-height:132px;padding:6px}.super-memory-card-back,.super-memory-card-front{min-height:118px}.super-memory-art{height:72px}.super-memory-name{font-size:10px}.super-memory-meta{font-size:8px}}
