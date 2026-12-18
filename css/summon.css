@@ -206,5 +206,8 @@
 /* Keep the guessing prompt directly under the Ba san dien note. */
 .side-note .product-guess-panel{display:block;width:min(520px,calc(100vw - 34px));max-width:none;margin:18px 0 0;padding:20px 18px;position:relative;z-index:2}
 @media(max-width:650px){
-  .side-note .product-guess-panel{width:calc(100vw - 34px);margin-top:14px;padding:18px 16px}
+  /* On phones, keep the challenge below the complete card-opening stage. */
+  .gacha-layout>.side-note{display:contents}
+  .gacha-layout>.side-note>:not(.product-guess-panel){display:none!important}
+  .side-note .product-guess-panel{display:block;grid-column:1;grid-row:auto;align-self:start;justify-self:stretch;width:calc(100vw - 34px);margin:18px auto 0;padding:18px 16px}
 }
