@@ -163,7 +163,7 @@ function displayMainCard(card){
   $("cardRarity").textContent=info.label;$("cardRarity").style.setProperty("--rarity",info.color);
   $("cardName").textContent=card.name;$("cardName").classList.toggle("has-ampersand",card.name.includes("&"));$("cardChinese").textContent=card.chinese||"";
   $("cardGender").textContent=genderLabel(card.gender);$("cardStyle").textContent=displayStyleLabel(card.style);
-  $("cardMovie").textContent=[card.movie,card.role,card.photoYear?("Năm chụp "+card.photoYear):""].filter(Boolean).join(" · ")||"Thông tin đang cập nhật";
+  $("cardMovieMeta").textContent=[card.movie,card.photoYear?("Năm chụp "+card.photoYear):""].filter(Boolean).join(" · ");$("cardProductName").textContent=card.role||"";
   $("artSymbol").textContent=card.symbol||"✦";
   $("artCaption").textContent=(card.movie||card.name).toUpperCase();$("portraitInitials").textContent=card.initials||makeInitials(card.chinese,card.name);
   const art=$("cardArt");art.style.setProperty("--art1",card.art1);art.style.setProperty("--art2",card.art2);art.style.setProperty("--accent",card.accent);
