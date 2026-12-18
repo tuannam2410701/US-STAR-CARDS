@@ -282,6 +282,10 @@ function revealSelectedCard(card,guessedProduct=null){
     const hasGuess=Boolean(guessedProduct);
     const guessCorrect=hasGuess&&normalizedSearchKey(guessedProduct)===normalizedSearchKey(card.role);
     const guessFeedback=hasGuess?(guessCorrect?"Bạn đoán đúng sản phẩm!":"Bạn đoán sai. Đáp án đúng: "+card.role):"";
+    if(guessCorrect){
+      if(!state.productGuessCorrect||typeof state.productGuessCorrect!=="object")state.productGuessCorrect={};
+      state.productGuessCorrect[card.id]=(Number(state.productGuessCorrect[card.id])||0)+1;
+    }
     productGuessHasResult=hasGuess;
     if(hasGuess){$("productGuessResult").textContent=guessFeedback;$("productGuessResult").hidden=false;}
     else{$("productGuessResult").textContent="";$("productGuessResult").hidden=true;}
