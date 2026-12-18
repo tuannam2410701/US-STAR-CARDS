@@ -147,8 +147,7 @@ function updateDrawControls(){
   if(status){
     status.textContent=drawAnimationInProgress?"Đang mở thẻ…":"Mở thẻ không giới hạn · Chúc bạn sưu tầm vui vẻ!";
     status.classList.remove("is-cooldown");
-  }}
-function canStartDraw(cost=1){
+  }}function canStartDraw(cost=1){
   // Unlimited mode: no ticket balance, hourly cooldown, or draw-cost check.
   return !drawAnimationInProgress;
 }
@@ -239,7 +238,7 @@ function prepareProductGuess(){
   $("productGuessChoices").hidden=false;
   $("productGuessResult").hidden=!productGuessHasResult;
   $("productGuessFlipBtn").hidden=true;
-  $("revealHint").textContent="Hãy chọn đáp án bạn cho là đúng. Kết quả chỉ xuất hiện sau khi lật thẻ.";
+  $("revealHint").textContent="Hãy chọn đáp án bạn cho là đúng. Kết quả chỉ xuất hiện sau khi nhấn Mở thẻ.";
 }
 function openCard(){
   if(!canStartDraw(1))return;
@@ -297,8 +296,7 @@ function revealSelectedCard(card,guessedProduct=null){
   },revealDelay);
 }
 $("productGuessYesBtn").addEventListener("click",prepareProductGuess);
-$("productGuessFlipBtn").addEventListener("click",openCard);
-$("productGuessCloseBtn").addEventListener("click",()=>{pendingProductGuessCard=null;pendingProductGuessChoice="";productGuessHasResult=false;$("productGuessResult").hidden=true;$("productGuessResult").textContent="";$("productGuessChoices").hidden=true;$("productGuessQuestion").hidden=false;$("productGuessPanel").hidden=false;$("openActions").hidden=false;updateDrawControls();});
+$("productGuessFlipBtn").addEventListener("click",openCard);$("productGuessCloseBtn").addEventListener("click",()=>{pendingProductGuessCard=null;pendingProductGuessChoice="";productGuessHasResult=false;$("productGuessResult").hidden=true;$("productGuessResult").textContent="";$("productGuessChoices").hidden=true;$("productGuessQuestion").hidden=false;$("productGuessPanel").hidden=false;$("openActions").hidden=false;updateDrawControls();});
 
 function renderBatchSpotlight(card,result){  const info=rarityInfo[card.rarity]||rarityInfo.R,art=$("batchSpotlightArt"),spotlight=$("batchSpotlight");
   spotlight.className="batch-spotlight rarity-"+rarityCssKey(card.rarity);spotlight.style.setProperty("--rarity",info.color);
