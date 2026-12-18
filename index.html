@@ -63,12 +63,8 @@
     </section>
 
     <section class="gacha-layout">
-      <aside class="side-note">
-        <div class="note-icon">★</div>
-        <h3>Ba sàn diễn</h3>
-        <p>Từ sân khấu âm nhạc, đường phố hip-hop đến thảm đỏ Hollywood — ngôi sao tiếp theo sẽ là ai?</p>
-        <div class="rarity-legend" id="rarityLegend" aria-label="Hai cấp thẻ: Bình thường và Đặc biệt"></div>
-              <section class="product-guess-panel" id="productGuessPanel" aria-live="polite">
+      <aside class="side-note guess-note">
+        <section class="product-guess-panel" id="productGuessPanel" aria-live="polite">
           <div id="productGuessQuestion">
             <p class="product-guess-question">Bạn có muốn những nghệ sĩ của bạn leo bảng xếp hạng không?</p>
             <button class="primary-btn product-guess-yes" id="productGuessYesBtn" type="button">Có</button>
@@ -79,7 +75,7 @@
             <button class="primary-btn product-guess-flip" id="productGuessFlipBtn" type="button" hidden>✦ LẬT THẺ</button>
           </div>
         </section>
-</aside>
+      </aside>
 
       <div class="stage">
         <div class="summon-kicker" id="summonKicker" hidden aria-live="polite">
@@ -126,12 +122,18 @@
       </div>
 
       <aside class="side-note right-note">
-        <div class="note-icon">✧</div>
-        <h3>May mắn hôm nay</h3>
-        
-        <div class="luck-meter"><div><span>Vận may</span><b id="luckLabel">Đang chờ</b></div><div class="meter-track"><span id="luckBar"></span></div></div>
-        <p class="rarity-odds" id="rarityOdds" aria-live="polite"></p>
-        
+        <div class="ba-san-dien-note">
+          <div class="note-icon">★</div>
+          <h3>Ba sàn diễn</h3>
+          <p>Từ sân khấu âm nhạc, đường phố hip-hop đến thảm đỏ Hollywood — ngôi sao tiếp theo sẽ là ai?</p>
+          <div class="rarity-legend" id="rarityLegend" aria-label="Hai cấp thẻ: Bình thường và Đặc biệt"></div>
+        </div>
+        <div class="luck-note">
+          <div class="note-icon">✧</div>
+          <h3>May mắn hôm nay</h3>
+          <div class="luck-meter"><div><span>Vận may</span><b id="luckLabel">Đang chờ</b></div><div class="meter-track"><span id="luckBar"></span></div></div>
+          <p class="rarity-odds" id="rarityOdds" aria-live="polite"></p>
+        </div>
       </aside>
 
     </section>
