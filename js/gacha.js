@@ -147,8 +147,7 @@ function updateDrawControls(){
   if(status){
     status.textContent=drawAnimationInProgress?"Đang mở thẻ…":"Mở thẻ không giới hạn · Chúc bạn sưu tầm vui vẻ!";
     status.classList.remove("is-cooldown");
-  }
-}
+  }}
 function canStartDraw(cost=1){
   // Unlimited mode: no ticket balance, hourly cooldown, or draw-cost check.
   return !drawAnimationInProgress;
@@ -232,7 +231,7 @@ function prepareProductGuess(){
     button.addEventListener("click",()=>{
       pendingProductGuessChoice=product;
       container.querySelectorAll(".product-guess-option").forEach(option=>{option.classList.toggle("is-selected",option===button);option.setAttribute("aria-pressed",option===button?"true":"false");});
-      $("productGuessFlipBtn").hidden=false;
+      $("productGuessFlipBtn").hidden=true;
     });
     button.setAttribute("aria-pressed","false");container.appendChild(button);
   });
@@ -284,7 +283,11 @@ function revealSelectedCard(card,guessedProduct=null){
     const hasGuess=Boolean(guessedProduct);
     const guessCorrect=hasGuess&&normalizedSearchKey(guessedProduct)===normalizedSearchKey(card.role);
     const guessFeedback=hasGuess?(guessCorrect?"Bạn đoán đúng sản phẩm!":"Bạn đoán sai. Đáp án đúng: "+card.role):"";
-    if(hasGuess){productGuessHasResult=true;$("productGuessResult").textContent=guessFeedback;$("productGuessResult").hidden=false;prepareProductGuess();}
+    productGuessHasResult=hasGuess;
+    if(hasGuess){$("productGuessResult").textContent=guessFeedback;$("productGuessResult").hidden=false;}
+    else{$("productGuessResult").textContent="";$("productGuessResult").hidden=true;}
+    // Mỗi lần mở thẻ, làm mới lựa chọn để người chơi đoán thẻ kế tiếp.
+    prepareProductGuess();
     $("revealHint").textContent=(isDuplicate?"Bản trùng · đã cộng vào bộ sưu tập":"Đã nhận thẻ mới")+(guessFeedback?" · "+guessFeedback:"");
     state.owned[card.id]=(Number(state.owned[card.id])||0)+1;
     const rewardedMovies=rewardNewMovieCompletions(new Map([[completionBefore.key,completionBefore.complete]]));
@@ -297,8 +300,7 @@ $("productGuessYesBtn").addEventListener("click",prepareProductGuess);
 $("productGuessFlipBtn").addEventListener("click",openCard);
 $("productGuessCloseBtn").addEventListener("click",()=>{pendingProductGuessCard=null;pendingProductGuessChoice="";productGuessHasResult=false;$("productGuessResult").hidden=true;$("productGuessResult").textContent="";$("productGuessChoices").hidden=true;$("productGuessQuestion").hidden=false;$("productGuessPanel").hidden=false;$("openActions").hidden=false;updateDrawControls();});
 
-function renderBatchSpotlight(card,result){
-  const info=rarityInfo[card.rarity]||rarityInfo.R,art=$("batchSpotlightArt"),spotlight=$("batchSpotlight");
+function renderBatchSpotlight(card,result){  const info=rarityInfo[card.rarity]||rarityInfo.R,art=$("batchSpotlightArt"),spotlight=$("batchSpotlight");
   spotlight.className="batch-spotlight rarity-"+rarityCssKey(card.rarity);spotlight.style.setProperty("--rarity",info.color);
   art.className="spotlight-art rarity-"+rarityCssKey(card.rarity);
   art.style.setProperty("--rarity",info.color);art.style.setProperty("--art1",card.art1||info.art[0]);art.style.setProperty("--art2",card.art2||info.art[1]);art.style.setProperty("--accent",card.accent||info.art[2]);
