@@ -241,13 +241,15 @@ function prepareProductGuess(){
 function openCard(){
   if(!canStartDraw(1))return;
   if(!getGenderFilteredCharacters().length){showToast("Không có nghệ sĩ phù hợp với chế độ giới tính đang chọn. Hãy đổi bộ lọc trong Cài đặt.");return;}
-  if(!pendingProductGuessCard){showToast("Hãy nhấn “Có” và chọn một đáp án trước khi lật thẻ.");return;}
-  if(!pendingProductGuessChoice){showToast("Hãy chọn một trong bốn đáp án trước khi lật thẻ.");return;}
-  const card=pendingProductGuessCard,guess=pendingProductGuessChoice;
+  // The guessing challenge is optional: open normally if it was skipped.
+  const card=pendingProductGuessCard||drawCardFromCycle();
+  const guess=pendingProductGuessChoice||null;
   pendingProductGuessCard=null;pendingProductGuessChoice="";
-  $("productGuessPanel").hidden=true;$("openActions").hidden=false;
+  $("productGuessPanel").hidden=true;
+  $("openActions").hidden=false;
   revealSelectedCard(card,guess);
 }
+
 function revealSelectedCard(card,guessedProduct=null){
   stopCardAudio();
   resetBatchExperience();
