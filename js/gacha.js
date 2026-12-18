@@ -241,8 +241,8 @@ function prepareProductGuess(){
 function openCard(){
   if(!canStartDraw(1))return;
   if(!getGenderFilteredCharacters().length){showToast("Không có nghệ sĩ phù hợp với chế độ giới tính đang chọn. Hãy đổi bộ lọc trong Cài đặt.");return;}
-  if(!pendingProductGuessCard){stopCardAudio();resetBatchExperience();showProductGuessPrompt();return;}
-  if(!pendingProductGuessChoice)return;
+  if(!pendingProductGuessCard){showToast("Hãy nhấn “Có” và chọn một đáp án trước khi lật thẻ.");return;}
+  if(!pendingProductGuessChoice){showToast("Hãy chọn một trong bốn đáp án trước khi lật thẻ.");return;}
   const card=pendingProductGuessCard,guess=pendingProductGuessChoice;
   pendingProductGuessCard=null;pendingProductGuessChoice="";
   $("productGuessPanel").hidden=true;$("openActions").hidden=false;
