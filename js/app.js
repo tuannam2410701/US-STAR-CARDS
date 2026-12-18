@@ -81,7 +81,7 @@ applyUiPreferencesToPage();
 
 
 function showAppPage(pageName){
-  const allowed=["open","song-game","collection","leaderboard","manager","info"];
+  const allowed=["open","song-game","super-memory","collection","leaderboard","manager","info"];
   const page=allowed.includes(pageName)?pageName:"open";
   document.querySelectorAll("[data-app-page]").forEach(section=>{
     const active=section.dataset.appPage===page;
