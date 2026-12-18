@@ -104,7 +104,18 @@
           <span class="card-audio-label">Âm thanh thẻ</span>
         </div>
         <button class="text-btn skip-batch-btn" id="skipBatchBtn" type="button" hidden>» Bỏ qua hoạt ảnh</button>
-        <div class="open-actions" aria-label="Chọn số lượng thẻ">
+        <section class="product-guess-panel" id="productGuessPanel" hidden aria-live="polite">
+          <div id="productGuessQuestion">
+            <p class="product-guess-question">Bạn có muốn những nghệ sĩ của bạn leo bảng xếp hạng không?</p>
+            <button class="primary-btn product-guess-yes" id="productGuessYesBtn" type="button">Có</button>
+          </div>
+          <div id="productGuessChoices" hidden>
+            <p class="product-guess-prompt">Hãy đoán tên sản phẩm của thẻ tiếp theo</p>
+            <div class="product-guess-options" id="productGuessOptions" role="group" aria-label="Bốn đáp án sản phẩm"></div>
+            <button class="primary-btn product-guess-flip" id="productGuessFlipBtn" type="button" hidden>✦ LẬT THẺ</button>
+          </div>
+        </section>
+        <div class="open-actions" id="openActions" aria-label="Chọn số lượng thẻ">
           <button class="primary-btn" id="openBtn" type="button"><span>✦</span> MỞ THẺ <small>×1</small></button>
           <button class="three-card-btn" id="openThreeBtn" type="button"><span aria-hidden="true">✦</span> MỞ 3 THẺ <small>×3</small></button>
         </div>
