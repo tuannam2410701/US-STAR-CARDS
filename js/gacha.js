@@ -187,12 +187,15 @@ function resetBatchExperience(){
 }
 let pendingProductGuessCard=null;
 let pendingProductGuessChoice="";
+let productGuessHasResult=false;
 function showProductGuessPrompt(){
   pendingProductGuessCard=null;pendingProductGuessChoice="";
   $("productGuessPanel").hidden=false;
   $("productGuessQuestion").hidden=false;
   $("productGuessChoices").hidden=true;
   $("productGuessFlipBtn").hidden=true;
+  $("productGuessResult").hidden=true;
+  $("productGuessResult").textContent="";
   $("productGuessOptions").replaceChildren();
   $("openActions").hidden=true;
   $("againBtn").hidden=true;
@@ -235,6 +238,7 @@ function prepareProductGuess(){
   });
   $("productGuessQuestion").hidden=true;
   $("productGuessChoices").hidden=false;
+  $("productGuessResult").hidden=!productGuessHasResult;
   $("productGuessFlipBtn").hidden=true;
   $("revealHint").textContent="Hãy chọn đáp án bạn cho là đúng. Kết quả chỉ xuất hiện sau khi lật thẻ.";
 }
@@ -280,6 +284,7 @@ function revealSelectedCard(card,guessedProduct=null){
     const hasGuess=Boolean(guessedProduct);
     const guessCorrect=hasGuess&&normalizedSearchKey(guessedProduct)===normalizedSearchKey(card.role);
     const guessFeedback=hasGuess?(guessCorrect?"Bạn đoán đúng sản phẩm!":"Bạn đoán sai. Đáp án đúng: "+card.role):"";
+    if(hasGuess){productGuessHasResult=true;$("productGuessResult").textContent=guessFeedback;$("productGuessResult").hidden=false;prepareProductGuess();}
     $("revealHint").textContent=(isDuplicate?"Bản trùng · đã cộng vào bộ sưu tập":"Đã nhận thẻ mới")+(guessFeedback?" · "+guessFeedback:"");
     state.owned[card.id]=(Number(state.owned[card.id])||0)+1;
     const rewardedMovies=rewardNewMovieCompletions(new Map([[completionBefore.key,completionBefore.complete]]));
@@ -290,6 +295,7 @@ function revealSelectedCard(card,guessedProduct=null){
 }
 $("productGuessYesBtn").addEventListener("click",prepareProductGuess);
 $("productGuessFlipBtn").addEventListener("click",openCard);
+$("productGuessCloseBtn").addEventListener("click",()=>{$("productGuessPanel").hidden=true;pendingProductGuessCard=null;pendingProductGuessChoice="";productGuessHasResult=false;});
 
 function renderBatchSpotlight(card,result){
   const info=rarityInfo[card.rarity]||rarityInfo.R,art=$("batchSpotlightArt"),spotlight=$("batchSpotlight");
