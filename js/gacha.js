@@ -185,18 +185,78 @@ function resetBatchExperience(){
   const stage=document.querySelector(".stage");stage.classList.remove("batch-summoning");
   drawAnimationInProgress=false;updateDrawControls();
 }
+let pendingProductGuessCard=null;
+let pendingProductGuessChoice="";
+function showProductGuessPrompt(){
+  pendingProductGuessCard=null;pendingProductGuessChoice="";
+  $("productGuessPanel").hidden=false;
+  $("productGuessQuestion").hidden=false;
+  $("productGuessChoices").hidden=true;
+  $("productGuessFlipBtn").hidden=true;
+  $("productGuessOptions").replaceChildren();
+  $("openActions").hidden=true;
+  $("againBtn").hidden=true;
+  $("characterCard").classList.add("hidden");
+  $("cardBack").classList.remove("hidden");
+  $("cardBack").style.opacity="1";$("cardBack").style.transform="rotateY(0)";
+  $("revealHint").textContent="Một thử thách nhỏ trước khi mở thẻ…";
+}
+function shuffleProductGuessOptions(items){
+  const result=items.slice();
+  for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}
+  return result;
+}
+function prepareProductGuess(){
+  const pool=getGenderFilteredCharacters();
+  if(!pool.length){$("productGuessPanel").hidden=true;$("openActions").hidden=false;updateDrawControls();return;}
+  const card=drawCardFromCycle();
+  if(!card){$("productGuessPanel").hidden=true;$("openActions").hidden=false;updateDrawControls();return;}
+  const correct=String(card.role||"").trim();
+  const uniqueProducts=[...new Map(pool.filter(item=>String(item.role||"").trim()).map(item=>[normalizedSearchKey(item.role),String(item.role).trim()])).entries()];
+  const wrong=uniqueProducts.filter(([key])=>key!==normalizedSearchKey(correct)).map(([,value])=>value);
+  if(!correct||wrong.length<3){
+    $("productGuessPanel").hidden=true;$("openActions").hidden=false;
+    showToast("Thẻ tiếp theo chưa có đủ dữ liệu sản phẩm để tạo 4 đáp án. Thẻ sẽ được mở bình thường.");
+    revealSelectedCard(card,null);
+    return;
+  }
+  pendingProductGuessCard=card;
+  const options=shuffleProductGuessOptions([correct,...shuffleProductGuessOptions(wrong).slice(0,3)]);
+  const container=$("productGuessOptions");container.replaceChildren();
+  options.forEach((product,index)=>{
+    const button=document.createElement("button");button.type="button";button.className="product-guess-option";
+    button.textContent=String.fromCharCode(65+index)+". "+product;
+    button.addEventListener("click",()=>{
+      pendingProductGuessChoice=product;
+      container.querySelectorAll(".product-guess-option").forEach(option=>{option.classList.toggle("is-selected",option===button);option.setAttribute("aria-pressed",option===button?"true":"false");});
+      $("productGuessFlipBtn").hidden=false;
+    });
+    button.setAttribute("aria-pressed","false");container.appendChild(button);
+  });
+  $("productGuessQuestion").hidden=true;
+  $("productGuessChoices").hidden=false;
+  $("productGuessFlipBtn").hidden=true;
+  $("revealHint").textContent="Hãy chọn đáp án bạn cho là đúng. Kết quả chỉ xuất hiện sau khi lật thẻ.";
+}
 function openCard(){
   if(!canStartDraw(1))return;
-  stopCardAudio();
   if(!getGenderFilteredCharacters().length){showToast("Không có nghệ sĩ phù hợp với chế độ giới tính đang chọn. Hãy đổi bộ lọc trong Cài đặt.");return;}
+  if(!pendingProductGuessCard){stopCardAudio();resetBatchExperience();showProductGuessPrompt();return;}
+  if(!pendingProductGuessChoice)return;
+  const card=pendingProductGuessCard,guess=pendingProductGuessChoice;
+  pendingProductGuessCard=null;pendingProductGuessChoice="";
+  $("productGuessPanel").hidden=true;$("openActions").hidden=false;
+  revealSelectedCard(card,guess);
+}
+function revealSelectedCard(card,guessedProduct=null){
+  stopCardAudio();
   resetBatchExperience();
   const btn=$("openBtn"),threeBtn=$("openThreeBtn");btn.disabled=true;if(threeBtn)threeBtn.disabled=true;$("againBtn").hidden=true;
   $("revealHint").textContent="Ánh sao đang hội tụ…";
   $("characterCard").classList.add("hidden");$("cardBack").classList.remove("hidden");$("cardBack").style.opacity="1";$("cardBack").style.transform="rotateY(0)";
-  const card=drawCardFromCycle();
   if(!card){btn.disabled=false;if(threeBtn)threeBtn.disabled=false;updateDrawControls();return;}
   const completionBefore=movieCompletionSnapshot(card.name);
-   prepareCardAudio(card);
+  prepareCardAudio(card);
   if(!consumeTickets(1)){drawAnimationInProgress=false;updateDrawControls();return;}
   recordPityResult(card.rarity);
   drawAnimationInProgress=true;updateDrawControls();
@@ -215,14 +275,20 @@ function openCard(){
     const info=displayMainCard(card);
     playCardAudio(card);
     const isDuplicate=(Number(state.owned[card.id])||0)>0;
-    $("revealHint").textContent=isDuplicate?"Bản trùng · đã cộng vào bộ sưu tập":"Đã nhận thẻ mới";
+    const hasGuess=Boolean(guessedProduct);
+    const guessCorrect=hasGuess&&normalizedSearchKey(guessedProduct)===normalizedSearchKey(card.role);
+    const guessFeedback=hasGuess?(guessCorrect?"Bạn đoán đúng sản phẩm!":"Bạn đoán sai. Đáp án đúng: "+card.role):"";
+    $("revealHint").textContent=(isDuplicate?"Bản trùng · đã cộng vào bộ sưu tập":"Đã nhận thẻ mới")+(guessFeedback?" · "+guessFeedback:"");
     state.owned[card.id]=(Number(state.owned[card.id])||0)+1;
     const rewardedMovies=rewardNewMovieCompletions(new Map([[completionBefore.key,completionBefore.complete]]));
     saveState();renderCollection();renderRarityOdds();updateStats();
     $("luckLabel").textContent=rarityInfo[card.rarity]?.shortLabel||card.rarity;$("luckBar").style.width=info.luck+"%";$("againBtn").hidden=false;drawAnimationInProgress=false;updateDrawControls();
-    showToast(info.toastPrefix+card.name+(card.movie?" · "+card.movie:"")+(isDuplicate?" · bản trùng":"")+(rewardedMovies.length?" · Hoàn thành bộ sưu tập nghệ sĩ +15 vé: "+rewardedMovies.join(", "):""));
+    showToast(info.toastPrefix+card.name+(card.movie?" · "+card.movie:"")+(isDuplicate?" · bản trùng":"")+(guessFeedback?" · "+guessFeedback:"")+(rewardedMovies.length?" · Hoàn thành bộ sưu tập nghệ sĩ +15 vé: "+rewardedMovies.join(", "):""));
   },revealDelay);
 }
+$("productGuessYesBtn").addEventListener("click",prepareProductGuess);
+$("productGuessFlipBtn").addEventListener("click",openCard);
+
 function renderBatchSpotlight(card,result){
   const info=rarityInfo[card.rarity]||rarityInfo.R,art=$("batchSpotlightArt"),spotlight=$("batchSpotlight");
   spotlight.className="batch-spotlight rarity-"+rarityCssKey(card.rarity);spotlight.style.setProperty("--rarity",info.color);
