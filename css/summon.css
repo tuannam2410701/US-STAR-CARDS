@@ -211,3 +211,13 @@
   .gacha-layout>.side-note>:not(.product-guess-panel){display:none!important}
   .side-note .product-guess-panel{display:block;grid-column:1;grid-row:auto;align-self:start;justify-self:stretch;width:calc(100vw - 34px);margin:18px auto 0;padding:18px 16px}
 }
+
+
+/* The guessing challenge is an independent, persistent panel on mobile too. */
+@media(max-width:650px){
+  #productGuessPanel:not([hidden]){
+    display:block!important;
+    visibility:visible!important;
+    opacity:1!important;
+  }
+}
