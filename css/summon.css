@@ -221,3 +221,20 @@
     opacity:1!important;
   }
 }
+
+
+/* Desktop composition: challenge top-left; show information stack on the right. */
+@media(min-width:651px){
+  .gacha-layout{align-items:start}
+  .gacha-layout>.guess-note{display:block;align-self:start;max-width:none;padding:0;margin:0}
+  .gacha-layout>.guess-note .product-guess-panel{width:100%;max-width:100%;margin:0;padding:22px 18px}
+  .gacha-layout>.right-note{display:flex;flex-direction:column;align-self:start;gap:38px;max-width:250px;padding:0 0 20px 5px}
+  .right-note .ba-san-dien-note,.right-note .luck-note{display:block}
+  .right-note .ba-san-dien-note>p{max-width:220px}
+  .right-note .luck-note .note-icon{margin-bottom:16px}
+}
+@media(max-width:650px){
+  .gacha-layout>.guess-note{display:contents}
+  .gacha-layout>.guess-note .product-guess-panel{width:calc(100vw - 34px);margin:18px auto 0}
+  .gacha-layout>.right-note{display:none!important}
+}
