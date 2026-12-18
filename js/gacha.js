@@ -208,16 +208,16 @@ function shuffleProductGuessOptions(items){
 }
 function prepareProductGuess(){
   const pool=getGenderFilteredCharacters();
-  if(!pool.length){$("productGuessPanel").hidden=true;$("openActions").hidden=false;updateDrawControls();return;}
+  if(!pool.length){$("productGuessQuestion").hidden=false;$("productGuessChoices").hidden=true;$("openActions").hidden=false;updateDrawControls();showToast("Không có nghệ sĩ phù hợp để tạo câu đố lúc này.");return;}
   const card=drawCardFromCycle();
-  if(!card){$("productGuessPanel").hidden=true;$("openActions").hidden=false;updateDrawControls();return;}
+  if(!card){$("productGuessQuestion").hidden=false;$("productGuessChoices").hidden=true;$("openActions").hidden=false;updateDrawControls();return;}
   const correct=String(card.role||"").trim();
   const uniqueProducts=[...new Map(pool.filter(item=>String(item.role||"").trim()).map(item=>[normalizedSearchKey(item.role),String(item.role).trim()])).entries()];
   const wrong=uniqueProducts.filter(([key])=>key!==normalizedSearchKey(correct)).map(([,value])=>value);
   if(!correct||wrong.length<3){
-    $("productGuessPanel").hidden=true;$("openActions").hidden=false;
-    showToast("Thẻ tiếp theo chưa có đủ dữ liệu sản phẩm để tạo 4 đáp án. Thẻ sẽ được mở bình thường.");
-    revealSelectedCard(card,null);
+    pendingProductGuessCard=null;pendingProductGuessChoice="";
+    $("productGuessQuestion").hidden=false;$("productGuessChoices").hidden=true;$("openActions").hidden=false;
+    showToast("Thẻ tiếp theo chưa có đủ dữ liệu sản phẩm để tạo 4 đáp án. Bạn vẫn có thể mở thẻ bình thường.");
     return;
   }
   pendingProductGuessCard=card;
@@ -245,7 +245,7 @@ function openCard(){
   const card=pendingProductGuessCard||drawCardFromCycle();
   const guess=pendingProductGuessChoice||null;
   pendingProductGuessCard=null;pendingProductGuessChoice="";
-  $("productGuessPanel").hidden=true;
+  // The challenge is an independent section and remains visible after every card reveal.
   $("openActions").hidden=false;
   revealSelectedCard(card,guess);
 }
