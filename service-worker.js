@@ -1,7 +1,7 @@
 /* US STAR CARDS — app shell cache and user-approved updates.
    For every future release, change CACHE_NAME (for example v11 -> v12).
    Never clear localStorage or IndexedDB here: those hold the user's collection. */
-const CACHE_NAME = "starry-hollywood-shell-v70";
+const CACHE_NAME = "starry-hollywood-shell-v71";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -31,6 +31,7 @@ const APP_SHELL = [
   "./js/app.js",
   "./js/storage.js",
   "./js/song-game.js",
+  "./js/vendor/lame.min.js",
   "./js/manager.js",
   "./js/bulk-import.js",
   "./js/main.js",
