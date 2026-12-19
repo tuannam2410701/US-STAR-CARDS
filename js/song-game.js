@@ -74,7 +74,7 @@ async function chooseSongQuestion(){
   if(!candidates.length){
     clearSongQuestionAudio();currentSongQuestionId=null;
     $("songAnswerArea").hidden=true;$("songRevealPanel").hidden=true;$("songStartBtn").hidden=false;$("songNextBtn").hidden=true;
-    $("songStartBtn").disabled=true;
+    $("songStartBtn").disabled=false;
     $("songStartBtn").textContent=unfinished.length?"✦ Hôm nay đã hết câu hỏi":"✦ Đã thành thạo tất cả";
     $("songQuestionNumber").textContent=unfinished.length?"HẸN NGÀY MAI":"HOÀN THÀNH";
     setSongQuizMessage(unfinished.length?"Bạn đã làm hết các câu hỏi có thể chơi hôm nay. Hãy quay lại vào ngày mai để tiếp tục.":"Tuyệt vời! Bạn đã thành thạo tất cả bài hát trong thư viện.");
