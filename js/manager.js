@@ -241,12 +241,88 @@ async function normalizeAudioTo128(file){
     if(audioContext)await audioContext.close().catch(()=>{});
   }
 }
+
+async function convertAllSavedAudioTo128(){
+  const button=$("convertSavedAudioBtn"),status=$("convertSavedAudioStatus");
+  if(!button||!status)return;
+  const targets=[];
+  for(const base of baseCharacters){
+    if(managerData.deleted.includes(base.id)||managerData.hidden.includes(base.id))continue;
+    const card={...base,...(managerData.overrides[base.id]||{})};
+    if(card.audioData&&!String(card.audioData).startsWith("youtube:"))targets.push({id:base.id,builtIn:true,card});
+  }
+  for(const card of managerData.custom){
+    if(card.audioData&&!String(card.audioData).startsWith("youtube:"))targets.push({id:card.id,builtIn:false,card});
+  }
+  const candidates=targets.filter(item=>String(item.card.audioData||"").startsWith("data:"));
+  const skippedUnsupported=targets.length-candidates.length;
+  if(!candidates.length){
+    status.textContent="Không tìm thấy audio cũ dạng tệp có thể chuyển đổi. Audio YouTube hoặc nguồn ngoài được giữ nguyên.";
+    return;
+  }
+  if(!confirm("Game sẽ quét "+candidates.length+" file audio đã lưu và tự chuyển các file chưa phải MP3 128 kbps. File YouTube/nguồn ngoài sẽ được bỏ qua. Chuyển đổi có thể làm giảm chất lượng âm thanh và không thể hoàn tác; hãy sao lưu dữ liệu trước khi tiếp tục. Bạn muốn bắt đầu?"))return;
+  button.disabled=true;
+  const originalLabel=button.textContent;
+  button.textContent="Đang chuyển đổi…";
+  let converted=0,already128=0,failed=0,completed=0,savedBytes=0;
+  const cache=new Map(),errors=[];
+  status.textContent="Đang chuẩn bị kiểm tra "+candidates.length+" file audio…";
+  try{
+    for(const item of candidates){
+      const source=String(item.card.audioData||"");
+      try{
+        let result=cache.get(source);
+        if(!result){
+          const response=await fetch(source);
+          if(!response.ok)throw new Error("Không đọc được dữ liệu audio.");
+          const blob=await response.blob();
+          if(blob.size>10*1024*1024)throw new Error("File lớn hơn giới hạn xử lý 10 MB; giữ nguyên file này.");
+          const extension=(item.card.audioName||"audio.mp3").split(".").pop().toLowerCase();
+          const mime=blob.type||"audio/mpeg";
+          const file=new File([blob],(item.card.audioName||("audio."+extension)),{type:mime});
+          result=await normalizeAudioTo128(file);
+          cache.set(source,result);
+        }
+        if(!result.converted){
+          already128++;
+        }else{
+          const previousSize=Math.round(source.length*3/4);
+          const nextSize=Math.round(result.dataUrl.length*3/4);
+          const updated={...item.card,audioData:result.dataUrl,audioName:(item.card.audioName||"audio").replace(/\.[^.]+$/,"")+".mp3"};
+          if(item.builtIn)managerData.overrides[item.id]=updated;
+          else{
+            const index=managerData.custom.findIndex(card=>card.id===item.id);
+            if(index<0)throw new Error("Không tìm thấy thẻ để lưu.");
+            managerData.custom[index]=updated;
+          }
+          if(!(await persistManagerData()))throw new Error("Không lưu được dữ liệu mới; audio cũ đã được giữ lại.");
+          converted++;
+          savedBytes+=Math.max(0,previousSize-nextSize);
+        }
+      }catch(error){
+        failed++;
+        errors.push((item.card.name||item.id)+": "+(error.message||"Lỗi không xác định"));
+      }
+      completed++;
+      status.textContent="Đã kiểm tra "+completed+"/"+candidates.length+" · Đã chuyển "+converted+" · Đã là 128 kbps "+already128+" · Lỗi/bỏ qua "+(failed+skippedUnsupported)+".";
+      await new Promise(resolve=>setTimeout(resolve,0));
+    }
+    rebuildCharacters();
+    const summary="Hoàn tất: "+converted+" file đã chuyển sang MP3 128 kbps; "+already128+" file đã đúng chuẩn; "+failed+" file lỗi hoặc quá lớn; "+skippedUnsupported+" nguồn không phải tệp audio đã được bỏ qua. Dung lượng ước tính tiết kiệm: "+(savedBytes/1024/1024).toFixed(2)+" MB.";
+    status.textContent=summary+(errors.length?" Chi tiết: "+errors.slice(0,5).join(" | ")+(errors.length>5?" …":""):"");
+    showToast("Đã hoàn tất chuyển đổi audio cũ.");
+  }finally{
+    button.disabled=false;
+    button.textContent=originalLabel;
+  }
+}
 function stopAudioPreview(){const audio=$("audioPreview");if(audio){audio.pause();audio.currentTime=0;}}
 
 $("managerToggle").addEventListener("click",()=>{if($("characterForm").hidden)startAddCharacter();else clearCharacterForm();});
 $("cancelEditBtn").addEventListener("click",clearCharacterForm);
 $("clearFormBtn").addEventListener("click",()=>{if(editingId)editCharacter(editingId);else clearCharacterForm();});
 $("managerSearch").addEventListener("input",renderManagerList);
+$("convertSavedAudioBtn")?.addEventListener("click",convertAllSavedAudioTo128);
 const AUTOCOMPLETE_CONFIG={
   fieldName:{suggestionId:"fieldNameSuggestions",noteId:"fieldNameSuggestionNote",label:"nghệ sĩ",value:card=>card.name,meta:card=>[card.movie,card.role].filter(Boolean).join(" · ")},
   fieldRole:{suggestionId:"fieldRoleSuggestions",noteId:"fieldRoleSuggestionNote",label:"sản phẩm",value:card=>card.role,meta:card=>card.name+" · "+card.movie}
