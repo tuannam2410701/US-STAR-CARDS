@@ -21,7 +21,7 @@ async function calculateAudioSha256(blob){
 }
 function getSongCardSource(song){
   if(!song?.sourceCardId)return null;
-  return (Array.isArray(characters)?characters:[]).find(card=>String(card?.id)===String(song.sourceCardId)&&typeof card.audioData==="string"&&/^data:audio\\//i.test(card.audioData))||null;
+  return (Array.isArray(characters)?characters:[]).find(card=>String(card?.id)===String(song.sourceCardId)&&typeof card.audioData==="string"&&/^data:audio\//i.test(card.audioData))||null;
 }
 function getSongAudioData(song){
   if(song?.sourceCardId){const card=getSongCardSource(song);return card?String(card.audioData):"";}
