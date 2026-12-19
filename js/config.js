@@ -8,7 +8,7 @@
 // Giữ nguyên khóa localStorage cũ để dữ liệu sở hữu V5 vẫn được đọc.
 const STORAGE_KEY = "starry-hollywood-cards-v1";
 const DB_NAME="starry-hollywood-db";
-const DB_VERSION=1;
+const DB_VERSION=2;
 const DB_STORE="appData";
 
 const RARITY_SCHEMA_VERSION = 3;

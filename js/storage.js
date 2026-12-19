@@ -11,14 +11,126 @@ function migrateLegacyRarity(card){
 function openDatabase(){
   if(dbPromise)return dbPromise;
   dbPromise=new Promise((resolve,reject)=>{
-    if(!( "indexedDB" in window)){reject(new Error("Trình duyệt không hỗ trợ IndexedDB"));return;}
+    if(!("indexedDB" in window)){reject(new Error("Trình duyệt không hỗ trợ IndexedDB"));return;}
     const request=indexedDB.open(DB_NAME,DB_VERSION);
-    request.onupgradeneeded=()=>{const database=request.result;if(!database.objectStoreNames.contains(DB_STORE))database.createObjectStore(DB_STORE);};
-    request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error("Không mở được cơ sở dữ liệu"));
-  });return dbPromise;
+    request.onupgradeneeded=()=>{
+      const database=request.result;
+      if(!database.objectStoreNames.contains(DB_STORE))database.createObjectStore(DB_STORE);
+      if(!database.objectStoreNames.contains("cardMedia"))database.createObjectStore("cardMedia");
+    };
+    request.onsuccess=()=>{const database=request.result;database.onversionchange=()=>{database.close();dbPromise=null;};resolve(database);};
+    request.onerror=()=>reject(request.error||new Error("Không mở được cơ sở dữ liệu"));
+    request.onblocked=()=>reject(new Error("Cơ sở dữ liệu đang được mở ở tab khác. Hãy đóng các tab US-STAR-CARDS rồi thử lại."));
+  });
+  return dbPromise;
 }
-async function dbGet(key){const database=await openDatabase();return new Promise((resolve,reject)=>{const request=database.transaction(DB_STORE,"readonly").objectStore(DB_STORE).get(key);request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
-async function dbPut(key,value){const database=await openDatabase();return new Promise((resolve,reject)=>{const tx=database.transaction(DB_STORE,"readwrite");tx.objectStore(DB_STORE).put(value,key);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error("Không thể lưu dữ liệu"));tx.onabort=()=>reject(tx.error||new Error("Đã hủy lưu dữ liệu"));});}
+function dbGet(key){
+  return openDatabase().then(database=>new Promise((resolve,reject)=>{
+    const tx=database.transaction(DB_STORE,"readonly"),request=tx.objectStore(DB_STORE).get(key);
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error||tx.error||new Error("Không đọc được dữ liệu"));
+    tx.onabort=()=>reject(tx.error||new Error("Giao dịch đọc dữ liệu bị hủy"));
+  }));
+}
+function dbPut(key,value){
+  return openDatabase().then(database=>new Promise((resolve,reject)=>{
+    let tx;
+    try{tx=database.transaction(DB_STORE,"readwrite");tx.objectStore(DB_STORE).put(value,key);}
+    catch(error){reject(error);return;}
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error||new Error("Không thể lưu dữ liệu"));
+    tx.onabort=()=>reject(tx.error||new Error("Đã hủy lưu dữ liệu"));
+  }));
+}
+function dbMediaPut(key,value){
+  return openDatabase().then(database=>new Promise((resolve,reject)=>{
+    let tx;
+    try{tx=database.transaction("cardMedia","readwrite");tx.objectStore("cardMedia").put(value,key);}
+    catch(error){reject(error);return;}
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error||new Error("Không thể lưu tệp media"));
+    tx.onabort=()=>reject(tx.error||new Error("Đã hủy lưu tệp media"));
+  }));
+}
+function dbMediaGet(key){
+  return openDatabase().then(database=>new Promise((resolve,reject)=>{
+    const tx=database.transaction("cardMedia","readonly"),request=tx.objectStore("cardMedia").get(key);
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error||tx.error||new Error("Không đọc được tệp media"));
+  }));
+}
+function dbMediaDelete(key){
+  return openDatabase().then(database=>new Promise((resolve,reject)=>{
+    const tx=database.transaction("cardMedia","readwrite");
+    tx.objectStore("cardMedia").delete(key);
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error||new Error("Không thể dọn dữ liệu media cũ"));
+    tx.onabort=()=>reject(tx.error||new Error("Đã hủy dọn dữ liệu media cũ"));
+  }));
+}
+let managerStorageError=null;
+const managerMediaCache=new Map();
+function getManagerMediaLocations(data){
+  const locations=[];
+  (Array.isArray(data?.custom)?data.custom:[]).forEach(card=>{if(card&&typeof card==="object")locations.push({bucket:"custom",id:String(card.id||""),card});});
+  Object.entries(data?.overrides&&typeof data.overrides==="object"?data.overrides:{}).forEach(([id,card])=>{if(card&&typeof card==="object")locations.push({bucket:"overrides",id:String(id),card});});
+  return locations;
+}
+async function persistManagerDataValue(value){
+  const previous=await dbGet("managerData").catch(()=>null);
+  const previousManifest=Array.isArray(previous?.__mediaManifest)?previous.__mediaManifest:[];
+  const previousByToken=new Map(previousManifest.map(item=>[item.bucket+":"+item.id+":"+item.field,item]));
+  const manifest=[],mediaValues=[];
+  const generation="m"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
+  const next={...value,custom:(Array.isArray(value.custom)?value.custom:[]).map(card=>({...card})),overrides:Object.fromEntries(Object.entries(value.overrides||{}).map(([id,card])=>[id,{...card}]))};
+  const nextLocations=getManagerMediaLocations(next);
+  const sourceLocations=getManagerMediaLocations(value);
+  for(let i=0;i<nextLocations.length;i++){
+    const target=nextLocations[i].card,source=sourceLocations[i]?.card||{};
+    for(const field of ["photo","photoFallback","audioData"]){
+      const media=source[field];
+      if(typeof media!=="string"||!media)continue;
+      const token=target.bucket+":"+target.id+":"+field;
+      const previousItem=previousByToken.get(token);
+      const cached=managerMediaCache.get(token);
+      let key;
+      if(previousItem?.key&&cached?.key===previousItem.key&&cached.value===media)key=previousItem.key;
+      else{
+        key=generation+":"+target.bucket+":"+encodeURIComponent(target.id)+":"+field;
+        mediaValues.push({key,value:media,token});
+      }
+      manifest.push({bucket:target.bucket,id:target.id,field,key});
+      delete target[field];
+    }
+  }
+  try{
+    // Mỗi ảnh/audio là một giao dịch nhỏ riêng; không đưa cả kho hàng trăm MB vào một lần put.
+    for(const item of mediaValues)await dbMediaPut(item.key,item.value);
+    next.__mediaManifest=manifest;
+    await dbPut("managerData",next);
+  }catch(error){
+    for(const item of mediaValues){try{await dbMediaDelete(item.key);}catch(cleanupError){console.warn("Không dọn được media tạm:",cleanupError);}}
+    managerStorageError=error;
+    throw error;
+  }
+  managerStorageError=null;
+  const nextCache=new Map();
+  for(const item of manifest){
+    const token=item.bucket+":"+item.id+":"+item.field;
+    const source=sourceLocations.find(location=>location.bucket===item.bucket&&location.id===item.id)?.card;
+    if(source&&typeof source[item.field]==="string")nextCache.set(token,{key:item.key,value:source[item.field]});
+  }
+  managerMediaCache.clear();
+  for(const [token,item] of nextCache)managerMediaCache.set(token,item);
+  // Chỉ dọn thế hệ cũ sau khi bản ghi managerData mới đã được commit.
+  const retainedKeys=new Set(manifest.map(item=>item.key));
+  for(const item of previousManifest){
+    if(item?.key&&!retainedKeys.has(item.key)){
+      try{await dbMediaDelete(item.key);}catch(cleanupError){console.warn("Không dọn được media cũ:",cleanupError);}
+    }
+  }
+  return true;
+}
 function normalizeManagerData(saved){
   const raw=saved&&typeof saved==="object"?saved:{};
   const needsRarityMigration=Number(raw.raritySchemaVersion||0)<RARITY_SCHEMA_VERSION;
@@ -50,18 +162,47 @@ async function readManagerData(){
   try{
     const saved=await dbGet("managerData");
     if(!saved||typeof saved!=="object")return normalizeManagerData(saved);
-    const migrated=normalizeManagerData(saved);
-    if(JSON.stringify(migrated)!==JSON.stringify(saved)){
-      try{await dbPut("managerData",migrated);}
-      catch(migrationError){console.warn("Không thể lưu chuẩn hóa dữ liệu thẻ:",migrationError);}
+    const raw={...saved};
+    const manifest=Array.isArray(raw.__mediaManifest)?raw.__mediaManifest:null;
+    delete raw.__mediaManifest;
+    let missingMedia=0;
+    if(manifest){
+      for(const item of manifest){
+        if(!item||!["custom","overrides"].includes(item.bucket)||!item.id||!item.field||!item.key)continue;
+        const value=await dbMediaGet(item.key);
+        if(typeof value!=="string"){missingMedia++;continue;}
+        const card=item.bucket==="custom"
+          ?(Array.isArray(raw.custom)?raw.custom.find(entry=>String(entry?.id||"")===item.id):null)
+          :(raw.overrides&&typeof raw.overrides==="object"?raw.overrides[item.id]:null);
+        if(card&&typeof card==="object")card[item.field]=value;
+        managerMediaCache.set(item.bucket+":"+item.id+":"+item.field,{key:item.key,value});
+      }
     }
+    const migrated=normalizeManagerData(raw);
+    const hasInlineMedia=getManagerMediaLocations(migrated).some(({card})=>["photo","photoFallback","audioData"].some(field=>typeof card[field]==="string"&&card[field]));
+    const needsRarityMigration=Number(saved.raritySchemaVersion||0)<RARITY_SCHEMA_VERSION;
+    // Migrate old V1 records, or normalized records, to media-per-record storage.
+    if(!manifest&&(hasInlineMedia||needsRarityMigration)){
+      try{await persistManagerDataValue(migrated);}
+      catch(migrationError){console.warn("Không thể chuyển media sang kho riêng:",migrationError);}
+    }
+    if(missingMedia)showToast("Một số ảnh/audio trong kho lưu trữ không đọc được ("+missingMedia+" mục).");
     return migrated;
+  }catch(error){
+    console.warn("Không đọc được IndexedDB:",error);
+    showToast("Không đọc được dữ liệu đã lưu: "+(error?.name||"Lỗi")+ (error?.message? " – "+error.message:""));
+    return normalizeManagerData(null);
   }
-  catch(error){console.warn("Không đọc được IndexedDB:",error);showToast("Không đọc được ảnh/hồ sơ đã lưu. Hãy mở bằng Chrome/Edge hoặc localhost.");return normalizeManagerData(null);}
 }
 async function persistManagerData(){
-  try{await dbPut("managerData",managerData);return true;}
-  catch(error){console.error(error);showToast("Không lưu được thẻ/ảnh. Hãy kiểm tra dung lượng trình duyệt.");return false;}
+  try{await persistManagerDataValue(managerData);return true;}
+  catch(error){
+    managerStorageError=error;
+    console.error("Không thể lưu kho thẻ:",error);
+    const detail=[error?.name,error?.message].filter(Boolean).join(": ");
+    showToast("Không lưu được kho thẻ"+(detail?" ("+detail+")":".")+" Hãy kiểm tra dung lượng Safari.");
+    return false;
+  }
 }
 function enforceUniqueSingerSpecialRarity(){
   const cards=baseCharacters

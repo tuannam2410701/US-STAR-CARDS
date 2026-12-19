@@ -536,7 +536,7 @@ $("importBtn").addEventListener("click",()=>$("importFile").click());
 $("importFile").addEventListener("change",async event=>{
   const file=event.target.files?.[0];if(!file)return;
   const previousManagerData=managerData,previousState=state,previousPreferences=uiPreferences;
-  let previousStateRaw=null,previousPreferencesRaw=null,managerWriteStarted=false,storageSnapshotTaken=false;
+  let previousStateRaw=null,previousPreferencesRaw=null,storageSnapshotTaken=false,managerCommitted=false;
   try{
     const backup=JSON.parse(await readRestoreFile(file));
     if(backup.app!=="Starry Hollywood Cards"||!backup.managerData||typeof backup.managerData!=="object"||Array.isArray(backup.managerData)||!backup.state||typeof backup.state!=="object"||Array.isArray(backup.state))
@@ -571,35 +571,42 @@ $("importFile").addEventListener("change",async event=>{
       cardProgress:backup.state.cardProgress&&typeof backup.state.cardProgress==="object"&&!Array.isArray(backup.state.cardProgress)?backup.state.cardProgress:{},
       productGuessCorrect:backup.state.productGuessCorrect&&typeof backup.state.productGuessCorrect==="object"&&!Array.isArray(backup.state.productGuessCorrect)?backup.state.productGuessCorrect:{}
     };
-    const nextPreferences=backup.uiPreferences&&typeof backup.uiPreferences==="object"
-      ?normalizeUiPreferences(backup.uiPreferences):previousPreferences;
+    const hasNewPreferences=backup.uiPreferences&&typeof backup.uiPreferences==="object";
+    const nextPreferences=hasNewPreferences?normalizeUiPreferences(backup.uiPreferences):previousPreferences;
 
-    managerData=nextManagerData;
-    managerWriteStarted=true;
-    if(!await persistManagerData())throw new Error("Không thể ghi kho thẻ vào bộ nhớ iPhone. Dữ liệu cũ sẽ được khôi phục.");
+    // Ghi state nhỏ trước. Nếu IndexedDB thất bại, localStorage sẽ được hoàn tác.
     const serializedState=JSON.stringify(nextState);
     localStorage.setItem(STORAGE_KEY,serializedState);
     if(localStorage.getItem(STORAGE_KEY)!==serializedState)throw new Error("Không xác nhận được dữ liệu bộ sưu tập sau khi ghi.");
-    if(backup.uiPreferences&&typeof backup.uiPreferences==="object"){
-      uiPreferences=nextPreferences;
-      if(!persistUiPreferences())throw new Error("Không thể lưu thiết lập trên iPhone.");
+    if(hasNewPreferences){
+      localStorage.setItem(UI_PREFERENCES_KEY,JSON.stringify(nextPreferences));
+      const savedPreferences=localStorage.getItem(UI_PREFERENCES_KEY);
+      if(savedPreferences!==JSON.stringify(nextPreferences))throw new Error("Không xác nhận được thiết lập sau khi ghi.");
     }
+
+    managerData=nextManagerData;
+    if(!await persistManagerData()){
+      const storageError=managerStorageError;
+      throw new Error("IndexedDB không ghi được kho thẻ"+(storageError?" ("+[storageError.name,storageError.message].filter(Boolean).join(": ")+")":"")+". Dữ liệu cũ đã được giữ lại.");
+    }
+    managerCommitted=true;
     state=nextState;
-    applyUiPreferencesToPage();
-    clearCharacterForm();
-    rebuildCharacters();
+    uiPreferences=nextPreferences;
+    try{
+      applyUiPreferencesToPage();
+      clearCharacterForm();
+      rebuildCharacters();
+    }catch(renderError){console.error("Đã khôi phục dữ liệu nhưng không thể dựng lại giao diện ngay:",renderError);}
     showToast("Đã khôi phục dữ liệu từ bản sao lưu.");
   }catch(error){
-    managerData=previousManagerData;state=previousState;uiPreferences=previousPreferences;
-    if(managerWriteStarted){
-      try{await dbPut("managerData",previousManagerData);}
-      catch(rollbackError){console.error("Không thể hoàn tác IndexedDB:",rollbackError);}
+    if(!managerCommitted){
+      managerData=previousManagerData;state=previousState;uiPreferences=previousPreferences;
+      if(storageSnapshotTaken)try{
+        if(previousStateRaw===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,previousStateRaw);
+        if(previousPreferencesRaw===null)localStorage.removeItem(UI_PREFERENCES_KEY);else localStorage.setItem(UI_PREFERENCES_KEY,previousPreferencesRaw);
+        applyUiPreferencesToPage();
+      }catch(rollbackError){console.error("Không thể hoàn tác localStorage:",rollbackError);}
     }
-    if(storageSnapshotTaken)try{
-      if(previousStateRaw===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,previousStateRaw);
-      if(previousPreferencesRaw===null)localStorage.removeItem(UI_PREFERENCES_KEY);else localStorage.setItem(UI_PREFERENCES_KEY,previousPreferencesRaw);
-      applyUiPreferencesToPage();
-    }catch(rollbackError){console.error("Không thể hoàn tác localStorage:",rollbackError);}
     console.error("Khôi phục bản sao lưu thất bại:",error);
     showToast(error.message||"Không thể đọc hoặc khôi phục tệp sao lưu.");
   }finally{event.target.value="";}
