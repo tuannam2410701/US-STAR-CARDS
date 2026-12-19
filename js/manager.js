@@ -289,13 +289,19 @@ async function convertAllSavedAudioTo128(){
           const previousSize=Math.round(source.length*3/4);
           const nextSize=Math.round(result.dataUrl.length*3/4);
           const updated={...item.card,audioData:result.dataUrl,audioName:(item.card.audioName||"audio").replace(/\.[^.]+$/,"")+".mp3"};
+          let customIndex=-1,previousOverride=managerData.overrides[item.id],hadOverride=Object.prototype.hasOwnProperty.call(managerData.overrides,item.id),previousCustom=null;
           if(item.builtIn)managerData.overrides[item.id]=updated;
           else{
-            const index=managerData.custom.findIndex(card=>card.id===item.id);
-            if(index<0)throw new Error("Không tìm thấy thẻ để lưu.");
-            managerData.custom[index]=updated;
+            customIndex=managerData.custom.findIndex(card=>card.id===item.id);
+            if(customIndex<0)throw new Error("Không tìm thấy thẻ để lưu.");
+            previousCustom=managerData.custom[customIndex];
+            managerData.custom[customIndex]=updated;
           }
-          if(!(await persistManagerData()))throw new Error("Không lưu được dữ liệu mới; audio cũ đã được giữ lại.");
+          if(!(await persistManagerData())){
+            if(item.builtIn){if(hadOverride)managerData.overrides[item.id]=previousOverride;else delete managerData.overrides[item.id];}
+            else if(customIndex>=0)managerData.custom[customIndex]=previousCustom;
+            throw new Error("Không lưu được dữ liệu mới; audio cũ đã được giữ lại.");
+          }
           converted++;
           savedBytes+=Math.max(0,previousSize-nextSize);
         }
