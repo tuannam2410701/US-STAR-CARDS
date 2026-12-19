@@ -20,3 +20,9 @@
 .vinyl-disc{position:relative;isolation:isolate}
 .vinyl-disc:before{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:50px;height:50px;z-index:0}
 .vinyl-disc span{z-index:1}
+
+.song-storage-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;max-width:440px;margin:0 auto 15px;text-align:left}
+.song-storage-stats>div{display:grid;gap:5px;padding:10px 12px;border:1px solid #ffffff18;border-radius:9px;background:#ffffff05;min-width:0}
+.song-storage-stats small{font-size:8px;letter-spacing:.8px;color:var(--muted);line-height:1.5}
+.song-storage-stats strong{font-family:var(--serif);font-size:16px;color:var(--gold);overflow-wrap:anywhere}
+@media(max-width:420px){.song-storage-stats{gap:7px}.song-storage-stats>div{padding:9px}.song-storage-stats small{font-size:7px;letter-spacing:.4px}.song-storage-stats strong{font-size:14px}}
