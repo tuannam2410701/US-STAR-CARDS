@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="css/suggestions.css" />
   <link rel="stylesheet" href="css/leaderboard.css" />
   <link rel="stylesheet" href="css/collection-tools.css" />
-  <link rel="stylesheet" href="css/song-game.css" />
+  <link rel="stylesheet" href="css/song-game.css?v=song-storage-1" />
   <link rel="stylesheet" href="css/super-memory.css?v=memory-match-2" />
 </head>
 <body>
@@ -266,6 +266,7 @@
             <h3>Nghe và đoán bài hát</h3>
             <p class="song-quiz-hint" id="songQuizHint">Thêm bài hát vào thư viện để bắt đầu thử thách.</p>
             <audio id="songQuizAudio" controls preload="metadata" class="song-audio-player"></audio>
+            <div class="song-storage-stats" aria-live="polite"><div><small>DUNG LƯỢNG BÀI ĐANG PHÁT</small><strong id="songCurrentSize">—</strong></div><div><small>TỔNG DUNG LƯỢNG THƯ VIỆN</small><strong id="songLibrarySize">0 B</strong></div></div>
             <button class="song-next-btn" id="songStartBtn" type="button">✦ Bắt đầu chơi</button>
             <div class="song-answer-area" id="songAnswerArea" hidden>
               <label for="songGuessInput">Tên bài hát bạn đoán là gì?</label>
