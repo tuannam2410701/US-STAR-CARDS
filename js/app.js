@@ -56,25 +56,31 @@ function formatStorageSize(bytes){
   return (value/1024**3).toLocaleString("vi-VN",{minimumFractionDigits:3,maximumFractionDigits:3})+" GB";
 }
 async function updateStorageUsage(){
-  const usedText=$("storageUsageText"),freeText=$("storageFreeText"),usedBar=$("storageUsedSegment"),track=$("storageUsageTrack"),button=$("refreshStorageBtn");
-  if(!usedText||!freeText||!usedBar||!track)return;
+  const usedText=$("storageUsageText"),quotaText=$("storageQuotaText"),freeText=$("storageFreeText"),usedBar=$("storageUsedSegment"),track=$("storageUsageTrack"),note=$("storageUsageNote"),button=$("refreshStorageBtn");
+  if(!usedText||!quotaText||!freeText||!usedBar||!track)return;
   if(button)button.disabled=true;
-  usedText.textContent="";freeText.textContent="";
+  usedText.textContent="Đang kiểm tra…";quotaText.textContent="Đang kiểm tra…";freeText.textContent="Đang kiểm tra…";
+  if(note)note.textContent="Đang lấy số liệu lưu trữ từ trình duyệt…";
+  usedBar.style.width="0%";
   try{
     if(!navigator.storage?.estimate)throw new Error("Trình duyệt không hỗ trợ Storage Estimate API.");
     const estimate=await navigator.storage.estimate();
     if(!Number.isFinite(estimate.quota)||estimate.quota<=0)throw new Error("Không lấy được hạn mức lưu trữ.");
     const usage=Math.max(0,Number(estimate.usage)||0),quota=estimate.quota,free=Math.max(0,quota-usage),percent=Math.min(100,usage/quota*100);
-    usedText.textContent="Đã sử dụng "+formatStorageSize(usage)+" / "+formatStorageSize(quota);
-    freeText.textContent="Còn trống "+formatStorageSize(free);
+    usedText.textContent=formatStorageSize(usage);
+    quotaText.textContent=formatStorageSize(quota);
+    freeText.textContent=formatStorageSize(free);
     usedBar.style.width=percent.toFixed(2)+"%";
-    track.setAttribute("aria-label","Đã sử dụng "+formatStorageSize(usage)+" trên "+formatStorageSize(quota)+", còn trống "+formatStorageSize(free));
+    track.setAttribute("aria-label","Đã sử dụng "+formatStorageSize(usage)+" trên hạn mức trình duyệt "+formatStorageSize(quota)+", còn lại theo hạn mức "+formatStorageSize(free));
+    if(note)note.textContent="Hạn mức và dung lượng đã dùng là số liệu ước tính do trình duyệt báo cáo cho website này, không phải dung lượng trống của toàn bộ thiết bị.";
   }catch(error){
     console.warn("Không thể đọc dung lượng lưu trữ:",error);
-    usedText.textContent="Không thể đọc dung lượng";
-    freeText.textContent="Trình duyệt không hỗ trợ";
+    usedText.textContent="Không khả dụng";
+    quotaText.textContent="Không khả dụng";
+    freeText.textContent="Không khả dụng";
     usedBar.style.width="0%";
-    track.setAttribute("aria-label","Không thể đọc thông tin dung lượng lưu trữ");
+    track.setAttribute("aria-label","Trình duyệt không cung cấp thông tin dung lượng lưu trữ");
+    if(note)note.textContent="Trình duyệt này không cung cấp thông tin hạn mức lưu trữ cho website. Không có số liệu ước đoán thay thế.";
   }finally{if(button)button.disabled=false;}
 }
 applyUiPreferencesToPage();
