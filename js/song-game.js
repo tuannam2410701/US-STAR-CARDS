@@ -8,7 +8,7 @@ let songAnswerRevealed=false;
 let songQuestionCount=0;
 function normalizeSongGameData(value){
   const raw=value&&typeof value==="object"?value:{};
-  return {songs:Array.isArray(raw.songs)?raw.songs.filter(song=>song&&song.id&&song.title&&(song.audioBlob instanceof Blob||typeof song.audioData==="string"&&song.audioData.startsWith("data:audio/"))).map(song=>({
+  return {songs:Array.isArray(raw.songs)?raw.songs.filter(song=>song&&song.id&&song.title&&(song.sourceCardId||song.audioBlob instanceof Blob||typeof song.audioData==="string"&&song.audioData.startsWith("data:audio/"))).map(song=>({
     id:String(song.id),title:String(song.title).slice(0,160),artist:String(song.artist||"").slice(0,100),
     audioBlob:song.audioBlob||null,audioData:typeof song.audioData==="string"?song.audioData:"",sourceCardId:String(song.sourceCardId||""),sourceFileName:String(song.sourceFileName||""),sourceFileSize:Number(song.sourceFileSize)||0,sha256:String(song.sha256||""),correctCount:Math.max(0,Math.min(SONG_MASTERY_TARGET,Number(song.correctCount)||0)),lastAskedDate:/^\d{4}-\d{2}-\d{2}$/.test(String(song.lastAskedDate||""))?String(song.lastAskedDate):""
   })) : []};
@@ -19,8 +19,18 @@ async function calculateAudioSha256(blob){
   const digest=await globalThis.crypto.subtle.digest("SHA-256",await blob.arrayBuffer());
   return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
 }
+function getSongCardSource(song){
+  if(!song?.sourceCardId)return null;
+  return (Array.isArray(characters)?characters:[]).find(card=>String(card?.id)===String(song.sourceCardId)&&typeof card.audioData==="string"&&/^data:audio\\//i.test(card.audioData))||null;
+}
+function getSongAudioData(song){
+  if(song?.sourceCardId){const card=getSongCardSource(song);return card?String(card.audioData):"";}
+  return typeof song?.audioData==="string"?song.audioData:"";
+}
 async function getSongAudioBlob(song){
   if(song.audioBlob instanceof Blob)return song.audioBlob;
+  const linkedData=getSongAudioData(song);
+  if(linkedData.startsWith("data:audio/")){const response=await fetch(linkedData);if(!response.ok)throw new Error("Không đọc được audio gốc của thẻ.");return await response.blob();}
   if(typeof song.audioData==="string"&&song.audioData.startsWith("data:audio/")){
     const response=await fetch(song.audioData);
     if(!response.ok)throw new Error("Không đọc được audio trong thư viện.");
@@ -66,7 +76,7 @@ function getSongAudioSizeBytes(song){
   if(!song)return 0;
   if(song.audioBlob instanceof Blob)return song.audioBlob.size;
   if(Number(song.sourceFileSize)>0)return Number(song.sourceFileSize);
-  const data=String(song.audioData||"");
+  const data=getSongAudioData(song);
   if(!data.startsWith("data:audio/"))return 0;
   const comma=data.indexOf(",");
   if(comma<0)return 0;
@@ -111,7 +121,7 @@ async function chooseSongQuestion(){
   }
   const song=candidates[Math.floor(Math.random()*candidates.length)];
   clearSongQuestionAudio();currentSongQuestionId=song.id;songAnswerRevealed=false;songQuestionCount++;
-  const audio=$("songQuizAudio");currentSongQuestionUrl=song.audioBlob?URL.createObjectURL(song.audioBlob):null;audio.src=song.audioData||currentSongQuestionUrl||"";audio.load();updateSongStorageStats(song);
+  const audio=$("songQuizAudio");currentSongQuestionUrl=song.audioBlob?URL.createObjectURL(song.audioBlob):null;audio.src=getSongAudioData(song)||currentSongQuestionUrl||"";audio.load();updateSongStorageStats(song);
   $("songQuestionNumber").textContent="LƯỢT "+songQuestionCount;
   $("songAnswerArea").hidden=false;$("songRevealPanel").hidden=true;$("songNextBtn").hidden=true;$("songStartBtn").hidden=true;
   $("songGuessInput").value="";$("songCheckBtn").disabled=false;
@@ -192,33 +202,7 @@ function songTitleFromCardAudio(card){
   return title&&title.toLowerCase()!=="audio"?title:(String(card.name||"Bài hát")+" (audio)");
 }
 async function syncSongCards(){
-  const eligible=(Array.isArray(characters)?characters:[]).filter(card=>
-    card&&card.id&&typeof card.audioData==="string"&&/^data:audio\\//i.test(card.audioData)
-  );
-  if(!eligible.length){showToast("Chưa tìm thấy thẻ nào có audio hợp lệ. Hãy thêm audio trong mục Quản lý thẻ.");return;}
-  let added=0,updated=0;
-  for(const card of eligible){
-    const title=songTitleFromCardAudio(card);
-    const existing=songGameData.songs.find(song=>song.sourceCardId===String(card.id));
-    if(existing){
-      if(existing.audioData!==card.audioData||existing.title!==title||existing.artist!==String(card.name||"")){
-        existing.audioData=card.audioData;existing.audioBlob=null;existing.title=title;existing.artist=String(card.name||"");updated++;
-      }
-    }else{
-      songGameData.songs.push({
-        id:"card-audio-"+String(card.id),title,artist:String(card.name||""),
-        audioBlob:null,audioData:card.audioData,sourceCardId:String(card.id),correctCount:0
-      });
-      added++;
-    }
-  }
-  if(!added&&!updated){showToast("Các audio trong thẻ đã được đồng bộ rồi.");return;}
-  if(await saveSongGameData()){
-    renderSongGameLibrary();updateSongStorageStats(currentSongQuestionId?songGameData.songs.find(item=>item.id===currentSongQuestionId):null);
-    $("songStartBtn").disabled=false;$("songStartBtn").textContent="✦ Bắt đầu chơi";
-    showToast("Đã lấy "+added+" audio mới"+(updated?", cập nhật "+updated+" audio":"")+" từ thẻ.");
-    if(!currentSongQuestionId)chooseSongQuestion();
-  }
+  await syncCardAudiosToSongLibrary();
 }
 async function deleteSongFromLibrary(id){
   const song=songGameData.songs.find(item=>item.id===id);if(!song)return;
@@ -231,25 +215,25 @@ async function deleteSongFromLibrary(id){
 
 async function syncCardAudiosToSongLibrary(){
   const cards=Array.isArray(characters)?characters:[];
-  const linked=cards.filter(card=>card.audioData&&!String(card.audioData).startsWith("youtube:"));
-  const byCardId=new Map(songGameData.songs.filter(song=>song.sourceCardId).map(song=>[song.sourceCardId,song]));
+  const linked=cards.filter(card=>card&&card.id&&typeof card.audioData==="string"&&/^data:audio\//i.test(card.audioData));
+  const byCardId=new Map(songGameData.songs.filter(song=>song.sourceCardId).map(song=>[String(song.sourceCardId),song]));
   const validIds=new Set(linked.map(card=>String(card.id)));
-  songGameData.songs=songGameData.songs.filter(song=>!song.sourceCardId||validIds.has(song.sourceCardId));
+  // Remove stale card references, but preserve imported standalone audio files.
+  songGameData.songs=songGameData.songs.filter(song=>!song.sourceCardId||validIds.has(String(song.sourceCardId)));
   for(const card of linked){
-    const id=String(card.id),existing=byCardId.get(id);
-    const audioData=String(card.audioData);
-    const filename=String(card.audioName||"").replace(/\.[^.]+$/,"").trim();
+    const id=String(card.id),filename=String(card.audioName||"").replace(/\.[^.]+$/,"").trim();
     const title=filename||String(card.name||"Bài hát");
+    const existing=byCardId.get(id);
     if(existing){
-      existing.audioData=audioData;existing.audioBlob=null;existing.title=title;existing.artist=String(card.name||"");
+      existing.sourceCardId=id;existing.audioBlob=null;existing.audioData="";
+      existing.title=title;existing.artist=String(card.name||"");
     }else{
-      songGameData.songs.push({id:"card-audio-"+id,sourceCardId:id,title,artist:String(card.name||""),audioBlob:null,audioData,correctCount:0});
+      songGameData.songs.push({id:"card-audio-"+id,sourceCardId:id,title,artist:String(card.name||""),audioBlob:null,audioData:"",sourceFileName:"",sourceFileSize:0,sha256:"",correctCount:0,lastAskedDate:""});
     }
   }
   await ensureSongAudioHashes();
   await saveSongGameData();
 }
-
 async function initSongGame(){
   try{songGameData=normalizeSongGameData(await dbGet(SONG_GAME_DB_KEY));}
   catch(error){console.warn("Không đọc được dữ liệu game âm nhạc:",error);songGameData={songs:[]};}
