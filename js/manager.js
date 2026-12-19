@@ -279,7 +279,9 @@ async function convertAllSavedAudioTo128(){
           if(blob.size>10*1024*1024)throw new Error("File lớn hơn giới hạn xử lý 10 MB; giữ nguyên file này.");
           const extension=(item.card.audioName||"audio.mp3").split(".").pop().toLowerCase();
           const mime=blob.type||"audio/mpeg";
-          const file=new File([blob],(item.card.audioName||("audio."+extension)),{type:mime});
+          const sourceIsMp3=/^data:audio\/mpeg/i.test(source)||mime==="audio/mpeg";
+          const inputName=sourceIsMp3?(item.card.audioName||"audio").replace(/\.[^.]+$/,"")+".mp3":(item.card.audioName||("audio."+extension));
+          const file=new File([blob],inputName,{type:mime});
           result=await normalizeAudioTo128(file);
           cache.set(source,result);
         }
