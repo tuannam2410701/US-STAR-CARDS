@@ -81,12 +81,6 @@ async function chooseSongQuestion(){
     return;
   }
   const song=candidates[Math.floor(Math.random()*candidates.length)];
-  song.lastAskedDate=today;
-  if(!await saveSongGameData()){
-    song.lastAskedDate="";
-    setSongQuizMessage("Không thể lưu lượt chơi hôm nay. Hãy kiểm tra bộ nhớ trình duyệt rồi thử lại.");
-    return;
-  }
   clearSongQuestionAudio();currentSongQuestionId=song.id;songAnswerRevealed=false;songQuestionCount++;
   const audio=$("songQuizAudio");currentSongQuestionUrl=song.audioBlob?URL.createObjectURL(song.audioBlob):null;audio.src=song.audioData||currentSongQuestionUrl||"";audio.load();
   $("songQuestionNumber").textContent="LƯỢT "+songQuestionCount;
@@ -110,6 +104,8 @@ async function confirmSongAnswer(isCorrect){
   const song=songGameData.songs.find(item=>item.id===currentSongQuestionId);if(!song)return;
   songAnswerRevealed=false;
   $("songCorrectBtn").disabled=true;$("songWrongBtn").disabled=true;
+  // Count the daily attempt only after the player confirms their result.
+  song.lastAskedDate=getSongGameLocalDateKey();
   if(isCorrect){
     song.correctCount=Math.min(SONG_MASTERY_TARGET,song.correctCount+1);
     const mastered=song.correctCount>=SONG_MASTERY_TARGET;
