@@ -200,7 +200,6 @@ function floatTo16BitPCM(channel){
 }
 async function normalizeAudioTo128(file){
   if(!file)throw new Error("Hãy chọn một tệp âm thanh.");
-  if(file.size>10*1024*1024)throw new Error("File âm thanh lớn hơn 10 MB. Hãy chọn file nhẹ hơn.");
   const sourceBuffer=await file.arrayBuffer();
   if(/\.mp3$/i.test(file.name||"")&&mp3IsFixed128(sourceBuffer)){
     return {dataUrl:await fileToAudioDataUrl(file,"audio/mpeg"),converted:false};
@@ -234,7 +233,6 @@ async function normalizeAudioTo128(file){
     }
     const tail=encoder.flush();if(tail.length)chunks.push(tail);
     const blob=new Blob(chunks,{type:"audio/mpeg"});
-    if(blob.size>10*1024*1024)throw new Error("Sau khi chuyển đổi, file MP3 vẫn lớn hơn 10 MB. Hãy chọn đoạn âm thanh ngắn hơn.");
     const convertedFile=new File([blob],(file.name||"audio").replace(/\.[^.]+$/,"")+".mp3",{type:"audio/mpeg"});
     return {dataUrl:await fileToAudioDataUrl(convertedFile,"audio/mpeg"),converted:true};
   }finally{
@@ -276,7 +274,6 @@ async function convertAllSavedAudioTo128(){
           const response=await fetch(source);
           if(!response.ok)throw new Error("Không đọc được dữ liệu audio.");
           const blob=await response.blob();
-          if(blob.size>10*1024*1024)throw new Error("File lớn hơn giới hạn xử lý 10 MB; giữ nguyên file này.");
           const extension=(item.card.audioName||"audio.mp3").split(".").pop().toLowerCase();
           const mime=blob.type||"audio/mpeg";
           const sourceIsMp3=/^data:audio\/mpeg/i.test(source)||mime==="audio/mpeg";
@@ -316,7 +313,7 @@ async function convertAllSavedAudioTo128(){
       await new Promise(resolve=>setTimeout(resolve,0));
     }
     rebuildCharacters();
-    const summary="Hoàn tất: "+converted+" file đã chuyển sang MP3 128 kbps; "+already128+" file đã đúng chuẩn; "+failed+" file lỗi hoặc quá lớn; "+skippedUnsupported+" nguồn không phải tệp audio đã được bỏ qua. Dung lượng ước tính tiết kiệm: "+(savedBytes/1024/1024).toFixed(2)+" MB.";
+    const summary="Hoàn tất: "+converted+" file đã chuyển sang MP3 128 kbps; "+already128+" file đã đúng chuẩn; "+failed+" file không thể chuyển đổi hoặc lưu; "+skippedUnsupported+" nguồn không phải tệp audio đã được bỏ qua. Dung lượng ước tính tiết kiệm: "+(savedBytes/1024/1024).toFixed(2)+" MB.";
     status.textContent=summary+(errors.length?" Chi tiết: "+errors.slice(0,5).join(" | ")+(errors.length>5?" …":""):"");
     showToast("Đã hoàn tất chuyển đổi audio cũ.");
   }finally{
