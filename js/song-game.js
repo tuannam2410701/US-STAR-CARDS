@@ -72,7 +72,7 @@ function getSongAudioSizeBytes(song){
   if(comma<0)return 0;
   const header=data.slice(0,comma),payload=data.slice(comma+1);
   if(/;base64/i.test(header)){
-    const clean=payload.replace(/\\s/g,"");
+    const clean=payload.replace(/\s/g,"");
     const padding=clean.endsWith("==")?2:clean.endsWith("=")?1:0;
     return Math.max(0,Math.floor(clean.length*3/4)-padding);
   }
