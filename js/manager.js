@@ -523,12 +523,23 @@ $("exportBtn").addEventListener("click",()=>{
   const backup={app:"Starry Hollywood Cards",version:5,createdAt:new Date().toISOString(),managerData,state,uiPreferences};
   downloadBackupFile(backup,"starry-hollywood-backup-"+new Date().toISOString().slice(0,10)+".json","Đã tạo bản sao lưu JSON V5 (có dữ liệu âm thanh).");
 });
+async function readRestoreFile(file){
+  if(typeof file.text==="function")return file.text();
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(String(reader.result||""));
+    reader.onerror=()=>reject(reader.error||new Error("Không đọc được tệp trên thiết bị này."));
+    reader.readAsText(file,"UTF-8");
+  });
+}
 $("importBtn").addEventListener("click",()=>$("importFile").click());
 $("importFile").addEventListener("change",async event=>{
   const file=event.target.files?.[0];if(!file)return;
+  const previousManagerData=managerData,previousState=state,previousPreferences=uiPreferences;
+  let previousStateRaw=null,previousPreferencesRaw=null,managerWriteStarted=false,storageSnapshotTaken=false;
   try{
-    const backup=JSON.parse(await file.text());
-    if(backup.app!=="Starry Hollywood Cards"||!backup.managerData||typeof backup.managerData!=="object"||!backup.state||typeof backup.state!=="object"||Array.isArray(backup.state))
+    const backup=JSON.parse(await readRestoreFile(file));
+    if(backup.app!=="Starry Hollywood Cards"||!backup.managerData||typeof backup.managerData!=="object"||Array.isArray(backup.managerData)||!backup.state||typeof backup.state!=="object"||Array.isArray(backup.state))
       throw new Error("Tệp không đúng định dạng sao lưu của game.");
     const report=summarizeBackupForRestore(backup);
     const created=backup.createdAt?new Date(backup.createdAt).toLocaleString():"Không rõ";
@@ -538,26 +549,58 @@ $("importFile").addEventListener("change",async event=>{
       "\nThẻ sở hữu khác nhau: "+report.unique+"\nTổng bản sao: "+report.copies+
       "\nID thẻ trùng: "+report.duplicateIds+"\nThẻ tự thêm trùng thông tin: "+report.duplicateEntries+
       "\nMục sở hữu không khớp danh mục trong tệp: "+report.staleOwned+
-      "\n\nKhôi phục sẽ thay thế dữ liệu hiện tại. Bạn chỉ nên tiếp tục khi đây là đúng tệp sao lưu.";
+      "\n\nKhôi phục sẽ thay thế dữ liệu hiện tại. Dữ liệu cũ được giữ lại nếu ghi dữ liệu mới thất bại.";
     if(!confirm(summary))return;
     if(report.duplicateIds||report.duplicateEntries||report.staleOwned){
       const warning="CẢNH BÁO KIỂM TRA\n"+
         (report.duplicateIds?"• Có "+report.duplicateIds+" ID thẻ bị trùng.\n":"")+
         (report.duplicateEntries?"• Có "+report.duplicateEntries+" thẻ tự thêm trùng thông tin.\n":"")+
         (report.staleOwned?"• Có "+report.staleOwned+" mục sở hữu không khớp danh mục.\n":"")+
-        "\nTiếp tục có thể tạo dữ liệu lặp hoặc mục sở hữu bị bỏ qua. Bạn vẫn muốn khôi phục?";
+        "\nBạn vẫn muốn tiếp tục khôi phục?";
       if(!confirm(warning))return;
     }
-    const previous=JSON.parse(JSON.stringify(managerData));managerData=normalizeManagerData(backup.managerData);
-    if(await persistManagerData()){
-      const rawOwned=backup.state.owned&&typeof backup.state.owned==="object"&&!Array.isArray(backup.state.owned)?backup.state.owned:{};
-      state={owned:rawOwned,favorites:Array.isArray(backup.state.favorites)?backup.state.favorites:[],cardProgress:backup.state.cardProgress&&typeof backup.state.cardProgress==="object"&&!Array.isArray(backup.state.cardProgress)?backup.state.cardProgress:{}};
-      saveState();
-      if(backup.uiPreferences&&typeof backup.uiPreferences==="object"){
-        uiPreferences=normalizeUiPreferences(backup.uiPreferences);persistUiPreferences();applyUiPreferencesToPage();
-      }
-      clearCharacterForm();rebuildCharacters();showToast("Đã khôi phục dữ liệu từ bản sao lưu.");
-    }else managerData=normalizeManagerData(previous);
-  }catch(error){showToast(error.message||"Không thể đọc tệp sao lưu.");}
-  finally{event.target.value="";}
+
+    previousStateRaw=localStorage.getItem(STORAGE_KEY);
+    previousPreferencesRaw=localStorage.getItem(UI_PREFERENCES_KEY);
+    storageSnapshotTaken=true;
+    const nextManagerData=normalizeManagerData(backup.managerData);
+    const rawOwned=backup.state.owned&&typeof backup.state.owned==="object"&&!Array.isArray(backup.state.owned)?backup.state.owned:{};
+    const nextState={
+      owned:rawOwned,
+      favorites:Array.isArray(backup.state.favorites)?backup.state.favorites:[],
+      cardProgress:backup.state.cardProgress&&typeof backup.state.cardProgress==="object"&&!Array.isArray(backup.state.cardProgress)?backup.state.cardProgress:{},
+      productGuessCorrect:backup.state.productGuessCorrect&&typeof backup.state.productGuessCorrect==="object"&&!Array.isArray(backup.state.productGuessCorrect)?backup.state.productGuessCorrect:{}
+    };
+    const nextPreferences=backup.uiPreferences&&typeof backup.uiPreferences==="object"
+      ?normalizeUiPreferences(backup.uiPreferences):previousPreferences;
+
+    managerData=nextManagerData;
+    managerWriteStarted=true;
+    if(!await persistManagerData())throw new Error("Không thể ghi kho thẻ vào bộ nhớ iPhone. Dữ liệu cũ sẽ được khôi phục.");
+    const serializedState=JSON.stringify(nextState);
+    localStorage.setItem(STORAGE_KEY,serializedState);
+    if(localStorage.getItem(STORAGE_KEY)!==serializedState)throw new Error("Không xác nhận được dữ liệu bộ sưu tập sau khi ghi.");
+    if(backup.uiPreferences&&typeof backup.uiPreferences==="object"){
+      uiPreferences=nextPreferences;
+      if(!persistUiPreferences())throw new Error("Không thể lưu thiết lập trên iPhone.");
+    }
+    state=nextState;
+    applyUiPreferencesToPage();
+    clearCharacterForm();
+    rebuildCharacters();
+    showToast("Đã khôi phục dữ liệu từ bản sao lưu.");
+  }catch(error){
+    managerData=previousManagerData;state=previousState;uiPreferences=previousPreferences;
+    if(managerWriteStarted){
+      try{await dbPut("managerData",previousManagerData);}
+      catch(rollbackError){console.error("Không thể hoàn tác IndexedDB:",rollbackError);}
+    }
+    if(storageSnapshotTaken)try{
+      if(previousStateRaw===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,previousStateRaw);
+      if(previousPreferencesRaw===null)localStorage.removeItem(UI_PREFERENCES_KEY);else localStorage.setItem(UI_PREFERENCES_KEY,previousPreferencesRaw);
+      applyUiPreferencesToPage();
+    }catch(rollbackError){console.error("Không thể hoàn tác localStorage:",rollbackError);}
+    console.error("Khôi phục bản sao lưu thất bại:",error);
+    showToast(error.message||"Không thể đọc hoặc khôi phục tệp sao lưu.");
+  }finally{event.target.value="";}
 });
