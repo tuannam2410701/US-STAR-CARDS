@@ -79,6 +79,7 @@ function chooseSongQuestion(){
   $("songQuestionNumber").textContent="LƯỢT "+songQuestionCount;
   $("songAnswerArea").hidden=false;$("songRevealPanel").hidden=true;$("songNextBtn").hidden=true;$("songStartBtn").hidden=true;
   $("songGuessInput").value="";$("songCheckBtn").disabled=false;
+  $("songCorrectBtn").disabled=false;$("songWrongBtn").disabled=false;
   $("songFeedback").textContent="";
   setSongQuizMessage("Nghe đoạn nhạc và nhập tên bài hát bạn nhận ra.");
   $("songGuessInput").focus();
@@ -106,8 +107,8 @@ async function confirmSongAnswer(isCorrect){
     $("songSelfCheckHint").textContent="Đã ghi nhận xác nhận Sai.";
   }
   await saveSongGameData();renderSongGameLibrary();if(typeof updateStats==="function")updateStats();
-  $("songCorrectBtn").disabled=false;$("songWrongBtn").disabled=false;
-  $("songCorrectBtn").disabled=true;$("songWrongBtn").disabled=true;
+  // Keep both self-check buttons disabled after one confirmation.
+  // chooseSongQuestion() re-enables them for the next question.
   $("songNextBtn").hidden=false;$("songNextBtn").textContent="Bài tiếp theo →";
 }
 function setSongImportMode(mode){
