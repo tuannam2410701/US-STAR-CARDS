@@ -62,6 +62,35 @@ function clearSongQuestionAudio(){
   const audio=$("songQuizAudio");if(audio){audio.pause();audio.removeAttribute("src");audio.load();}
   if(currentSongQuestionUrl){URL.revokeObjectURL(currentSongQuestionUrl);currentSongQuestionUrl=null;}
 }
+function getSongAudioSizeBytes(song){
+  if(!song)return 0;
+  if(song.audioBlob instanceof Blob)return song.audioBlob.size;
+  if(Number(song.sourceFileSize)>0)return Number(song.sourceFileSize);
+  const data=String(song.audioData||"");
+  if(!data.startsWith("data:audio/"))return 0;
+  const comma=data.indexOf(",");
+  if(comma<0)return 0;
+  const header=data.slice(0,comma),payload=data.slice(comma+1);
+  if(/;base64/i.test(header)){
+    const clean=payload.replace(/\\s/g,"");
+    const padding=clean.endsWith("==")?2:clean.endsWith("=")?1:0;
+    return Math.max(0,Math.floor(clean.length*3/4)-padding);
+  }
+  try{return new TextEncoder().encode(decodeURIComponent(payload)).length;}
+  catch{return 0;}
+}
+function formatSongBytes(bytes){
+  const value=Math.max(0,Number(bytes)||0);
+  if(value<1024)return Math.round(value)+" B";
+  if(value<1024*1024)return (value/1024).toFixed(1)+" KB";
+  if(value<1024*1024*1024)return (value/(1024*1024)).toFixed(2)+" MB";
+  return (value/(1024*1024*1024)).toFixed(2)+" GB";
+}
+function updateSongStorageStats(song=null){
+  const current=$("songCurrentSize"),total=$("songLibrarySize");
+  if(current)current.textContent=song?formatSongBytes(getSongAudioSizeBytes(song)):"—";
+  if(total)total.textContent=formatSongBytes(songGameData.songs.reduce((sum,item)=>sum+getSongAudioSizeBytes(item),0));
+}
 function setSongQuizMessage(message){$("songQuizHint").textContent=message;}
 function getSongGameLocalDateKey(date=new Date()){
   const year=date.getFullYear(),month=String(date.getMonth()+1).padStart(2,"0"),day=String(date.getDate()).padStart(2,"0");
@@ -72,7 +101,7 @@ async function chooseSongQuestion(){
   const today=getSongGameLocalDateKey();
   const candidates=unfinished.filter(song=>song.lastAskedDate!==today);
   if(!candidates.length){
-    clearSongQuestionAudio();currentSongQuestionId=null;
+    clearSongQuestionAudio();currentSongQuestionId=null;updateSongStorageStats(null);
     $("songAnswerArea").hidden=true;$("songRevealPanel").hidden=true;$("songStartBtn").hidden=false;$("songNextBtn").hidden=true;
     $("songStartBtn").disabled=false;
     $("songStartBtn").textContent=unfinished.length?"✦ Hôm nay đã hết câu hỏi":"✦ Đã thành thạo tất cả";
@@ -82,7 +111,7 @@ async function chooseSongQuestion(){
   }
   const song=candidates[Math.floor(Math.random()*candidates.length)];
   clearSongQuestionAudio();currentSongQuestionId=song.id;songAnswerRevealed=false;songQuestionCount++;
-  const audio=$("songQuizAudio");currentSongQuestionUrl=song.audioBlob?URL.createObjectURL(song.audioBlob):null;audio.src=song.audioData||currentSongQuestionUrl||"";audio.load();
+  const audio=$("songQuizAudio");currentSongQuestionUrl=song.audioBlob?URL.createObjectURL(song.audioBlob):null;audio.src=song.audioData||currentSongQuestionUrl||"";audio.load();updateSongStorageStats(song);
   $("songQuestionNumber").textContent="LƯỢT "+songQuestionCount;
   $("songAnswerArea").hidden=false;$("songRevealPanel").hidden=true;$("songNextBtn").hidden=true;$("songStartBtn").hidden=true;
   $("songGuessInput").value="";$("songCheckBtn").disabled=false;
@@ -146,7 +175,7 @@ async function importSongFiles(fileList){
       added++;
     }
     if(added&&await saveSongGameData()){
-      renderSongGameLibrary();
+      renderSongGameLibrary();updateSongStorageStats(currentSongQuestionId?songGameData.songs.find(item=>item.id===currentSongQuestionId):null);
       $("songStartBtn").disabled=false;$("songStartBtn").textContent="✦ Bắt đầu chơi";
       showToast("Đã thêm "+added+" file nhạc"+(skipped?", bỏ qua "+skipped+" file có nội dung trùng":"")+".");
       if(!currentSongQuestionId)chooseSongQuestion();
@@ -185,7 +214,7 @@ async function syncSongCards(){
   }
   if(!added&&!updated){showToast("Các audio trong thẻ đã được đồng bộ rồi.");return;}
   if(await saveSongGameData()){
-    renderSongGameLibrary();
+    renderSongGameLibrary();updateSongStorageStats(currentSongQuestionId?songGameData.songs.find(item=>item.id===currentSongQuestionId):null);
     $("songStartBtn").disabled=false;$("songStartBtn").textContent="✦ Bắt đầu chơi";
     showToast("Đã lấy "+added+" audio mới"+(updated?", cập nhật "+updated+" audio":"")+" từ thẻ.");
     if(!currentSongQuestionId)chooseSongQuestion();
@@ -196,7 +225,7 @@ async function deleteSongFromLibrary(id){
   if(!confirm('Xóa bài hát "'+song.title.replace(/"/g,'\"')+'" và tiến độ thành thạo của bài này?'))return;
   if(currentSongQuestionId===id){clearSongQuestionAudio();currentSongQuestionId=null;$("songAnswerArea").hidden=true;$("songRevealPanel").hidden=true;$("songNextBtn").hidden=true;$("songStartBtn").hidden=false;}
   const previous=songGameData.songs;songGameData.songs=previous.filter(item=>item.id!==id);
-  if(await saveSongGameData()){renderSongGameLibrary();if(!currentSongQuestionId){$("songStartBtn").disabled=false;$("songStartBtn").textContent="✦ Bắt đầu chơi";setSongQuizMessage("Bài hát đã được xóa khỏi thư viện.");}}
+  if(await saveSongGameData()){renderSongLibraryPlaceholder();renderSongGameLibrary();updateSongStorageStats(currentSongQuestionId?songGameData.songs.find(item=>item.id===currentSongQuestionId):null);if(!currentSongQuestionId){$("songStartBtn").disabled=false;$("songStartBtn").textContent="✦ Bắt đầu chơi";setSongQuizMessage("Bài hát đã được xóa khỏi thư viện.");}}
   else songGameData.songs=previous;
 }
 
@@ -225,7 +254,7 @@ async function initSongGame(){
   try{songGameData=normalizeSongGameData(await dbGet(SONG_GAME_DB_KEY));}
   catch(error){console.warn("Không đọc được dữ liệu game âm nhạc:",error);songGameData={songs:[]};}
   await syncCardAudiosToSongLibrary();
-  renderSongGameLibrary();
+  renderSongGameLibrary();updateSongStorageStats(null);
   if(typeof updateStats==="function")updateStats();
   $("songModeCardsBtn")?.addEventListener("click",()=>setSongImportMode("cards"));
   $("songModeAllBtn")?.addEventListener("click",()=>setSongImportMode("cards-and-files"));
