@@ -536,7 +536,7 @@ $("importBtn").addEventListener("click",()=>$("importFile").click());
 $("importFile").addEventListener("change",async event=>{
   const file=event.target.files?.[0];if(!file)return;
   const previousManagerData=managerData,previousState=state,previousPreferences=uiPreferences;
-  let previousStateRaw=null,previousPreferencesRaw=null,managerWriteStarted=false;
+  let previousStateRaw=null,previousPreferencesRaw=null,managerWriteStarted=false,storageSnapshotTaken=false;
   try{
     const backup=JSON.parse(await readRestoreFile(file));
     if(backup.app!=="Starry Hollywood Cards"||!backup.managerData||typeof backup.managerData!=="object"||Array.isArray(backup.managerData)||!backup.state||typeof backup.state!=="object"||Array.isArray(backup.state))
@@ -562,6 +562,7 @@ $("importFile").addEventListener("change",async event=>{
 
     previousStateRaw=localStorage.getItem(STORAGE_KEY);
     previousPreferencesRaw=localStorage.getItem(UI_PREFERENCES_KEY);
+    storageSnapshotTaken=true;
     const nextManagerData=normalizeManagerData(backup.managerData);
     const rawOwned=backup.state.owned&&typeof backup.state.owned==="object"&&!Array.isArray(backup.state.owned)?backup.state.owned:{};
     const nextState={
@@ -594,7 +595,7 @@ $("importFile").addEventListener("change",async event=>{
       try{await dbPut("managerData",previousManagerData);}
       catch(rollbackError){console.error("Không thể hoàn tác IndexedDB:",rollbackError);}
     }
-    try{
+    if(storageSnapshotTaken)try{
       if(previousStateRaw===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,previousStateRaw);
       if(previousPreferencesRaw===null)localStorage.removeItem(UI_PREFERENCES_KEY);else localStorage.setItem(UI_PREFERENCES_KEY,previousPreferencesRaw);
       applyUiPreferencesToPage();
