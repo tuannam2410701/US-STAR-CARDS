@@ -86,11 +86,13 @@
 @media(prefers-reduced-motion:reduce){.character-card.rarity-ssr-plus,.character-card.rarity-ssr-plus .rarity-overlay:before,.character-card.rarity-ssr-plus .rarity-overlay:after,.stage.opening-rarity-ssr-plus:before,.stage.opening-rarity-ssr-plus:after,.stage.opening-rarity-ssr-plus .card-back,.stage.opening-rarity-ssr-plus .back-seal{animation:none!important}}
 
 
-/* Browser storage usage panel */
+/* Browser storage usage panel — same structure and sizing on desktop and mobile */
 .storage-usage-card{grid-column:1/-1;max-width:none}
-.storage-usage-summary{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:10px 0 13px;flex-wrap:wrap}
-.storage-usage-summary strong{font-size:clamp(15px,2vw,19px);font-weight:600;color:var(--text)}
-.storage-usage-summary span{font-size:12px;color:var(--muted)}
+.storage-usage-summary{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:10px 0 13px}
+.storage-usage-row{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:38px;padding:8px 0;border-bottom:1px solid #ffffff12}
+.storage-usage-row:last-child{border-bottom:0}
+.storage-usage-row>span{font-size:12px;color:var(--muted)}
+.storage-usage-row>strong{font-size:clamp(13px,1.5vw,16px);font-weight:600;color:var(--text);text-align:right;font-variant-numeric:tabular-nums}
 .storage-usage-track{display:flex;width:100%;height:22px;overflow:hidden;border-radius:7px;background:#ffffff12;border:1px solid #ffffff16}
 .storage-used-segment{display:block;width:0;height:100%;background:linear-gradient(90deg,#e7c58c,#c18aff);border-right:2px solid #ffffff70;transition:width .45s ease}
 .storage-usage-legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:11px}
@@ -100,4 +102,3 @@
 .storage-usage-note{margin:12px 0 0;color:var(--muted);font-size:10px;line-height:1.6}
 .storage-refresh-btn{margin-top:13px;min-height:35px;padding:8px 12px;font-size:10px}
 .storage-refresh-btn:disabled{opacity:.55;cursor:wait}
-@media(max-width:600px){.storage-usage-summary{align-items:flex-start;flex-direction:column;gap:4px}.storage-usage-track{height:19px}}
