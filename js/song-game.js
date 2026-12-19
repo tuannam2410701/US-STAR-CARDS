@@ -99,7 +99,7 @@ function formatSongBytes(bytes){
 function updateSongStorageStats(song=null){
   const current=$("songCurrentSize"),total=$("songLibrarySize");
   if(current)current.textContent=song?formatSongBytes(getSongAudioSizeBytes(song)):"—";
-  if(total)total.textContent=formatSongBytes(songGameData.songs.reduce((sum,item)=>sum+getSongAudioSizeBytes(item),0));
+  if(total)total.textContent=formatSongBytes(songGameData.songs.filter(item=>!item.sourceCardId).reduce((sum,item)=>sum+getSongAudioSizeBytes(item),0));
 }
 function setSongQuizMessage(message){$("songQuizHint").textContent=message;}
 function getSongGameLocalDateKey(date=new Date()){
