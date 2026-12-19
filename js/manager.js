@@ -134,10 +134,29 @@ async function usePastedPhoto(file){
 }
 function fileToAudioDataUrl(file){
   return new Promise((resolve,reject)=>{
-    if(!file||!file.type.startsWith("audio/")){reject(new Error("Hãy chọn một tệp âm thanh hợp lệ."));return;}
+    if(!file){reject(new Error("Hãy chọn một tệp âm thanh."));return;}
     if(file.size>10*1024*1024){reject(new Error("File âm thanh lớn hơn 10 MB. Hãy chọn file nhẹ hơn."));return;}
-    const reader=new FileReader();reader.onerror=()=>reject(new Error("Không đọc được file âm thanh."));
-    reader.onload=()=>resolve(String(reader.result));reader.readAsDataURL(file);
+    const extension=String(file.name||"").split(".").pop().toLowerCase();
+    const mimeByExtension={
+      mp3:"audio/mpeg",m4a:"audio/mp4",mp4:"audio/mp4",aac:"audio/aac",
+      wav:"audio/wav",wave:"audio/wav",flac:"audio/flac",ogg:"audio/ogg",
+      oga:"audio/ogg",opus:"audio/ogg",aif:"audio/aiff",aiff:"audio/aiff",
+      caf:"audio/x-caf",wma:"audio/x-ms-wma"
+    };
+    const inferredMime=mimeByExtension[extension]||"";
+    const suppliedMime=String(file.type||"").toLowerCase();
+    if(!suppliedMime.startsWith("audio/")&&!inferredMime){
+      reject(new Error("Tệp này không được nhận diện là âm thanh. Hãy chọn MP3, M4A, AAC, WAV hoặc định dạng âm thanh phổ biến."));
+      return;
+    }
+    const mime=suppliedMime.startsWith("audio/")?suppliedMime:inferredMime;
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error("Không đọc được file âm thanh."));
+    reader.onload=()=>{
+      const dataUrl=String(reader.result||"");
+      resolve(dataUrl.replace(/^data:[^;,]*/, "data:"+mime));
+    };
+    reader.readAsDataURL(file);
   });
 }
 function stopAudioPreview(){const audio=$("audioPreview");if(audio){audio.pause();audio.currentTime=0;}}
