@@ -225,7 +225,7 @@ async function deleteSongFromLibrary(id){
   if(!confirm('Xóa bài hát "'+song.title.replace(/"/g,'\"')+'" và tiến độ thành thạo của bài này?'))return;
   if(currentSongQuestionId===id){clearSongQuestionAudio();currentSongQuestionId=null;$("songAnswerArea").hidden=true;$("songRevealPanel").hidden=true;$("songNextBtn").hidden=true;$("songStartBtn").hidden=false;}
   const previous=songGameData.songs;songGameData.songs=previous.filter(item=>item.id!==id);
-  if(await saveSongGameData()){renderSongLibraryPlaceholder();renderSongGameLibrary();updateSongStorageStats(currentSongQuestionId?songGameData.songs.find(item=>item.id===currentSongQuestionId):null);if(!currentSongQuestionId){$("songStartBtn").disabled=false;$("songStartBtn").textContent="✦ Bắt đầu chơi";setSongQuizMessage("Bài hát đã được xóa khỏi thư viện.");}}
+  if(await saveSongGameData()){renderSongGameLibrary();updateSongStorageStats(currentSongQuestionId?songGameData.songs.find(item=>item.id===currentSongQuestionId):null);if(!currentSongQuestionId){$("songStartBtn").disabled=false;$("songStartBtn").textContent="✦ Bắt đầu chơi";setSongQuizMessage("Bài hát đã được xóa khỏi thư viện.");}}
   else songGameData.songs=previous;
 }
 
