@@ -10,7 +10,7 @@ function normalizeSongGameData(value){
   const raw=value&&typeof value==="object"?value:{};
   return {songs:Array.isArray(raw.songs)?raw.songs.filter(song=>song&&song.id&&song.title&&(song.audioBlob instanceof Blob||typeof song.audioData==="string"&&song.audioData.startsWith("data:audio/"))).map(song=>({
     id:String(song.id),title:String(song.title).slice(0,160),artist:String(song.artist||"").slice(0,100),
-    audioBlob:song.audioBlob||null,audioData:typeof song.audioData==="string"?song.audioData:"",sourceCardId:String(song.sourceCardId||""),sourceFileName:String(song.sourceFileName||""),sourceFileSize:Number(song.sourceFileSize)||0,sha256:String(song.sha256||""),correctCount:Math.max(0,Math.min(SONG_MASTERY_TARGET,Number(song.correctCount)||0))
+    audioBlob:song.audioBlob||null,audioData:typeof song.audioData==="string"?song.audioData:"",sourceCardId:String(song.sourceCardId||""),sourceFileName:String(song.sourceFileName||""),sourceFileSize:Number(song.sourceFileSize)||0,sha256:String(song.sha256||""),correctCount:Math.max(0,Math.min(SONG_MASTERY_TARGET,Number(song.correctCount)||0)),lastAskedDate:/^\\d{4}-\\d{2}-\\d{2}$/.test(String(song.lastAskedDate||""))?String(song.lastAskedDate):""
   })) : []};
 }
 async function calculateAudioSha256(blob){
@@ -63,17 +63,30 @@ function clearSongQuestionAudio(){
   if(currentSongQuestionUrl){URL.revokeObjectURL(currentSongQuestionUrl);currentSongQuestionUrl=null;}
 }
 function setSongQuizMessage(message){$("songQuizHint").textContent=message;}
-function chooseSongQuestion(){
-  const candidates=songGameData.songs.filter(song=>song.correctCount<SONG_MASTERY_TARGET);
+function getSongGameLocalDateKey(date=new Date()){
+  const year=date.getFullYear(),month=String(date.getMonth()+1).padStart(2,"0"),day=String(date.getDate()).padStart(2,"0");
+  return year+"-"+month+"-"+day;
+}
+async function chooseSongQuestion(){
+  const unfinished=songGameData.songs.filter(song=>song.correctCount<SONG_MASTERY_TARGET);
+  const today=getSongGameLocalDateKey();
+  const candidates=unfinished.filter(song=>song.lastAskedDate!==today);
   if(!candidates.length){
     clearSongQuestionAudio();currentSongQuestionId=null;
     $("songAnswerArea").hidden=true;$("songRevealPanel").hidden=true;$("songStartBtn").hidden=false;$("songNextBtn").hidden=true;
-    $("songStartBtn").disabled=true;$("songStartBtn").textContent=songGameData.songs.length?"✦ Đã thành thạo tất cả":"✦ Thêm bài hát để bắt đầu";
-    $("songQuestionNumber").textContent="HOÀN THÀNH";setSongQuizMessage(songGameData.songs.length?"Tuyệt vời! Bạn đã thành thạo tất cả bài hát trong thư viện.":"Thêm bài hát vào thư viện để bắt đầu thử thách.");
+    $("songStartBtn").disabled=true;
+    $("songStartBtn").textContent=unfinished.length?"✦ Hôm nay đã hết câu hỏi":"✦ Đã thành thạo tất cả";
+    $("songQuestionNumber").textContent=unfinished.length?"HẸN NGÀY MAI":"HOÀN THÀNH";
+    setSongQuizMessage(unfinished.length?"Bạn đã làm hết các câu hỏi có thể chơi hôm nay. Hãy quay lại vào ngày mai để tiếp tục.":"Tuyệt vời! Bạn đã thành thạo tất cả bài hát trong thư viện.");
     return;
   }
-  let pool=candidates.filter(song=>song.id!==currentSongQuestionId);if(!pool.length)pool=candidates;
-  const song=pool[Math.floor(Math.random()*pool.length)];
+  const song=candidates[Math.floor(Math.random()*candidates.length)];
+  song.lastAskedDate=today;
+  if(!await saveSongGameData()){
+    song.lastAskedDate="";
+    setSongQuizMessage("Không thể lưu lượt chơi hôm nay. Hãy kiểm tra bộ nhớ trình duyệt rồi thử lại.");
+    return;
+  }
   clearSongQuestionAudio();currentSongQuestionId=song.id;songAnswerRevealed=false;songQuestionCount++;
   const audio=$("songQuizAudio");currentSongQuestionUrl=song.audioBlob?URL.createObjectURL(song.audioBlob):null;audio.src=song.audioData||currentSongQuestionUrl||"";audio.load();
   $("songQuestionNumber").textContent="LƯỢT "+songQuestionCount;
