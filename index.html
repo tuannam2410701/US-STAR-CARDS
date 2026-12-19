@@ -204,7 +204,7 @@
             <label>Giới tính<select id="fieldGender"><option value="female">Nữ</option><option value="male">Nam</option><option value="other">Khác / nhóm</option></select></label>
             <label>Lĩnh vực *<input id="fieldStyle" maxlength="60" placeholder="Ví dụ: Ca sĩ, Rapper, Diễn viên…" required /></label>
             <label>Cấp thẻ<select id="fieldRarity" aria-label="Cấp thẻ"></select></label><label class="wide-field">Ảnh đại diện của thẻ <span class="optional-label" id="imageRequiredLabel">(bắt buộc khi thêm)</span><input id="fieldPhoto" type="file" accept="image/*" /><small>Bạn có thể chọn tệp ảnh hoặc dán ảnh đã sao chép (Ctrl + V) ngay trong biểu mẫu. Ảnh chỉ lưu trên thiết bị này.</small></label>
-            <label class="wide-field">Âm thanh của ca sĩ <span class="optional-label">(không bắt buộc)</span><input id="fieldAudio" type="file" accept="audio/*" /><small>Chọn tệp MP3/WAV để thêm nhạc cho thẻ.</small></label>
+            <label class="wide-field">Âm thanh của ca sĩ <span class="optional-label">(không bắt buộc)</span><input id="fieldAudio" type="file" /><small>Chọn tệp âm thanh từ ứng dụng Tệp. Hỗ trợ MP3, M4A, AAC, WAV, FLAC, OGG và các định dạng âm thanh phổ biến.</small></label>
           </div>
           <div class="photo-preview-wrap"><div class="photo-preview" id="photoPreview"><span>Ảnh xem trước</span></div><p id="photoStatus">Chưa chọn ảnh.</p></div>
           <div class="audio-preview-wrap" id="audioPreviewWrap" hidden><div class="audio-preview-heading"><strong id="audioStatus">Âm thanh</strong><button class="outline-btn compact-btn" id="removeAudioBtn" type="button">Xóa âm thanh</button></div><audio id="audioPreview" controls preload="metadata"></audio></div>
