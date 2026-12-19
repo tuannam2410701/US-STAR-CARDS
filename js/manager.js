@@ -132,10 +132,9 @@ async function usePastedPhoto(file){
     return false;
   }
 }
-function fileToAudioDataUrl(file){
+function fileToAudioDataUrl(file,mimeOverride=""){
   return new Promise((resolve,reject)=>{
     if(!file){reject(new Error("Hãy chọn một tệp âm thanh."));return;}
-    if(file.size>10*1024*1024){reject(new Error("File âm thanh lớn hơn 10 MB. Hãy chọn file nhẹ hơn."));return;}
     const extension=String(file.name||"").split(".").pop().toLowerCase();
     const mimeByExtension={
       mp3:"audio/mpeg",m4a:"audio/mp4",mp4:"audio/mp4",aac:"audio/aac",
@@ -145,19 +144,102 @@ function fileToAudioDataUrl(file){
     };
     const inferredMime=mimeByExtension[extension]||"";
     const suppliedMime=String(file.type||"").toLowerCase();
-    if(!suppliedMime.startsWith("audio/")&&!inferredMime){
-      reject(new Error("Tệp này không được nhận diện là âm thanh. Hãy chọn MP3, M4A, AAC, WAV hoặc định dạng âm thanh phổ biến."));
+    if(!suppliedMime.startsWith("audio/")&&!inferredMime&&!mimeOverride){
+      reject(new Error("Tệp này không được nhận diện là âm thanh. Hãy chọn một định dạng âm thanh phổ biến."));
       return;
     }
-    const mime=suppliedMime.startsWith("audio/")?suppliedMime:inferredMime;
+    const mime=mimeOverride||(suppliedMime.startsWith("audio/")?suppliedMime:inferredMime);
     const reader=new FileReader();
     reader.onerror=()=>reject(new Error("Không đọc được file âm thanh."));
-    reader.onload=()=>{
-      const dataUrl=String(reader.result||"");
-      resolve(dataUrl.replace(/^data:[^;,]*/, "data:"+mime));
-    };
+    reader.onload=()=>resolve(String(reader.result||"").replace(/^data:[^;,]*/, "data:"+mime));
     reader.readAsDataURL(file);
   });
+}
+function mp3IsFixed128(arrayBuffer){
+  const bytes=new Uint8Array(arrayBuffer);let offset=0;
+  if(bytes.length>=10&&String.fromCharCode(...bytes.subarray(0,3))==="ID3"){
+    offset=10+((bytes[6]&127)<<21)+((bytes[7]&127)<<14)+((bytes[8]&127)<<7)+(bytes[9]&127);
+  }
+  const mpeg1Layer3=[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320];
+  const mpeg2Layer3=[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160];
+  let pos=-1,version=0,sampleRate=0,frameLength=0,count=0;
+  for(let i=offset;i+4<bytes.length&&i<offset+65536;i++){
+    const h=(bytes[i]*0x1000000)+(bytes[i+1]<<16)+(bytes[i+2]<<8)+bytes[i+3];
+    if((h>>>21)!==0x7ff)continue;
+    const v=(h>>>19)&3,layer=(h>>>17)&3,bitIndex=(h>>>12)&15,sampleIndex=(h>>>10)&3;
+    if(v===1||layer!==1||bitIndex===0||bitIndex===15||sampleIndex===3)continue;
+    const rates=v===3?mpeg1Layer3:mpeg2Layer3,bitrate=rates[bitIndex];
+    const sampleRates=v===3?[44100,48000,32000]:v===2?[22050,24000,16000]:[11025,12000,8000];
+    sampleRate=sampleRates[sampleIndex];version=v;
+    frameLength=Math.floor((v===3?144:72)*bitrate*1000/sampleRate)+((h>>>9)&1);
+    pos=i;break;
+  }
+  if(pos<0||!frameLength)return false;
+  let cursor=pos;
+  while(cursor+4<=bytes.length&&count<16){
+    const h=(bytes[cursor]*0x1000000)+(bytes[cursor+1]<<16)+(bytes[cursor+2]<<8)+bytes[cursor+3];
+    if((h>>>21)!==0x7ff)return false;
+    const v=(h>>>19)&3,layer=(h>>>17)&3,bi=(h>>>12)&15,si=(h>>>10)&3;
+    if(v!==version||layer!==1||si===3||bi===0||bi===15)return false;
+    const bitrate=(v===3?mpeg1Layer3:mpeg2Layer3)[bi];
+    if(bitrate!==128)return false;
+    const sr=(v===3?[44100,48000,32000]:v===2?[22050,24000,16000]:[11025,12000,8000])[si];
+    const length=Math.floor((v===3?144:72)*bitrate*1000/sr)+((h>>>9)&1);
+    if(!length)return false;
+    count++;cursor+=length;
+  }
+  return count>=3;
+}
+function floatTo16BitPCM(channel){
+  const output=new Int16Array(channel.length);
+  for(let i=0;i<channel.length;i++){
+    const sample=Math.max(-1,Math.min(1,channel[i]));
+    output[i]=sample<0?sample*32768:sample*32767;
+  }
+  return output;
+}
+async function normalizeAudioTo128(file){
+  if(!file)throw new Error("Hãy chọn một tệp âm thanh.");
+  if(file.size>10*1024*1024)throw new Error("File âm thanh lớn hơn 10 MB. Hãy chọn file nhẹ hơn.");
+  const sourceBuffer=await file.arrayBuffer();
+  if(/\.mp3$/i.test(file.name||"")&&mp3IsFixed128(sourceBuffer)){
+    return {dataUrl:await fileToAudioDataUrl(file,"audio/mpeg"),converted:false};
+  }
+  if(!window.lamejs?.Mp3Encoder)throw new Error("Không tải được bộ chuyển đổi MP3. Hãy tải lại trang và thử lại.");
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  const OfflineContextClass=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  if(!AudioContextClass||!OfflineContextClass)throw new Error("Trình duyệt này chưa hỗ trợ chuyển đổi âm thanh. Hãy thử Safari phiên bản mới.");
+  let audioContext;
+  try{
+    audioContext=new AudioContextClass();
+    const decoded=await audioContext.decodeAudioData(sourceBuffer.slice(0));
+    const channels=Math.min(2,decoded.numberOfChannels||1),targetRate=44100;
+    const offline=new OfflineContextClass(channels,Math.ceil(decoded.duration*targetRate),targetRate);
+    const source=offline.createBufferSource();source.buffer=decoded;source.connect(offline.destination);source.start(0);
+    const pcmBuffer=await offline.startRendering();
+    const left=floatTo16BitPCM(pcmBuffer.getChannelData(0));
+    const right=channels>1?floatTo16BitPCM(pcmBuffer.getChannelData(1)):left;
+    const encoder=new window.lamejs.Mp3Encoder(channels,targetRate,128);
+    const chunks=[];
+    const blockSize=1152;
+    for(let offset=0;offset<left.length;offset+=blockSize){
+      const l=left.subarray(offset,Math.min(offset+blockSize,left.length));
+      const r=channels>1?right.subarray(offset,Math.min(offset+blockSize,right.length)):l;
+      const encoded=encoder.encodeBuffer(l,r);
+      if(encoded.length)chunks.push(encoded);
+      if((offset/blockSize)%120===0){
+        $("audioStatus").textContent="Đang chuyển đổi sang MP3 128 kbps… "+Math.min(99,Math.round(offset/left.length*100))+"%";
+        await new Promise(resolve=>setTimeout(resolve,0));
+      }
+    }
+    const tail=encoder.flush();if(tail.length)chunks.push(tail);
+    const blob=new Blob(chunks,{type:"audio/mpeg"});
+    if(blob.size>10*1024*1024)throw new Error("Sau khi chuyển đổi, file MP3 vẫn lớn hơn 10 MB. Hãy chọn đoạn âm thanh ngắn hơn.");
+    const convertedFile=new File([blob],(file.name||"audio").replace(/\.[^.]+$/,"")+".mp3",{type:"audio/mpeg"});
+    return {dataUrl:await fileToAudioDataUrl(convertedFile,"audio/mpeg"),converted:true};
+  }finally{
+    if(audioContext)await audioContext.close().catch(()=>{});
+  }
 }
 function stopAudioPreview(){const audio=$("audioPreview");if(audio){audio.pause();audio.currentTime=0;}}
 
@@ -268,11 +350,13 @@ $("fieldPhotoYear").addEventListener("input",()=>{
 });
 $("fieldAudio").addEventListener("change",async event=>{
   const file=event.target.files?.[0];if(!file)return;
-  $("audioStatus").textContent="Đang xử lý âm thanh…";
+  $("audioStatus").textContent="Đang phân tích bitrate âm thanh…";
   try{
-    pendingAudioData=await fileToAudioDataUrl(file);audioRemoved=false;
+    const result=await normalizeAudioTo128(file);
+    pendingAudioData=result.dataUrl;audioRemoved=false;
     $("audioPreview").hidden=false;
-    $("audioPreview").src=pendingAudioData;$("audioPreviewWrap").hidden=false;$("audioStatus").textContent="Âm thanh mới: "+file.name;
+    $("audioPreview").src=pendingAudioData;$("audioPreviewWrap").hidden=false;
+    $("audioStatus").textContent=result.converted?"Đã chuyển thành MP3 128 kbps: "+file.name:"Đã xác nhận MP3 128 kbps: "+file.name;
   }catch(error){pendingAudioData=null;event.target.value="";$("audioStatus").textContent=error.message;showToast(error.message);}
 });
 $("removeAudioBtn").addEventListener("click",()=>{
