@@ -69,6 +69,7 @@ function dbMediaDelete(key){
   }));
 }
 let managerStorageError=null;
+const managerMediaCache=new Map();
 function getManagerMediaLocations(data){
   const locations=[];
   (Array.isArray(data?.custom)?data.custom:[]).forEach(card=>{if(card&&typeof card==="object")locations.push({bucket:"custom",id:String(card.id||""),card});});
@@ -76,6 +77,9 @@ function getManagerMediaLocations(data){
   return locations;
 }
 async function persistManagerDataValue(value){
+  const previous=await dbGet("managerData").catch(()=>null);
+  const previousManifest=Array.isArray(previous?.__mediaManifest)?previous.__mediaManifest:[];
+  const previousByToken=new Map(previousManifest.map(item=>[item.bucket+":"+item.id+":"+item.field,item]));
   const manifest=[],mediaValues=[];
   const generation="m"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
   const next={...value,custom:(Array.isArray(value.custom)?value.custom:[]).map(card=>({...card})),overrides:Object.fromEntries(Object.entries(value.overrides||{}).map(([id,card])=>[id,{...card}]))};
@@ -86,13 +90,19 @@ async function persistManagerDataValue(value){
     for(const field of ["photo","photoFallback","audioData"]){
       const media=source[field];
       if(typeof media!=="string"||!media)continue;
-      const key=generation+":"+target.bucket+":"+encodeURIComponent(target.id)+":"+field;
+      const token=target.bucket+":"+target.id+":"+field;
+      const previousItem=previousByToken.get(token);
+      const cached=managerMediaCache.get(token);
+      let key;
+      if(previousItem?.key&&cached?.key===previousItem.key&&cached.value===media)key=previousItem.key;
+      else{
+        key=generation+":"+target.bucket+":"+encodeURIComponent(target.id)+":"+field;
+        mediaValues.push({key,value:media,token});
+      }
       manifest.push({bucket:target.bucket,id:target.id,field,key});
-      mediaValues.push({key,value:media});
       delete target[field];
     }
   }
-  const previous=await dbGet("managerData").catch(()=>null);
   try{
     // Mỗi ảnh/audio là một giao dịch nhỏ riêng; không đưa cả kho hàng trăm MB vào một lần put.
     for(const item of mediaValues)await dbMediaPut(item.key,item.value);
@@ -104,12 +114,19 @@ async function persistManagerDataValue(value){
     throw error;
   }
   managerStorageError=null;
+  const nextCache=new Map();
+  for(const item of manifest){
+    const token=item.bucket+":"+item.id+":"+item.field;
+    const source=sourceLocations.find(location=>location.bucket===item.bucket&&location.id===item.id)?.card;
+    if(source&&typeof source[item.field]==="string")nextCache.set(token,{key:item.key,value:source[item.field]});
+  }
+  managerMediaCache.clear();
+  for(const [token,item] of nextCache)managerMediaCache.set(token,item);
   // Chỉ dọn thế hệ cũ sau khi bản ghi managerData mới đã được commit.
-  if(Array.isArray(previous?.__mediaManifest)){
-    for(const item of previous.__mediaManifest){
-      if(item?.key&&!manifest.some(nextItem=>nextItem.key===item.key)){
-        try{await dbMediaDelete(item.key);}catch(cleanupError){console.warn("Không dọn được media cũ:",cleanupError);}
-      }
+  const retainedKeys=new Set(manifest.map(item=>item.key));
+  for(const item of previousManifest){
+    if(item?.key&&!retainedKeys.has(item.key)){
+      try{await dbMediaDelete(item.key);}catch(cleanupError){console.warn("Không dọn được media cũ:",cleanupError);}
     }
   }
   return true;
@@ -133,7 +150,7 @@ function normalizeManagerData(saved){
   }]));
   const collectionPresets=Array.isArray(raw.collectionPresets)?raw.collectionPresets.filter(item=>item&&typeof item==="object"&&String(item.name||"").trim()&&item.settings&&typeof item.settings==="object").slice(0,50).map(item=>({
     id:String(item.id||""),name:String(item.name).trim().slice(0,60),settings:item.settings
-  })):[]};
+  })):[];
   return {
     raritySchemaVersion:RARITY_SCHEMA_VERSION,
     custom:Array.isArray(raw.custom)?raw.custom.map(normalizeManagedCard):[],
@@ -158,6 +175,7 @@ async function readManagerData(){
           ?(Array.isArray(raw.custom)?raw.custom.find(entry=>String(entry?.id||"")===item.id):null)
           :(raw.overrides&&typeof raw.overrides==="object"?raw.overrides[item.id]:null);
         if(card&&typeof card==="object")card[item.field]=value;
+        managerMediaCache.set(item.bucket+":"+item.id+":"+item.field,{key:item.key,value});
       }
     }
     const migrated=normalizeManagerData(raw);
