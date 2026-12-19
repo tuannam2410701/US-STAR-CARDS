@@ -18,7 +18,7 @@ function openDatabase(){
       if(!database.objectStoreNames.contains(DB_STORE))database.createObjectStore(DB_STORE);
       if(!database.objectStoreNames.contains("cardMedia"))database.createObjectStore("cardMedia");
     };
-    request.onsuccess=()=>{const database=request.result;database.onversionchange=()=>database.close();resolve(database);};
+    request.onsuccess=()=>{const database=request.result;database.onversionchange=()=>{database.close();dbPromise=null;};resolve(database);};
     request.onerror=()=>reject(request.error||new Error("Không mở được cơ sở dữ liệu"));
     request.onblocked=()=>reject(new Error("Cơ sở dữ liệu đang được mở ở tab khác. Hãy đóng các tab US-STAR-CARDS rồi thử lại."));
   });
