@@ -183,3 +183,8 @@
 
 /* Product field must preserve the exact capitalization entered by the user. */
 #fieldRole{text-transform:none;text-transform:none;}
+
+/* Batch conversion of previously saved audio files */
+.audio-conversion-status{margin:10px 0 14px;padding:11px 13px;border:1px solid #e7c58c35;border-radius:9px;background:#e7c58c08;color:var(--muted);font-size:10px;line-height:1.65;overflow-wrap:anywhere}
+#convertSavedAudioBtn:disabled{opacity:.6;cursor:wait}
+@media(max-width:650px){#convertSavedAudioBtn{width:100%;white-space:normal}}
