@@ -4,20 +4,17 @@
   if(!("serviceWorker" in navigator))return;
   if(location.protocol!=="https:"&&location.hostname!=="localhost"&&location.hostname!=="127.0.0.1")return;
 
-  let registrationRef=null,acceptedUpdate=false,reloading=false,banner=null,updateButton=null,updateTitle=null,updateMessage=null,updateActions=null,activationTimer=null;
+  let registrationRef=null,acceptedUpdate=false,reloading=false,updateResultSuccess=false,banner=null,updateButton=null,updateTitle=null,updateMessage=null,updateActions=null,skipButton=null,activationTimer=null;
   function hideBanner(){if(banner)banner.hidden=true;}
   function showUpdateResult(success,detail){
     if(activationTimer){window.clearTimeout(activationTimer);activationTimer=null;}
     acceptedUpdate=false;
+    updateResultSuccess=success;
     if(updateTitle)updateTitle.textContent=success?"Cập nhật thành công ✓":"Cập nhật không thành công";
-    if(updateMessage)updateMessage.textContent=success?"Phiên bản mới đã được kích hoạt. Trang sẽ tự tải lại.":(detail||"Vui lòng thử lại sau.");
-    if(updateActions)updateActions.hidden=true;
+    if(updateMessage)updateMessage.textContent=success?"Phiên bản mới đã được kích hoạt. Nhấn “Bỏ qua” để tải lại trang và sử dụng phiên bản mới.":(detail||"Vui lòng thử lại sau.");
+    if(updateButton)updateButton.hidden=true;
+    if(skipButton){skipButton.hidden=false;skipButton.textContent="Bỏ qua";}
     if(banner)banner.hidden=false;
-    window.setTimeout(()=>{
-      hideBanner();if(updateActions)updateActions.hidden=false;
-      if(updateButton){updateButton.disabled=false;updateButton.textContent="Cập nhật ngay";}
-      if(success&&!reloading){reloading=true;location.reload();}
-    },success?1400:2600);
   }
   function showUpdateBanner(){
     if(!document.body)return;
