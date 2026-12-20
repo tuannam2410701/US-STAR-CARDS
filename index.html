@@ -300,6 +300,15 @@
             <div class="song-library-list" id="songLibraryList"><div class="song-library-empty">Chưa có bài hát nào. Hãy thêm tệp âm thanh đầu tiên.</div></div>
           </aside>
         </div>
+        <section class="song-listen-only-card" id="songListenOnlyCard" aria-label="Những bài hát không có trong thẻ">
+          <div class="song-library-heading"><div><p class="eyebrow left-eyebrow">YOUR PERSONAL PLAYLIST</p><h3>Những bài hát <em>không có trong thẻ</em></h3></div><span id="songListenOnlyCount">0</span></div>
+          <p class="song-listen-only-intro">Thêm những bài hát riêng để nghe bất cứ lúc nào. Danh sách này độc lập với thẻ nghệ sĩ và không ảnh hưởng đến tiến trình Đoán bài hát.</p>
+          <input id="songListenOnlyFiles" type="file" accept="audio/*" multiple hidden>
+          <button type="button" class="song-save-btn song-file-pick-btn" id="songListenOnlyChooseBtn">＋ Thêm bài hát từ thiết bị</button>
+          <audio id="songListenOnlyPlayer" class="song-audio-player" controls preload="metadata"></audio>
+          <p class="song-listen-only-now" id="songListenOnlyNow" aria-live="polite">Chọn một bài hát trong danh sách để nghe.</p>
+          <div class="song-library-list song-listen-only-list" id="songListenOnlyList"><div class="song-library-empty">Chưa có bài hát nào trong danh sách nghe riêng.</div></div>
+        </section>
         <section class="song-mastery-rules">
           <h3>Quy tắc thành thạo</h3>
           <p>Mỗi bài hát cần được bạn xác nhận <strong>Đúng 5 lần</strong>. Chọn Sai không cộng tiến độ. Khi đủ 5/5, bài hát được đánh dấu Đã thành thạo và không xuất hiện trong lượt đoán thông thường nữa.</p>
