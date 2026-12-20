@@ -65,7 +65,11 @@ function refreshAutoPhotoYear(){
     activePhotoYearArtistKey="";
   }
   field.readOnly=toggle.checked&&!editingId;
-  if(toggle.checked&&hasArtistName&&!editingId)field.value=getNextPhotoYearForArtist(artistName);
+  if(toggle.checked&&hasArtistName&&!editingId){
+    field.value=getNextPhotoYearForArtist(artistName);
+    // On mobile, auto-filling the photo year immediately marks this new card as Special.
+    if(isPhotoYearMobileMode())$("fieldRarity").value="SSR";
+  }
 }
 $("photoYearAuto").checked=readPhotoYearAutoPreference();
 $("photoYearAutoRow").hidden=true;
