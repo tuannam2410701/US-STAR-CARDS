@@ -597,7 +597,7 @@ $("importFile").addEventListener("change",async event=>{
       clearCharacterForm();
       rebuildCharacters();
     }catch(renderError){console.error("Đã khôi phục dữ liệu nhưng không thể dựng lại giao diện ngay:",renderError);}
-    showToast("Đã khôi phục dữ liệu từ bản sao lưu.");
+    showRestoreResult("Cập nhật thành công",true);
   }catch(error){
     if(!managerCommitted){
       managerData=previousManagerData;state=previousState;uiPreferences=previousPreferences;
@@ -608,6 +608,6 @@ $("importFile").addEventListener("change",async event=>{
       }catch(rollbackError){console.error("Không thể hoàn tác localStorage:",rollbackError);}
     }
     console.error("Khôi phục bản sao lưu thất bại:",error);
-    showToast(error.message||"Không thể đọc hoặc khôi phục tệp sao lưu.");
+    showRestoreResult("Cập nhật không thành công: "+(error.message||"Không thể đọc hoặc khôi phục tệp sao lưu."),false);
   }finally{event.target.value="";}
 });
