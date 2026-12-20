@@ -8,6 +8,7 @@ function buildPreview(photo,label){
   const img=document.createElement("img");img.src=photo;img.alt=label||"Ảnh xem trước";img.onerror=()=>{preview.innerHTML="";const span=document.createElement("span");span.textContent="Không tải được ảnh xem trước";preview.appendChild(span);};preview.appendChild(img);
 }
 function clearCharacterForm(){
+  activePhotoYearArtistKey="";
   $("characterForm").reset();$("characterId").value="";$("photoYearAuto").checked=readPhotoYearAutoPreference();$("photoYearAutoRow").hidden=true;$("fieldPhotoYear").readOnly=$("photoYearAuto").checked;$("fieldPhotoYear").value="";$("fieldStyle").value="";$("fieldRarity").value="R";editingId=null;pendingPhotoData=null;cachedEditPhoto=null;pendingAudioData=null;audioRemoved=false;
   for(const fieldId of ["fieldName","fieldMovie","fieldRole"]){
     const config=AUTOCOMPLETE_CONFIG[fieldId];if(config){closeAutocomplete(fieldId);const note=$(config.noteId);note.textContent="";note.classList.remove("has-match");}
