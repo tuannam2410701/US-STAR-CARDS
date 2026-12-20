@@ -192,8 +192,8 @@
 .photo-year-field{display:flex;flex-direction:column;gap:7px;min-width:0;font-size:11px;color:#d4d5df}
 .photo-year-field>input{width:100%;min-width:0;background:#0e101b;border:1px solid #ffffff20;border-radius:8px;color:var(--text);padding:10px 11px;font:inherit;font-size:12px;outline:none}
 .photo-year-field>input[readonly]{border-color:#a7d9bd66;color:#a7d9bd;cursor:default}
-.photo-year-auto-row{display:flex;flex-direction:column;gap:5px}
-.photo-year-switch{display:flex;align-items:center;gap:9px;cursor:pointer;color:#d4d5df;font-size:11px}
+.photo-year-auto-row{display:flex!important;flex-direction:column;gap:7px;margin-top:3px;padding:8px 9px;border:1px solid #a7d9bd35;border-radius:8px;background:#a7d9bd08}
+.photo-year-switch{display:flex!important;flex-direction:row!important;align-items:center;gap:9px;cursor:pointer;color:#d4d5df;font-size:11px}
 .photo-year-switch input{position:absolute;opacity:0;width:1px;height:1px}
 .photo-year-switch-track{position:relative;width:34px;height:19px;border-radius:20px;background:#424454;border:1px solid #ffffff30;transition:.18s;flex:none}
 .photo-year-switch-track:after{content:"";position:absolute;width:13px;height:13px;left:2px;top:2px;border-radius:50%;background:#ddd;transition:.18s}
