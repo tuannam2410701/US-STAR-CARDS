@@ -13,3 +13,5 @@
 
 /* The author display:flex rule must not override the HTML hidden attribute. */
 .app-update-banner[hidden]{display:none!important}
+
+.app-update-actions[hidden]{display:none!important}
