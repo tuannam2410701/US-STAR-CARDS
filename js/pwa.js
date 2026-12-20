@@ -4,8 +4,21 @@
   if(!("serviceWorker" in navigator))return;
   if(location.protocol!=="https:"&&location.hostname!=="localhost"&&location.hostname!=="127.0.0.1")return;
 
-  let registrationRef=null,acceptedUpdate=false,reloading=false,banner=null,updateButton=null;
+  let registrationRef=null,acceptedUpdate=false,reloading=false,banner=null,updateButton=null,updateTitle=null,updateMessage=null,updateActions=null,activationTimer=null;
   function hideBanner(){if(banner)banner.hidden=true;}
+  function showUpdateResult(success,detail){
+    if(activationTimer){window.clearTimeout(activationTimer);activationTimer=null;}
+    acceptedUpdate=false;
+    if(updateTitle)updateTitle.textContent=success?"Cập nhật thành công ✓":"Cập nhật không thành công";
+    if(updateMessage)updateMessage.textContent=success?"Phiên bản mới đã được kích hoạt. Trang sẽ tự tải lại.":(detail||"Vui lòng thử lại sau.");
+    if(updateActions)updateActions.hidden=true;
+    if(banner)banner.hidden=false;
+    window.setTimeout(()=>{
+      hideBanner();if(updateActions)updateActions.hidden=false;
+      if(updateButton){updateButton.disabled=false;updateButton.textContent="Cập nhật ngay";}
+      if(success&&!reloading){reloading=true;location.reload();}
+    },success?1400:2600);
+  }
   function showUpdateBanner(){
     if(!document.body)return;
     if(!banner){
@@ -16,29 +29,35 @@
       banner.setAttribute("aria-labelledby","appUpdateTitle");
       banner.setAttribute("aria-describedby","appUpdateMessage");
       const copy=document.createElement("div");copy.className="app-update-copy";
-      const title=document.createElement("p");title.className="app-update-title";title.id="appUpdateTitle";title.textContent="Có bản cập nhật mới! ✨";
-      const message=document.createElement("p");message.className="app-update-message";message.id="appUpdateMessage";
+      const title=document.createElement("p");title.className="app-update-title";title.id="appUpdateTitle";title.textContent="Có bản cập nhật mới! ✨";updateTitle=title;
+      const message=document.createElement("p");message.className="app-update-message";message.id="appUpdateMessage";updateMessage=message;
       message.textContent="US STAR CARDS cần tải phiên bản mới để đọc đúng ảnh và audio đã khôi phục. Dữ liệu bộ sưu tập hiện tại sẽ không bị xóa.";
       copy.append(title,message);
-      const actions=document.createElement("div");actions.className="app-update-actions";
+      const actions=document.createElement("div");actions.className="app-update-actions";updateActions=actions;
       updateButton=document.createElement("button");updateButton.type="button";updateButton.className="app-update-button app-update-button-primary";updateButton.textContent="Cập nhật ngay";
       updateButton.addEventListener("click",async()=>{
-        if(!registrationRef)return;
+        if(!registrationRef||acceptedUpdate)return;
         acceptedUpdate=true;updateButton.disabled=true;updateButton.textContent="Đang cập nhật…";
+        updateTitle.textContent="Đang cập nhật…";
+        updateMessage.textContent="Đang cài đặt phiên bản mới. Vui lòng đợi trong giây lát.";
         try{
           await registrationRef.update();
           const waiting=registrationRef.waiting;
-          if(waiting){waiting.postMessage({type:"SKIP_WAITING"});return;}
-          if(registrationRef.active&&registrationRef.active.state==="activated"){
-            acceptedUpdate=false;updateButton.disabled=false;updateButton.textContent="Đã là phiên bản mới nhất";return;
-          }
-        }catch(error){console.warn("Không thể cài bản cập nhật:",error);}
-        acceptedUpdate=false;updateButton.disabled=false;updateButton.textContent="Thử kiểm tra lại";
+          if(!waiting)throw new Error("Không tìm thấy phiên bản mới đang chờ kích hoạt.");
+          activationTimer=window.setTimeout(()=>{if(!reloading)showUpdateResult(false,"Không nhận được xác nhận kích hoạt từ trình duyệt.");},15000);
+          waiting.postMessage({type:"SKIP_WAITING"});
+        }catch(error){
+          console.warn("Không thể cài bản cập nhật:",error);
+          showUpdateResult(false,error&&error.message?error.message:"Không thể cài đặt phiên bản mới.");
+        }
       });
       const later=document.createElement("button");later.type="button";later.className="app-update-button app-update-button-secondary";later.textContent="Để sau";later.addEventListener("click",hideBanner);
       actions.append(updateButton,later);banner.append(copy,actions);document.body.appendChild(banner);
     }
-    banner.hidden=false;updateButton.disabled=false;updateButton.textContent="Cập nhật ngay";
+    banner.hidden=false;if(updateActions)updateActions.hidden=false;
+    if(updateTitle)updateTitle.textContent="Có bản cập nhật mới! ✨";
+    if(updateMessage)updateMessage.textContent="US STAR CARDS cần tải phiên bản mới để đọc đúng ảnh và audio đã khôi phục. Dữ liệu bộ sưu tập hiện tại sẽ không bị xóa.";
+    updateButton.disabled=false;updateButton.textContent="Cập nhật ngay";
   }
   function checkWaiting(registration){
     // Không phụ thuộc navigator.serviceWorker.controller: Safari đôi khi chưa gán
@@ -53,11 +72,7 @@
   }
 
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
-    if(acceptedUpdate&&!reloading){
-      reloading=true;
-      hideBanner();
-      location.reload();
-    }
+    if(acceptedUpdate&&!reloading)showUpdateResult(true);
   });
 
   navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"none"})
