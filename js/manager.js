@@ -8,7 +8,7 @@ function buildPreview(photo,label){
   const img=document.createElement("img");img.src=photo;img.alt=label||"Ảnh xem trước";img.onerror=()=>{preview.innerHTML="";const span=document.createElement("span");span.textContent="Không tải được ảnh xem trước";preview.appendChild(span);};preview.appendChild(img);
 }
 function clearCharacterForm(){
-  $("characterForm").reset();$("characterId").value="";$("photoYearAuto").checked=false;$("photoYearAutoRow").hidden=false;$("fieldPhotoYear").readOnly=false;$("fieldPhotoYear").value="";$("fieldStyle").value="";$("fieldRarity").value="R";editingId=null;pendingPhotoData=null;cachedEditPhoto=null;pendingAudioData=null;audioRemoved=false;
+  $("characterForm").reset();$("characterId").value="";$("photoYearAuto").checked=readPhotoYearAutoPreference();$("photoYearAutoRow").hidden=true;$("fieldPhotoYear").readOnly=$("photoYearAuto").checked;$("fieldPhotoYear").value="";$("fieldStyle").value="";$("fieldRarity").value="R";editingId=null;pendingPhotoData=null;cachedEditPhoto=null;pendingAudioData=null;audioRemoved=false;
   for(const fieldId of ["fieldName","fieldMovie","fieldRole"]){
     const config=AUTOCOMPLETE_CONFIG[fieldId];if(config){closeAutocomplete(fieldId);const note=$(config.noteId);note.textContent="";note.classList.remove("has-match");}
   }
@@ -21,17 +21,31 @@ function getNextPhotoYearForArtist(artistName){
   const years=(Array.isArray(characters)?characters:[]).filter(card=>normalizedSearchKey(card.name)===key).map(card=>Number(card.photoYear)).filter(year=>Number.isInteger(year)&&year>=1000&&year<=9998);
   return String(years.length?Math.max(...years)+1:new Date().getFullYear());
 }
-function refreshAutoPhotoYear(){
-  const toggle=$("photoYearAuto"),field=$("fieldPhotoYear");
-  if(!toggle||!field)return;
-  field.readOnly=toggle.checked;
-  if(toggle.checked)field.value=getNextPhotoYearForArtist($("fieldName").value);
+const PHOTO_YEAR_AUTO_PREFERENCE_KEY="starry-hollywood-photo-year-auto";
+function readPhotoYearAutoPreference(){
+  try{return localStorage.getItem(PHOTO_YEAR_AUTO_PREFERENCE_KEY)==="true";}catch(error){return false;}
 }
-$("photoYearAuto").addEventListener("change",refreshAutoPhotoYear);
-$("fieldName").addEventListener("input",()=>{if($("photoYearAuto").checked)refreshAutoPhotoYear();});
+function savePhotoYearAutoPreference(enabled){
+  try{localStorage.setItem(PHOTO_YEAR_AUTO_PREFERENCE_KEY,enabled?"true":"false");}catch(error){console.warn("Không lưu được tùy chọn tự động năm chụp:",error);}
+}
+function refreshAutoPhotoYear(){
+  const toggle=$("photoYearAuto"),field=$("fieldPhotoYear"),row=$("photoYearAutoRow");
+  if(!toggle||!field||!row)return;
+  const hasArtistName=Boolean(String($("fieldName").value||"").trim());
+  row.hidden=!hasArtistName||Boolean(editingId);
+  field.readOnly=toggle.checked&&!editingId;
+  if(toggle.checked&&hasArtistName&&!editingId)field.value=getNextPhotoYearForArtist($("fieldName").value);
+}
+$("photoYearAuto").checked=readPhotoYearAutoPreference();
+$("photoYearAutoRow").hidden=true;
+$("photoYearAuto").addEventListener("change",()=>{
+  savePhotoYearAutoPreference($("photoYearAuto").checked);
+  refreshAutoPhotoYear();
+});
+$("fieldName").addEventListener("input",refreshAutoPhotoYear);
 function editCharacter(id){
   const card=getAnyCharacter(id);if(!card)return;
-  editingId=id;cachedEditPhoto=card.photo||null;pendingPhotoData=null;pendingAudioData=null;audioRemoved=false;$("photoYearAutoRow").hidden=true;$("photoYearAuto").checked=false;$("fieldPhotoYear").readOnly=false;
+  editingId=id;cachedEditPhoto=card.photo||null;pendingPhotoData=null;pendingAudioData=null;audioRemoved=false;$("photoYearAutoRow").hidden=true;$("photoYearAuto").checked=readPhotoYearAutoPreference();$("fieldPhotoYear").readOnly=false;
   $("characterId").value=id;$("fieldName").value=card.name||"";$("fieldChinese").value=card.chinese||"";$("fieldMovie").value=card.movie||"";$("fieldPhotoYear").value=card.photoYear||"";$("fieldRole").value=card.role||"";
   for(const fieldId of ["fieldName","fieldMovie","fieldRole"]){const config=AUTOCOMPLETE_CONFIG[fieldId];if(config){closeAutocomplete(fieldId);const note=$(config.noteId);note.textContent="";note.classList.remove("has-match");}}
   $("fieldGender").value=card.gender||"female";
