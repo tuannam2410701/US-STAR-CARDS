@@ -622,11 +622,17 @@ $("importFile").addEventListener("change",async event=>{
     // Đọc ngược từ IndexedDB và xác minh từng tệp media trước khi báo thành công.
     const expectedMedia=getManagerMediaLocations(nextManagerData).reduce((sum,{card})=>sum+["photo","photoFallback","audioData"].filter(field=>typeof card[field]==="string"&&card[field]).length,0);
     const storedManager=await dbGet("managerData");
-    const storedManifest=Array.isArray(storedManager?.__mediaManifest)?storedManager.__mediaManifest:[];
-    if(storedManifest.length!==expectedMedia)throw new Error("Đã ghi hồ sơ nhưng số lượng ảnh/audio trong danh sách lưu trữ không khớp. Chưa thể xác nhận khôi phục thành công.");
-    for(const item of storedManifest){
-      const media=await dbMediaGet(item.key);
-      if(typeof media!=="string"||!media)throw new Error("Không đọc lại được ảnh/audio sau khi lưu: "+item.id+".");
+    if(!storedManager||typeof storedManager!=="object")throw new Error("Không đọc lại được dữ liệu thẻ sau khi lưu.");
+    const storedLocations=getManagerMediaLocations(storedManager);
+    const storedMedia=storedLocations.reduce((sum,location)=>sum+["photo","photoFallback","audioData"].filter(field=>typeof location.card[field]==="string"&&location.card[field]).length,0);
+    if(storedMedia!==expectedMedia)throw new Error("Đã ghi hồ sơ nhưng số lượng ảnh/audio lưu trực tiếp không khớp. Chưa thể xác nhận khôi phục thành công.");
+    for(const location of getManagerMediaLocations(nextManagerData)){
+      const savedLocation=storedLocations.find(item=>item.bucket===location.bucket&&item.id===location.id);
+      if(!savedLocation)throw new Error("Không tìm thấy thẻ sau khi lưu: "+location.id);
+      for(const field of ["photo","photoFallback","audioData"]){
+        const expected=location.card[field];
+        if(typeof expected==="string"&&expected&&savedLocation.card[field]!==expected)throw new Error("Không đọc lại được ảnh/audio sau khi lưu: "+location.id+" ("+field+").");
+      }
     }
     managerCommitted=true;
     // Để lần khởi động kế tiếp kiểm tra lại dữ liệu thực sự còn đọc được trong IndexedDB.
