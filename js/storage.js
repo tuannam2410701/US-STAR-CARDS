@@ -105,9 +105,21 @@ async function persistManagerDataValue(value){
   }
   try{
     // Mỗi ảnh/audio là một giao dịch nhỏ riêng; không đưa cả kho hàng trăm MB vào một lần put.
-    for(const item of mediaValues)await dbMediaPut(item.key,item.value);
+    for(const item of mediaValues){
+      await dbMediaPut(item.key,item.value);
+      const stored=await dbMediaGet(item.key);
+      if(typeof stored!=="string"||stored.length!==item.value.length||stored!==item.value){
+        throw new Error("Không xác minh được ảnh/audio sau khi ghi vào IndexedDB: "+item.token);
+      }
+    }
     next.__mediaManifest=manifest;
     await dbPut("managerData",next);
+    const savedManifest=await dbGet("managerData");
+    if(!savedManifest||!Array.isArray(savedManifest.__mediaManifest)||savedManifest.__mediaManifest.length!==manifest.length){
+      throw new Error("Không xác minh được danh sách ảnh/audio sau khi lưu.");
+    }
+    const savedKeys=new Set(savedManifest.__mediaManifest.map(item=>item.key));
+    if(manifest.some(item=>!savedKeys.has(item.key)))throw new Error("Danh sách ảnh/audio lưu trong IndexedDB không đầy đủ.");
   }catch(error){
     for(const item of mediaValues){try{await dbMediaDelete(item.key);}catch(cleanupError){console.warn("Không dọn được media tạm:",cleanupError);}}
     managerStorageError=error;
@@ -169,8 +181,10 @@ async function readManagerData(){
     if(manifest){
       for(const item of manifest){
         if(!item||!["custom","overrides"].includes(item.bucket)||!item.id||!item.field||!item.key)continue;
-        const value=await dbMediaGet(item.key);
-        if(typeof value!=="string"){missingMedia++;continue;}
+        let value;
+        try{value=await dbMediaGet(item.key);}
+        catch(readError){console.error("Không đọc được media",item,readError);missingMedia++;continue;}
+        if(typeof value!=="string"||!value){missingMedia++;continue;}
         const card=item.bucket==="custom"
           ?(Array.isArray(raw.custom)?raw.custom.find(entry=>String(entry?.id||"")===item.id):null)
           :(raw.overrides&&typeof raw.overrides==="object"?raw.overrides[item.id]:null);
@@ -186,7 +200,7 @@ async function readManagerData(){
       try{await persistManagerDataValue(migrated);}
       catch(migrationError){console.warn("Không thể chuyển media sang kho riêng:",migrationError);}
     }
-    if(missingMedia)showToast("Một số ảnh/audio trong kho lưu trữ không đọc được ("+missingMedia+" mục).");
+    if(missingMedia)showToast("CẢNH BÁO: "+missingMedia+" ảnh/audio không đọc được từ IndexedDB. Hãy giữ file sao lưu gốc.");
     return migrated;
   }catch(error){
     console.warn("Không đọc được IndexedDB:",error);
