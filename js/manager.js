@@ -598,8 +598,12 @@ $("importFile").addEventListener("change",async event=>{
     const hasNewPreferences=backup.uiPreferences&&typeof backup.uiPreferences==="object";
     const nextPreferences=hasNewPreferences?normalizeUiPreferences(backup.uiPreferences):previousPreferences;
 
-    // Yêu cầu trình duyệt giữ dữ liệu website lâu dài nếu nền tảng hỗ trợ.
-    try{if(navigator.storage?.persist)await navigator.storage.persist();}catch(storageError){console.warn("Trình duyệt không cấp quyền lưu trữ bền vững:",storageError);}
+    // Yêu cầu iPhone giữ dữ liệu website lâu dài và đọc lại trạng thái thực tế.
+    let persistentStorageGranted=null;
+    try{
+      if(navigator.storage?.persist)await navigator.storage.persist();
+      if(navigator.storage?.persisted)persistentStorageGranted=await navigator.storage.persisted();
+    }catch(storageError){console.warn("Không kiểm tra được trạng thái lưu trữ bền vững:",storageError);}
     // Ghi state nhỏ trước. Nếu IndexedDB thất bại, localStorage sẽ được hoàn tác.
     const serializedState=JSON.stringify(nextState);
     localStorage.setItem(STORAGE_KEY,serializedState);
@@ -625,6 +629,10 @@ $("importFile").addEventListener("change",async event=>{
       if(typeof media!=="string"||!media)throw new Error("Không đọc lại được ảnh/audio sau khi lưu: "+item.id+".");
     }
     managerCommitted=true;
+    // Để lần khởi động kế tiếp kiểm tra lại dữ liệu thực sự còn đọc được trong IndexedDB.
+    try{localStorage.setItem("starry-hollywood-restore-check",JSON.stringify({
+      createdAt:new Date().toISOString(),mediaCount:expectedMedia,persistentStorageGranted
+    }));}catch(markerError){console.warn("Không ghi được dấu kiểm tra khôi phục:",markerError);}
     state=nextState;
     uiPreferences=nextPreferences;
     try{
@@ -632,7 +640,12 @@ $("importFile").addEventListener("change",async event=>{
       clearCharacterForm();
       rebuildCharacters();
     }catch(renderError){console.error("Đã khôi phục dữ liệu nhưng không thể dựng lại giao diện ngay:",renderError);}
-    showRestoreResult("Cập nhật thành công",true);
+    showRestoreResult(
+      persistentStorageGranted===false
+        ?"Cập nhật thành công. Lưu ý: iPhone chưa xác nhận chế độ lưu trữ lâu dài; hãy giữ bản sao lưu gốc."
+        :"Cập nhật thành công",
+      true
+    );
   }catch(error){
     if(!managerCommitted){
       managerData=previousManagerData;state=previousState;uiPreferences=previousPreferences;
