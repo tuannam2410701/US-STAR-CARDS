@@ -59,7 +59,7 @@ function refreshAutoPhotoYear(){
   row.hidden=!hasArtistName||Boolean(editingId);
   if(isPhotoYearMobileMode()&&!editingId&&artistKey&&artistKey!==activePhotoYearArtistKey){
     const preferences=readPhotoYearArtistPreferences();
-    toggle.checked=Object.prototype.hasOwnProperty.call(preferences,artistKey)?Boolean(preferences[artistKey]):false;
+    toggle.checked=Object.prototype.hasOwnProperty.call(preferences,artistKey)?Boolean(preferences[artistKey]):readPhotoYearAutoPreference();
     activePhotoYearArtistKey=artistKey;
   }else if(!hasArtistName){
     activePhotoYearArtistKey="";
@@ -76,7 +76,9 @@ $("photoYearAutoRow").hidden=true;
 $("photoYearAuto").addEventListener("change",()=>{
   const artistName=String($("fieldName").value||"").trim();
   if(isPhotoYearMobileMode()&&!editingId){
-    savePhotoYearArtistPreference(artistName,$("photoYearAuto").checked);
+    // Keep the checkbox choice even when it is enabled before an artist name is entered.
+    savePhotoYearAutoPreference($("photoYearAuto").checked);
+    if(artistName)savePhotoYearArtistPreference(artistName,$("photoYearAuto").checked);
   }else{
     savePhotoYearAutoPreference($("photoYearAuto").checked);
   }
