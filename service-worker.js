@@ -1,7 +1,7 @@
 /* US STAR CARDS — app shell cache and user-approved updates.
    For every future release, change CACHE_NAME (for example v11 -> v12).
    Never clear localStorage or IndexedDB here: those hold the user's collection. */
-const CACHE_NAME = "starry-hollywood-shell-v72";
+const CACHE_NAME = "starry-hollywood-shell-v73";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -18,6 +18,7 @@ const APP_SHELL = [
   "./css/leaderboard.css",
   "./css/collection-tools.css",
   "./css/song-game.css",
+  "./css/super-memory.css",
   "./js/config.js",
   "./data/characters.js",
   "./js/state.js",
@@ -31,6 +32,7 @@ const APP_SHELL = [
   "./js/app.js",
   "./js/storage.js",
   "./js/song-game.js",
+  "./js/super-memory.js",
   "./js/vendor/lame.min.js",
   "./js/manager.js",
   "./js/bulk-import.js",
@@ -48,11 +50,29 @@ const APP_SHELL_URLS = APP_SHELL.map((path) => new URL(path, self.registration.s
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await Promise.all(APP_SHELL_URLS.map(async (url) => {
-      const response = await fetch(url, { cache: "reload" });
-      if (!response.ok) throw new Error(`Could not cache ${url}: ${response.status}`);
-      await cache.put(url, response);
+    const required = new Set([
+      new URL("./index.html", self.registration.scope).href,
+      new URL("./js/config.js", self.registration.scope).href,
+      new URL("./js/storage.js", self.registration.scope).href,
+      new URL("./js/manager.js", self.registration.scope).href,
+      new URL("./js/main.js", self.registration.scope).href,
+      new URL("./js/pwa.js", self.registration.scope).href
+    ]);
+    const results = await Promise.all(APP_SHELL_URLS.map(async (url) => {
+      try {
+        const response = await fetch(url, { cache: "reload" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        await cache.put(url, response);
+        return { url, ok: true };
+      } catch (error) {
+        console.warn("Không cache được app shell:", url, error);
+        if (required.has(url)) throw error;
+        return { url, ok: false };
+      }
     }));
+    if (results.some((item) => !item.ok && required.has(item.url))) {
+      throw new Error("Không tải được tệp cốt lõi của US STAR CARDS.");
+    }
     // Intentionally do not call skipWaiting() here. The player decides when to update.
   })());
 });
