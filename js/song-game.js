@@ -283,7 +283,6 @@ async function deleteListenOnlySong(id){
   if(await saveSongGameData())renderSongListenOnlyLibrary();
 }
 function initSongListenOnlyMobile(){
-  if(!window.matchMedia("(max-width: 760px) and (hover: none) and (pointer: coarse)").matches)return;
   renderSongListenOnlyLibrary();
   $("songListenOnlyChooseBtn")?.addEventListener("click",()=>$("songListenOnlyFiles")?.click());
   $("songListenOnlyFiles")?.addEventListener("change",event=>importListenOnlyFiles(event.target.files));
