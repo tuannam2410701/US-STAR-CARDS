@@ -501,8 +501,24 @@ function summarizeBackupForRestore(backup){
     presetCount:Array.isArray(raw.collectionPresets)?raw.collectionPresets.length:0,copies,unique,duplicateIds:duplicateIds.size,
     duplicateEntries:duplicateEntries.size,staleOwned};
 }
-function createBackupWithoutAudio(){
-  const cleanManagerData=JSON.parse(JSON.stringify(managerData));
+async function getCompleteBackupManagerData(){
+  const saved=await dbGet("managerData");
+  if(!saved||typeof saved!=="object")return normalizeManagerData(managerData);
+  const raw={...saved,custom:Array.isArray(saved.custom)?saved.custom.map(card=>({...card})):[],overrides:{...(saved.overrides||{})}};
+  const manifest=Array.isArray(raw.__mediaManifest)?raw.__mediaManifest:[];
+  delete raw.__mediaManifest;
+  for(const item of manifest){
+    if(!item||!["custom","overrides"].includes(item.bucket)||!item.id||!item.field||!item.key)continue;
+    const media=await dbMediaGet(item.key);
+    if(typeof media!=="string"||!media)throw new Error("Thiếu ảnh/audio của thẻ "+item.id+". Không tạo bản sao lưu để tránh mất dữ liệu.");
+    const card=item.bucket==="custom"?raw.custom.find(entry=>String(entry?.id||"")===String(item.id)):raw.overrides[item.id];
+    if(!card)throw new Error("Không tìm thấy hồ sơ thẻ chứa media "+item.id+".");
+    card[item.field]=media;
+  }
+  return normalizeManagerData(raw);
+}
+async function createBackupWithoutAudio(){
+  const cleanManagerData=await getCompleteBackupManagerData();
   const stripAudio=card=>{
     if(!card||typeof card!=="object")return;
     delete card.audioData;
@@ -515,13 +531,21 @@ function createBackupWithoutAudio(){
 function downloadBackupFile(backup,filename,message){
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast(message);
 }
-$("exportNoAudioBtn").addEventListener("click",()=>{
-  const backup=createBackupWithoutAudio();
-  downloadBackupFile(backup,"starry-hollywood-backup-no-audio-"+new Date().toISOString().slice(0,10)+".json","Đã tạo bản sao lưu không kèm Audio.");
+$("exportNoAudioBtn").addEventListener("click",async()=>{
+  const button=$("exportNoAudioBtn");button.disabled=true;
+  try{
+    const backup=await createBackupWithoutAudio();
+    downloadBackupFile(backup,"starry-hollywood-backup-no-audio-"+new Date().toISOString().slice(0,10)+".json","Đã tạo bản sao lưu đầy đủ ảnh, không kèm Audio.");
+  }catch(error){console.error("Không thể tạo bản sao lưu không audio:",error);showToast("Không thể tạo bản sao lưu: "+(error.message||"Lỗi đọc dữ liệu."));}
+  finally{button.disabled=false;}
 });
-$("exportBtn").addEventListener("click",()=>{
-  const backup={app:"Starry Hollywood Cards",version:5,createdAt:new Date().toISOString(),managerData,state,uiPreferences};
-  downloadBackupFile(backup,"starry-hollywood-backup-"+new Date().toISOString().slice(0,10)+".json","Đã tạo bản sao lưu JSON V5 (có dữ liệu âm thanh).");
+$("exportBtn").addEventListener("click",async()=>{
+  const button=$("exportBtn");button.disabled=true;
+  try{
+    const backup={app:"Starry Hollywood Cards",version:5,createdAt:new Date().toISOString(),managerData:await getCompleteBackupManagerData(),state:JSON.parse(JSON.stringify(state)),uiPreferences:JSON.parse(JSON.stringify(uiPreferences))};
+    downloadBackupFile(backup,"starry-hollywood-backup-"+new Date().toISOString().slice(0,10)+".json","Đã tạo bản sao lưu đầy đủ ảnh và Audio.");
+  }catch(error){console.error("Không thể tạo bản sao lưu:",error);showToast("Không thể tạo bản sao lưu: "+(error.message||"Lỗi đọc dữ liệu."));}
+  finally{button.disabled=false;}
 });
 async function readRestoreFile(file){
   if(typeof file.text==="function")return file.text();
@@ -574,6 +598,8 @@ $("importFile").addEventListener("change",async event=>{
     const hasNewPreferences=backup.uiPreferences&&typeof backup.uiPreferences==="object";
     const nextPreferences=hasNewPreferences?normalizeUiPreferences(backup.uiPreferences):previousPreferences;
 
+    // Yêu cầu trình duyệt giữ dữ liệu website lâu dài nếu nền tảng hỗ trợ.
+    try{if(navigator.storage?.persist)await navigator.storage.persist();}catch(storageError){console.warn("Trình duyệt không cấp quyền lưu trữ bền vững:",storageError);}
     // Ghi state nhỏ trước. Nếu IndexedDB thất bại, localStorage sẽ được hoàn tác.
     const serializedState=JSON.stringify(nextState);
     localStorage.setItem(STORAGE_KEY,serializedState);
@@ -588,6 +614,15 @@ $("importFile").addEventListener("change",async event=>{
     if(!await persistManagerData()){
       const storageError=managerStorageError;
       throw new Error("IndexedDB không ghi được kho thẻ"+(storageError?" ("+[storageError.name,storageError.message].filter(Boolean).join(": ")+")":"")+". Dữ liệu cũ đã được giữ lại.");
+    }
+    // Đọc ngược từ IndexedDB và xác minh từng tệp media trước khi báo thành công.
+    const expectedMedia=getManagerMediaLocations(nextManagerData).reduce((sum,{card})=>sum+["photo","photoFallback","audioData"].filter(field=>typeof card[field]==="string"&&card[field]).length,0);
+    const storedManager=await dbGet("managerData");
+    const storedManifest=Array.isArray(storedManager?.__mediaManifest)?storedManager.__mediaManifest:[];
+    if(storedManifest.length!==expectedMedia)throw new Error("Đã ghi hồ sơ nhưng số lượng ảnh/audio trong danh sách lưu trữ không khớp. Chưa thể xác nhận khôi phục thành công.");
+    for(const item of storedManifest){
+      const media=await dbMediaGet(item.key);
+      if(typeof media!=="string"||!media)throw new Error("Không đọc lại được ảnh/audio sau khi lưu: "+item.id+".");
     }
     managerCommitted=true;
     state=nextState;
