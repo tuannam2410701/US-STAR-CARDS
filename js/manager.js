@@ -8,16 +8,30 @@ function buildPreview(photo,label){
   const img=document.createElement("img");img.src=photo;img.alt=label||"Ảnh xem trước";img.onerror=()=>{preview.innerHTML="";const span=document.createElement("span");span.textContent="Không tải được ảnh xem trước";preview.appendChild(span);};preview.appendChild(img);
 }
 function clearCharacterForm(){
-  $("characterForm").reset();$("characterId").value="";$("fieldPhotoYear").value="";$("fieldStyle").value="";$("fieldRarity").value="R";editingId=null;pendingPhotoData=null;cachedEditPhoto=null;pendingAudioData=null;audioRemoved=false;
+  $("characterForm").reset();$("characterId").value="";$("photoYearAuto").checked=false;$("photoYearAutoRow").hidden=false;$("fieldPhotoYear").readOnly=false;$("fieldPhotoYear").value="";$("fieldStyle").value="";$("fieldRarity").value="R";editingId=null;pendingPhotoData=null;cachedEditPhoto=null;pendingAudioData=null;audioRemoved=false;
   for(const fieldId of ["fieldName","fieldMovie","fieldRole"]){
     const config=AUTOCOMPLETE_CONFIG[fieldId];if(config){closeAutocomplete(fieldId);const note=$(config.noteId);note.textContent="";note.classList.remove("has-match");}
   }
   $("formTitle").textContent="Thêm thẻ mới";$("saveCharacterBtn").textContent="Lưu thẻ";$("imageRequiredLabel").textContent="(bắt buộc khi thêm)";$("photoStatus").textContent="Ảnh đại diện thuộc về thẻ này.";buildPreview(null);$("fieldAudio").value="";stopAudioPreview();$("audioPreview").removeAttribute("src");$("audioPreview").load();$("audioPreviewWrap").hidden=true;$("characterForm").hidden=true;$("managerToggle").textContent="＋ Thêm thẻ";
 }
 function startAddCharacter(){clearCharacterForm();$("characterForm").hidden=false;$("managerToggle").textContent="＋ Đang thêm thẻ";$("characterForm").scrollIntoView({behavior:"smooth",block:"start"});$("fieldName").focus();}
+function getNextPhotoYearForArtist(artistName){
+  const key=normalizedSearchKey(artistName);
+  if(!key)return String(new Date().getFullYear());
+  const years=(Array.isArray(characters)?characters:[]).filter(card=>normalizedSearchKey(card.name)===key).map(card=>Number(card.photoYear)).filter(year=>Number.isInteger(year)&&year>=1000&&year<=9998);
+  return String(years.length?Math.max(...years)+1:new Date().getFullYear());
+}
+function refreshAutoPhotoYear(){
+  const toggle=$("photoYearAuto"),field=$("fieldPhotoYear");
+  if(!toggle||!field)return;
+  field.readOnly=toggle.checked;
+  if(toggle.checked)field.value=getNextPhotoYearForArtist($("fieldName").value);
+}
+$("photoYearAuto").addEventListener("change",refreshAutoPhotoYear);
+$("fieldName").addEventListener("input",()=>{if($("photoYearAuto").checked)refreshAutoPhotoYear();});
 function editCharacter(id){
   const card=getAnyCharacter(id);if(!card)return;
-  editingId=id;cachedEditPhoto=card.photo||null;pendingPhotoData=null;pendingAudioData=null;audioRemoved=false;
+  editingId=id;cachedEditPhoto=card.photo||null;pendingPhotoData=null;pendingAudioData=null;audioRemoved=false;$("photoYearAutoRow").hidden=true;$("photoYearAuto").checked=false;$("fieldPhotoYear").readOnly=false;
   $("characterId").value=id;$("fieldName").value=card.name||"";$("fieldChinese").value=card.chinese||"";$("fieldMovie").value=card.movie||"";$("fieldPhotoYear").value=card.photoYear||"";$("fieldRole").value=card.role||"";
   for(const fieldId of ["fieldName","fieldMovie","fieldRole"]){const config=AUTOCOMPLETE_CONFIG[fieldId];if(config){closeAutocomplete(fieldId);const note=$(config.noteId);note.textContent="";note.classList.remove("has-match");}}
   $("fieldGender").value=card.gender||"female";
@@ -445,7 +459,7 @@ $("removeAudioBtn").addEventListener("click",()=>{
 });
 $("characterForm").addEventListener("submit",async event=>{
   event.preventDefault();
-  const name=titleCaseName($("fieldName").value),movie=String($("fieldMovie").value||"").trim(),photoYear=String($("fieldPhotoYear").value||"").trim(),role=String($("fieldRole").value||"").trim(),style=titleCaseName($("fieldStyle").value);
+  const name=titleCaseName($("fieldName").value),movie=String($("fieldMovie").value||"").trim(),photoYear=$("photoYearAuto").checked&&!editingId?getNextPhotoYearForArtist(name):String($("fieldPhotoYear").value||"").trim(),role=String($("fieldRole").value||"").trim(),style=titleCaseName($("fieldStyle").value);
   $("fieldName").value=name;$("fieldMovie").value=movie;$("fieldPhotoYear").value=photoYear;$("fieldRole").value=role;$("fieldStyle").value=style;
   if(!name){showToast("Hãy nhập tên nghệ sĩ.");return;}
   if(movie&&!/^\d{4}$/.test(movie)){showToast("Năm sinh cần gồm 4 chữ số, hoặc để trống nếu chưa rõ.");return;}
