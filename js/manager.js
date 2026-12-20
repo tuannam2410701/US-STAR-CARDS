@@ -59,7 +59,12 @@ function refreshAutoPhotoYear(){
   row.hidden=!hasArtistName||Boolean(editingId);
   if(isPhotoYearMobileMode()&&!editingId&&artistKey&&artistKey!==activePhotoYearArtistKey){
     const preferences=readPhotoYearArtistPreferences();
-    toggle.checked=Object.prototype.hasOwnProperty.call(preferences,artistKey)?Boolean(preferences[artistKey]):readPhotoYearAutoPreference();
+    if(!activePhotoYearArtistKey&&toggle.checked){
+      // Keep an enabled checkbox when the artist name is entered afterward.
+      savePhotoYearArtistPreference(artistName,true);
+    }else{
+      toggle.checked=Object.prototype.hasOwnProperty.call(preferences,artistKey)?Boolean(preferences[artistKey]):readPhotoYearAutoPreference();
+    }
     activePhotoYearArtistKey=artistKey;
   }else if(!hasArtistName){
     activePhotoYearArtistKey="";
