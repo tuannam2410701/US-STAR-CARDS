@@ -1,7 +1,7 @@
 /* song-game.js — Trò chơi đoán tên bài hát, lưu tệp âm thanh và tiến độ trong IndexedDB. */
 const SONG_GAME_DB_KEY="songGameData";
 const SONG_MASTERY_TARGET=5;
-let songGameData={songs:[]};
+let songGameData={songs:[],listenOnlySongs:[]};
 let currentSongQuestionId=null;
 let currentSongQuestionUrl=null;
 let songAnswerRevealed=false;
@@ -256,7 +256,7 @@ async function importListenOnlyFiles(fileList){
     for(const file of files){
       const sha256=await calculateAudioSha256(file);
       if((songGameData.listenOnlySongs||[]).some(song=>song.sha256===sha256)){skipped++;continue;}
-      const title=file.name.replace(/\\.[^.]+$/,"").replace(/[_-]+/g," ").trim()||"Bài hát mới";
+      const title=file.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim()||"Bài hát mới";
       songGameData.listenOnlySongs.push({id:"listen-only-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9),title,audioBlob:file,audioData:"",sourceFileName:file.name,sourceFileSize:file.size,sha256});
       added++;
     }
@@ -295,7 +295,7 @@ function initSongListenOnlyMobile(){
 
 async function initSongGame(){
   try{songGameData=normalizeSongGameData(await dbGet(SONG_GAME_DB_KEY));}
-  catch(error){console.warn("Không đọc được dữ liệu game âm nhạc:",error);songGameData={songs:[]};}
+  catch(error){console.warn("Không đọc được dữ liệu game âm nhạc:",error);songGameData={songs:[],listenOnlySongs:[]};}
   await syncCardAudiosToSongLibrary();
   renderSongGameLibrary();updateSongStorageStats(null);
   initSongListenOnlyMobile();
