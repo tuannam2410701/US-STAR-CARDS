@@ -57,7 +57,7 @@ function refreshAutoPhotoYear(){
   const artistKey=normalizedSearchKey(artistName);
   const hasArtistName=Boolean(artistKey);
   row.hidden=!hasArtistName||Boolean(editingId);
-  if(isPhotoYearMobileMode()&&!editingId&&artistKey&&artistKey!==activePhotoYearArtistKey){
+  if(!editingId&&artistKey&&artistKey!==activePhotoYearArtistKey){
     const preferences=readPhotoYearArtistPreferences();
     if(!activePhotoYearArtistKey&&toggle.checked){
       // Keep an enabled checkbox when the artist name is entered afterward.
@@ -72,15 +72,15 @@ function refreshAutoPhotoYear(){
   field.readOnly=toggle.checked&&!editingId;
   if(toggle.checked&&hasArtistName&&!editingId){
     field.value=getNextPhotoYearForArtist(artistName);
-    // On mobile, auto-filling the photo year immediately marks this new card as Special.
-    if(isPhotoYearMobileMode())$("fieldRarity").value="SSR";
+    // Auto-filling the photo year immediately marks this new card as Special on both desktop and mobile.
+    $("fieldRarity").value="SSR";
   }
 }
 $("photoYearAuto").checked=readPhotoYearAutoPreference();
 $("photoYearAutoRow").hidden=true;
 $("photoYearAuto").addEventListener("change",()=>{
   const artistName=String($("fieldName").value||"").trim();
-  if(isPhotoYearMobileMode()&&!editingId){
+  if(!editingId){
     // Keep the checkbox choice even when it is enabled before an artist name is entered.
     savePhotoYearAutoPreference($("photoYearAuto").checked);
     if(artistName)savePhotoYearArtistPreference(artistName,$("photoYearAuto").checked);
@@ -532,7 +532,7 @@ $("characterForm").addEventListener("submit",async event=>{
     const sameCard=characters.some(card=>normalizedSearchKey(card.name)===normalizedSearchKey(name)&&String(card.movie||"")===movie&&normalizedSearchKey(card.role)===normalizedSearchKey(role)&&String(card.rarity||"")===String($("fieldRarity").value||""));
     if(sameCard&&!confirm(`Đã có thẻ ${name}${movie?" · "+movie:""}${role?" · "+role:""} · ${$("fieldRarity").value}. Bạn vẫn muốn thêm một thẻ trùng thông tin?`))return;
   }
-  if(isPhotoYearMobileMode()&&!editingId&&$("photoYearAuto").checked){
+  if(!editingId&&$("photoYearAuto").checked){
     $("fieldRarity").value="SSR";
   }else if(isSingerCard({style})){
     $("fieldRarity").value=isLatestPhotoYear(photoYear)?"SSR":"R";
