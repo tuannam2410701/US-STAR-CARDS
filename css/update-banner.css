@@ -10,3 +10,6 @@
 .app-update-button-secondary{background:rgba(255,255,255,.09);color:#e8e3f5}
 .app-update-button:disabled{opacity:.65;cursor:wait}
 @media(max-width:480px){.app-update-banner{align-items:flex-start;gap:10px;padding:13px;border-radius:16px}.app-update-actions{flex-direction:column;align-items:stretch}.app-update-button{padding:10px;font-size:.82rem}.app-update-message{font-size:.8rem}}
+
+/* The author display:flex rule must not override the HTML hidden attribute. */
+.app-update-banner[hidden]{display:none!important}

@@ -53,7 +53,11 @@
   }
 
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
-    if(acceptedUpdate&&!reloading){reloading=true;location.reload();}
+    if(acceptedUpdate&&!reloading){
+      reloading=true;
+      hideBanner();
+      location.reload();
+    }
   });
 
   navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"none"})
