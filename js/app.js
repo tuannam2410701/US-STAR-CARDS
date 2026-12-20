@@ -28,7 +28,9 @@ function updateStats(){
   if(levelTrack){levelTrack.setAttribute("aria-valuenow",String(Math.round(collector.progress)));levelTrack.setAttribute("aria-label",collector.name+": "+masteredSongs+" bài hát đã thành thạo");}
   if($("page-leaderboard")?.classList.contains("active"))renderLeaderboard();
 }
-function showToast(message){const toast=$("toast");toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2800);}
+function hideToast(){const toast=$("toast");if(!toast)return;toast.classList.remove("show","persistent");toast.replaceChildren();clearTimeout(toastTimer);}
+function showToast(message){const toast=$("toast");if(!toast)return;toast.classList.remove("persistent");toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2800);}
+function showRestoreResult(message,success){const toast=$("toast");if(!toast)return;clearTimeout(toastTimer);toast.replaceChildren();const text=document.createElement("span");text.textContent=message;const dismiss=document.createElement("button");dismiss.type="button";dismiss.className="toast-dismiss";dismiss.textContent="Bỏ qua";dismiss.addEventListener("click",hideToast,{once:true});toast.append(text,dismiss);toast.classList.toggle("restore-success",!!success);toast.classList.toggle("restore-error",!success);toast.classList.add("show","persistent");}
 function applyUiPreferencesToPage(){
   uiPreferences=normalizeUiPreferences(uiPreferences);
   document.body.dataset.uiTheme=uiPreferences.theme;
