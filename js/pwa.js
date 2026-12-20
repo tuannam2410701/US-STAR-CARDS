@@ -48,7 +48,7 @@
           showUpdateResult(false,error&&error.message?error.message:"Không thể cài đặt phiên bản mới.");
         }
       });
-      const later=document.createElement("button");later.type="button";later.className="app-update-button app-update-button-secondary";later.textContent="Để sau";later.addEventListener("click",hideBanner);
+      const later=document.createElement("button");later.type="button";later.className="app-update-button app-update-button-secondary";later.textContent="Bỏ qua";skipButton=later;later.addEventListener("click",()=>{hideBanner();if(updateResultSuccess&&!reloading){reloading=true;location.reload();}});
       actions.append(updateButton,later);banner.append(copy,actions);document.body.appendChild(banner);
     }
     banner.hidden=false;if(updateActions)updateActions.hidden=false;
