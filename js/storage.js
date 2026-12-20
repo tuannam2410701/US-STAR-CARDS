@@ -201,6 +201,21 @@ async function readManagerData(){
       catch(migrationError){console.warn("Không thể chuyển media sang kho riêng:",migrationError);}
     }
     if(missingMedia)showToast("CẢNH BÁO: "+missingMedia+" ảnh/audio không đọc được từ IndexedDB. Hãy giữ file sao lưu gốc.");
+    // Nếu đây là lần mở lại sau khôi phục, đối chiếu số media còn đọc được sau khi ứng dụng khởi động mới.
+    try{
+      const markerRaw=localStorage.getItem("starry-hollywood-restore-check");
+      if(markerRaw){
+        const marker=JSON.parse(markerRaw);
+        const expected=Math.max(0,Number(marker.mediaCount)||0);
+        const actual=Math.max(0,manifest?.length||0);
+        if(missingMedia||actual!==expected){
+          showToast("KIỂM TRA SAU KHỞI ĐỘNG: thiếu "+Math.max(missingMedia,expected-actual,0)+" ảnh/audio. Hãy giữ bản sao lưu gốc và khôi phục lại.");
+        }else{
+          showToast("Đã kiểm tra sau khi mở lại: "+actual+" ảnh/audio vẫn đọc được từ bộ nhớ iPhone.");
+        }
+        localStorage.removeItem("starry-hollywood-restore-check");
+      }
+    }catch(checkError){console.warn("Không hoàn tất được kiểm tra khôi phục sau khởi động:",checkError);}
     return migrated;
   }catch(error){
     console.warn("Không đọc được IndexedDB:",error);
