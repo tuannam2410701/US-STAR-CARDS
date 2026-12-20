@@ -77,71 +77,23 @@ function getManagerMediaLocations(data){
   return locations;
 }
 async function persistManagerDataValueNow(value){
-  const previous=await dbGet("managerData").catch(()=>null);
-  const previousManifest=Array.isArray(previous?.__mediaManifest)?previous.__mediaManifest:[];
-  const previousByToken=new Map(previousManifest.map(item=>[item.bucket+":"+item.id+":"+item.field,item]));
-  const manifest=[],mediaValues=[];
-  const generation="m"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
-  const next={...value,custom:(Array.isArray(value.custom)?value.custom:[]).map(card=>({...card})),overrides:Object.fromEntries(Object.entries(value.overrides||{}).map(([id,card])=>[id,{...card}]))};
-  const nextLocations=getManagerMediaLocations(next);
-  const sourceLocations=getManagerMediaLocations(value);
-  for(let i=0;i<nextLocations.length;i++){
-    const target=nextLocations[i].card,source=sourceLocations[i]?.card||{};
+  // Lưu ảnh/audio cùng bản ghi managerData như phiên bản ổn định trước đây.
+  const next=typeof structuredClone==="function"?structuredClone(value):JSON.parse(JSON.stringify(value));
+  delete next.__mediaManifest;
+  await dbPut("managerData",next);
+  const saved=await dbGet("managerData");
+  if(!saved||typeof saved!=="object")throw new Error("Không đọc lại được dữ liệu sau khi lưu.");
+  const countMedia=data=>getManagerMediaLocations(data).reduce((sum,location)=>sum+["photo","photoFallback","audioData"].filter(field=>typeof location.card[field]==="string"&&location.card[field]).length,0);
+  if(countMedia(saved)!==countMedia(next))throw new Error("Số lượng ảnh/audio sau khi lưu không khớp.");
+  for(const location of getManagerMediaLocations(next)){
+    const savedLocation=getManagerMediaLocations(saved).find(item=>item.bucket===location.bucket&&item.id===location.id);
+    if(!savedLocation)throw new Error("Không tìm thấy thẻ sau khi lưu: "+location.id);
     for(const field of ["photo","photoFallback","audioData"]){
-      const media=source[field];
-      if(typeof media!=="string"||!media)continue;
-      const token=target.bucket+":"+target.id+":"+field;
-      const previousItem=previousByToken.get(token);
-      const cached=managerMediaCache.get(token);
-      let key;
-      if(previousItem?.key&&cached?.key===previousItem.key&&cached.value===media)key=previousItem.key;
-      else{
-        key=generation+":"+target.bucket+":"+encodeURIComponent(target.id)+":"+field;
-        mediaValues.push({key,value:media,token});
-      }
-      manifest.push({bucket:target.bucket,id:target.id,field,key});
-      delete target[field];
+      const expected=location.card[field];
+      if(typeof expected==="string"&&expected&&savedLocation.card[field]!==expected)throw new Error("Không xác minh được ảnh/audio sau khi lưu: "+location.id+" ("+field+").");
     }
   }
-  try{
-    // Mỗi ảnh/audio là một giao dịch nhỏ riêng; không đưa cả kho hàng trăm MB vào một lần put.
-    for(const item of mediaValues){
-      await dbMediaPut(item.key,item.value);
-      const stored=await dbMediaGet(item.key);
-      if(typeof stored!=="string"||stored.length!==item.value.length||stored!==item.value){
-        throw new Error("Không xác minh được ảnh/audio sau khi ghi vào IndexedDB: "+item.token);
-      }
-    }
-    next.__mediaManifest=manifest;
-    await dbPut("managerData",next);
-    const savedManifest=await dbGet("managerData");
-    if(!savedManifest||!Array.isArray(savedManifest.__mediaManifest)||savedManifest.__mediaManifest.length!==manifest.length){
-      throw new Error("Không xác minh được danh sách ảnh/audio sau khi lưu.");
-    }
-    const savedKeys=new Set(savedManifest.__mediaManifest.map(item=>item.key));
-    if(manifest.some(item=>!savedKeys.has(item.key)))throw new Error("Danh sách ảnh/audio lưu trong IndexedDB không đầy đủ.");
-  }catch(error){
-    for(const item of mediaValues){try{await dbMediaDelete(item.key);}catch(cleanupError){console.warn("Không dọn được media tạm:",cleanupError);}}
-    managerStorageError=error;
-    throw error;
-  }
-  managerStorageError=null;
-  const nextCache=new Map();
-  for(const item of manifest){
-    const token=item.bucket+":"+item.id+":"+item.field;
-    const source=sourceLocations.find(location=>location.bucket===item.bucket&&location.id===item.id)?.card;
-    if(source&&typeof source[item.field]==="string")nextCache.set(token,{key:item.key,value:source[item.field]});
-  }
-  managerMediaCache.clear();
-  for(const [token,item] of nextCache)managerMediaCache.set(token,item);
-  // Chỉ dọn thế hệ cũ sau khi bản ghi managerData mới đã được commit.
-  const retainedKeys=new Set(manifest.map(item=>item.key));
-  for(const item of previousManifest){
-    if(item?.key&&!retainedKeys.has(item.key)){
-      try{await dbMediaDelete(item.key);}catch(cleanupError){console.warn("Không dọn được media cũ:",cleanupError);}
-    }
-  }
-  return true;
+  managerStorageError=null;managerMediaCache.clear();return true;
 }
 /*
  * Serialize every media write. Several UI paths can request a save almost
@@ -203,45 +155,29 @@ async function readManagerData(){
     if(manifest){
       for(const item of manifest){
         if(!item||!["custom","overrides"].includes(item.bucket)||!item.id||!item.field||!item.key)continue;
-        let value;
-        try{value=await dbMediaGet(item.key);}
-        catch(readError){console.error("Không đọc được media",item,readError);missingMedia++;continue;}
-        if(typeof value!=="string"||!value){missingMedia++;continue;}
-        const card=item.bucket==="custom"
-          ?(Array.isArray(raw.custom)?raw.custom.find(entry=>String(entry?.id||"")===item.id):null)
-          :(raw.overrides&&typeof raw.overrides==="object"?raw.overrides[item.id]:null);
-        if(card&&typeof card==="object")card[item.field]=value;
-        managerMediaCache.set(item.bucket+":"+item.id+":"+item.field,{key:item.key,value});
+        let media;try{media=await dbMediaGet(item.key);}catch(readError){console.error("Không đọc được media",item,readError);missingMedia++;continue;}
+        if(typeof media!=="string"||!media){missingMedia++;continue;}
+        const card=item.bucket==="custom"?(Array.isArray(raw.custom)?raw.custom.find(entry=>String(entry?.id||"")===String(item.id)):null):(raw.overrides&&typeof raw.overrides==="object"?raw.overrides[item.id]:null);
+        if(card&&typeof card==="object")card[item.field]=media;
       }
     }
     const migrated=normalizeManagerData(raw);
-    const hasInlineMedia=getManagerMediaLocations(migrated).some(({card})=>["photo","photoFallback","audioData"].some(field=>typeof card[field]==="string"&&card[field]));
-    const needsRarityMigration=Number(saved.raritySchemaVersion||0)<RARITY_SCHEMA_VERSION;
-    // Migrate old V1 records, or normalized records, to media-per-record storage.
-    if(!manifest&&(hasInlineMedia||needsRarityMigration)){
-      try{await persistManagerDataValue(migrated);}
-      catch(migrationError){console.warn("Không thể chuyển media sang kho riêng:",migrationError);}
-    }
-    if(missingMedia)showToast("CẢNH BÁO: "+missingMedia+" ảnh/audio không đọc được từ IndexedDB. Hãy giữ file sao lưu gốc.");
-    // Nếu đây là lần mở lại sau khôi phục, đối chiếu số media còn đọc được sau khi ứng dụng khởi động mới.
+    if(manifest&&!missingMedia){try{await persistManagerDataValue(migrated);}catch(migrationError){console.warn("Không thể chuyển media về bản ghi dữ liệu chính:",migrationError);}}
+    if(missingMedia)showToast("CẢNH BÁO: "+missingMedia+" ảnh/audio không đọc được từ kho cũ. Hãy giữ file sao lưu gốc.");
     try{
       const markerRaw=localStorage.getItem("starry-hollywood-restore-check");
       if(markerRaw){
-        const marker=JSON.parse(markerRaw);
-        const expected=Math.max(0,Number(marker.mediaCount)||0);
-        const actual=Math.max(0,manifest?.length||0);
-        if(missingMedia||actual!==expected){
-          showToast("KIỂM TRA SAU KHỞI ĐỘNG: thiếu "+Math.max(missingMedia,expected-actual,0)+" ảnh/audio. Hãy giữ bản sao lưu gốc và khôi phục lại.");
-        }else{
-          showToast("Đã kiểm tra sau khi mở lại: "+actual+" ảnh/audio vẫn đọc được từ bộ nhớ iPhone.");
-        }
+        const marker=JSON.parse(markerRaw),expected=Math.max(0,Number(marker.mediaCount)||0);
+        const actual=getManagerMediaLocations(migrated).reduce((sum,location)=>sum+["photo","photoFallback","audioData"].filter(field=>typeof location.card[field]==="string"&&location.card[field]).length,0);
+        if(missingMedia||actual!==expected)showToast("KIỂM TRA SAU KHỞI ĐỘNG: thiếu "+Math.max(missingMedia,expected-actual,0)+" ảnh/audio. Hãy giữ bản sao lưu gốc và khôi phục lại.");
+        else showToast("Đã kiểm tra sau khi mở lại: "+actual+" ảnh/audio vẫn đọc được.");
         localStorage.removeItem("starry-hollywood-restore-check");
       }
     }catch(checkError){console.warn("Không hoàn tất được kiểm tra khôi phục sau khởi động:",checkError);}
     return migrated;
   }catch(error){
     console.warn("Không đọc được IndexedDB:",error);
-    showToast("Không đọc được dữ liệu đã lưu: "+(error?.name||"Lỗi")+ (error?.message? " – "+error.message:""));
+    showToast("Không đọc được dữ liệu đã lưu: "+(error?.name||"Lỗi")+(error?.message?" – "+error.message:""));
     return normalizeManagerData(null);
   }
 }
