@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="css/base.css" />
-  <link rel="stylesheet" href="css/manager.css?v=photo-year-auto-2" />
+  <link rel="stylesheet" href="css/manager.css?v=photo-year-checkbox-final-3" />
   <link rel="stylesheet" href="css/detail.css" />
   <link rel="stylesheet" href="css/collection.css" />
   <link rel="stylesheet" href="css/screens.css" />
@@ -199,7 +199,7 @@
             <div class="form-field autocomplete-field"><label for="fieldName">Tên nghệ sĩ *</label><div class="autocomplete-control"><input id="fieldName" maxlength="60" placeholder="Ví dụ: Điền Hi Vi" required aria-autocomplete="list" aria-controls="fieldNameSuggestions" aria-expanded="false" /><div class="field-suggestions" id="fieldNameSuggestions" role="listbox" aria-label="Tên nghệ sĩ đã có" hidden></div></div><small class="field-suggestion-note" id="fieldNameSuggestionNote" aria-live="polite"></small></div>
             <label>Thể loại<input id="fieldChinese" maxlength="60" placeholder="Ví dụ: Pop · R&amp;B" /></label>
             <label>Năm sinh<input id="fieldMovie" type="text" inputmode="numeric" maxlength="4" placeholder="Ví dụ: 1989" /></label>
-            <div class="form-field photo-year-field"><label for="fieldPhotoYear">Năm chụp</label><input id="fieldPhotoYear" type="text" inputmode="numeric" maxlength="4" placeholder="Ví dụ: 2026" /><div class="photo-year-auto-row" id="photoYearAutoRow"><label class="photo-year-switch" for="photoYearAuto"><input id="photoYearAuto" type="checkbox" /><span class="photo-year-switch-track" aria-hidden="true"></span><span>Tự động điền năm chụp</span></label><small>Khi bật, năm chụp sẽ tự tăng 1 so với năm chụp gần nhất của nghệ sĩ này.</small></div><small>Năm chụp lớn nhất trong kho (hoặc năm mới hơn) sẽ tự chọn cấp Đặc biệt.</small></div>
+            <div class="form-field photo-year-field"><label for="fieldPhotoYear">Năm chụp</label><input id="fieldPhotoYear" type="text" inputmode="numeric" maxlength="4" placeholder="Ví dụ: 2026" /><div id="photoYearAutoRow" style="display:flex!important;flex-direction:column;gap:7px;margin-top:5px;padding:9px 10px;border:1px solid #a7d9bd66;border-radius:8px;background:#a7d9bd12"><label for="photoYearAuto" style="display:flex!important;flex-direction:row!important;align-items:center;gap:9px;cursor:pointer;font-size:12px;color:#e6f3eb"><input id="photoYearAuto" type="checkbox" style="appearance:auto!important;opacity:1!important;position:static!important;width:16px!important;height:16px!important;flex:none!important;margin:0!important;accent-color:#78b894" /><span>Tự động điền năm chụp</span></label><small style="font-size:10px;line-height:1.5;color:#aeb4c6">Bật để tự điền năm kế tiếp so với năm chụp gần nhất của nghệ sĩ này.</small></div><small>Năm chụp lớn nhất trong kho (hoặc năm mới hơn) sẽ tự chọn cấp Đặc biệt.</small></div>
             <div class="form-field autocomplete-field"><label for="fieldRole">Sản phẩm</label><div class="autocomplete-control"><input id="fieldRole" maxlength="80" placeholder="Ví dụ: Thriller" aria-autocomplete="list" aria-controls="fieldRoleSuggestions" aria-expanded="false" /><div class="field-suggestions" id="fieldRoleSuggestions" role="listbox" aria-label="Sản phẩm đã có" hidden></div></div><small class="field-suggestion-note" id="fieldRoleSuggestionNote" aria-live="polite"></small></div>
             <label>Giới tính<select id="fieldGender"><option value="female">Nữ</option><option value="male">Nam</option><option value="other">Khác / nhóm</option></select></label>
             <label>Lĩnh vực *<input id="fieldStyle" maxlength="60" placeholder="Ví dụ: Ca sĩ, Rapper, Diễn viên…" required /></label>
@@ -501,7 +501,7 @@
   <script src="js/song-game.js?v=mobile-playlist-1"></script>
   <script src="js/super-memory.js?v=memory-match-3"></script>
   <script src="js/vendor/lame.min.js"></script>
-  <script src="js/manager.js?v=photo-year-auto-2"></script>
+  <script src="js/manager.js?v=photo-year-checkbox-final-3"></script>
   <script src="js/bulk-import.js"></script>
   <script src="js/main.js"></script>
   <script src="js/pwa.js"></script>
