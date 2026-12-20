@@ -76,7 +76,7 @@ function getManagerMediaLocations(data){
   Object.entries(data?.overrides&&typeof data.overrides==="object"?data.overrides:{}).forEach(([id,card])=>{if(card&&typeof card==="object")locations.push({bucket:"overrides",id:String(id),card});});
   return locations;
 }
-async function persistManagerDataValue(value){
+async function persistManagerDataValueNow(value){
   const previous=await dbGet("managerData").catch(()=>null);
   const previousManifest=Array.isArray(previous?.__mediaManifest)?previous.__mediaManifest:[];
   const previousByToken=new Map(previousManifest.map(item=>[item.bucket+":"+item.id+":"+item.field,item]));
@@ -143,6 +143,28 @@ async function persistManagerDataValue(value){
   }
   return true;
 }
+/*
+ * Serialize every media write. Several UI paths can request a save almost
+ * simultaneously (for example card edits, rarity normalization and imports).
+ * Without a queue, an older save can finish cleanup after a newer save has
+ * committed and delete media records that the latest manifest still points to.
+ * Snapshot the payload at call time so later mutations cannot alter a queued save.
+ */
+let managerPersistQueue=Promise.resolve();
+function persistManagerDataValue(value){
+  let snapshot;
+  try{
+    snapshot=typeof structuredClone==="function"
+      ?structuredClone(value)
+      :JSON.parse(JSON.stringify(value));
+  }catch(error){
+    return Promise.reject(error);
+  }
+  const operation=managerPersistQueue.then(()=>persistManagerDataValueNow(snapshot));
+  managerPersistQueue=operation.catch(()=>{});
+  return operation;
+}
+
 function normalizeManagerData(saved){
   const raw=saved&&typeof saved==="object"?saved:{};
   const needsRarityMigration=Number(raw.raritySchemaVersion||0)<RARITY_SCHEMA_VERSION;
