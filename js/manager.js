@@ -22,24 +22,59 @@ function getNextPhotoYearForArtist(artistName){
   return String(years.length?Math.max(...years)+1:new Date().getFullYear());
 }
 const PHOTO_YEAR_AUTO_PREFERENCE_KEY="starry-hollywood-photo-year-auto";
+const PHOTO_YEAR_AUTO_ARTIST_KEY="starry-hollywood-photo-year-auto-by-artist";
+const PHOTO_YEAR_MOBILE_QUERY="(max-width: 767px)";
+let activePhotoYearArtistKey="";
+function isPhotoYearMobileMode(){
+  return Boolean(window.matchMedia?.(PHOTO_YEAR_MOBILE_QUERY).matches);
+}
 function readPhotoYearAutoPreference(){
   try{return localStorage.getItem(PHOTO_YEAR_AUTO_PREFERENCE_KEY)==="true";}catch(error){return false;}
+}
+function readPhotoYearArtistPreferences(){
+  try{
+    const value=JSON.parse(localStorage.getItem(PHOTO_YEAR_AUTO_ARTIST_KEY)||"{}");
+    return value&&typeof value==="object"&&!Array.isArray(value)?value:{};
+  }catch(error){return {};}
 }
 function savePhotoYearAutoPreference(enabled){
   try{localStorage.setItem(PHOTO_YEAR_AUTO_PREFERENCE_KEY,enabled?"true":"false");}catch(error){console.warn("Không lưu được tùy chọn tự động năm chụp:",error);}
 }
+function savePhotoYearArtistPreference(artistName,enabled){
+  const key=normalizedSearchKey(artistName);
+  if(!key)return;
+  try{
+    const preferences=readPhotoYearArtistPreferences();
+    preferences[key]=Boolean(enabled);
+    localStorage.setItem(PHOTO_YEAR_AUTO_ARTIST_KEY,JSON.stringify(preferences));
+  }catch(error){console.warn("Không lưu được tùy chọn đồng bộ năm chụp theo nghệ sĩ:",error);}
+}
 function refreshAutoPhotoYear(){
   const toggle=$("photoYearAuto"),field=$("fieldPhotoYear"),row=$("photoYearAutoRow");
   if(!toggle||!field||!row)return;
-  const hasArtistName=Boolean(String($("fieldName").value||"").trim());
+  const artistName=String($("fieldName").value||"").trim();
+  const artistKey=normalizedSearchKey(artistName);
+  const hasArtistName=Boolean(artistKey);
   row.hidden=!hasArtistName||Boolean(editingId);
+  if(isPhotoYearMobileMode()&&!editingId&&artistKey&&artistKey!==activePhotoYearArtistKey){
+    const preferences=readPhotoYearArtistPreferences();
+    toggle.checked=Object.prototype.hasOwnProperty.call(preferences,artistKey)?Boolean(preferences[artistKey]):false;
+    activePhotoYearArtistKey=artistKey;
+  }else if(!hasArtistName){
+    activePhotoYearArtistKey="";
+  }
   field.readOnly=toggle.checked&&!editingId;
-  if(toggle.checked&&hasArtistName&&!editingId)field.value=getNextPhotoYearForArtist($("fieldName").value);
+  if(toggle.checked&&hasArtistName&&!editingId)field.value=getNextPhotoYearForArtist(artistName);
 }
 $("photoYearAuto").checked=readPhotoYearAutoPreference();
 $("photoYearAutoRow").hidden=true;
 $("photoYearAuto").addEventListener("change",()=>{
-  savePhotoYearAutoPreference($("photoYearAuto").checked);
+  const artistName=String($("fieldName").value||"").trim();
+  if(isPhotoYearMobileMode()&&!editingId){
+    savePhotoYearArtistPreference(artistName,$("photoYearAuto").checked);
+  }else{
+    savePhotoYearAutoPreference($("photoYearAuto").checked);
+  }
   refreshAutoPhotoYear();
 });
 $("fieldName").addEventListener("input",refreshAutoPhotoYear);
@@ -406,6 +441,7 @@ function renderAutocomplete(fieldId){
 }
 function selectAutocompleteEntry(fieldId,entry){
   const config=AUTOCOMPLETE_CONFIG[fieldId];$(fieldId).value=entry.value;closeAutocomplete(fieldId);
+  if(fieldId==="fieldName")refreshAutoPhotoYear();
   if(fieldId==="fieldName"&&entry.card){
     const autofillFields=[["fieldChinese","chinese"],["fieldMovie","movie"],["fieldStyle","style"]];
     for(const [inputId,cardField] of autofillFields){
@@ -484,7 +520,11 @@ $("characterForm").addEventListener("submit",async event=>{
     const sameCard=characters.some(card=>normalizedSearchKey(card.name)===normalizedSearchKey(name)&&String(card.movie||"")===movie&&normalizedSearchKey(card.role)===normalizedSearchKey(role)&&String(card.rarity||"")===String($("fieldRarity").value||""));
     if(sameCard&&!confirm(`Đã có thẻ ${name}${movie?" · "+movie:""}${role?" · "+role:""} · ${$("fieldRarity").value}. Bạn vẫn muốn thêm một thẻ trùng thông tin?`))return;
   }
-  if(isSingerCard({style}))$("fieldRarity").value=isLatestPhotoYear(photoYear)?"SSR":"R";
+  if(isPhotoYearMobileMode()&&!editingId&&$("photoYearAuto").checked){
+    $("fieldRarity").value="SSR";
+  }else if(isSingerCard({style})){
+    $("fieldRarity").value=isLatestPhotoYear(photoYear)?"SSR":"R";
+  }
   const wasEditing=Boolean(editingId),rarity=$("fieldRarity").value,current=editingId?getAnyCharacter(editingId):null,art=makeArt(rarity);
   const changedPhoto=Boolean(pendingPhotoData);
   const fields={name,chinese:$("fieldChinese").value.trim(),movie,photoYear,role,gender:$("fieldGender").value,style,rarity,initials:makeInitials($("fieldChinese").value,name),photo:pendingPhotoData||current?.photo||"",photoFallback:changedPhoto?null:(current?.photoFallback||null),audioData:pendingAudioData||(audioRemoved||current?.audioData?.startsWith("youtube:")?"":(current?.audioData||"")),audioName:pendingAudioData?($("fieldAudio").files?.[0]?.name||"audio"):(audioRemoved||current?.audioData?.startsWith("youtube:")?"":(current?.audioName||"")),...art};
