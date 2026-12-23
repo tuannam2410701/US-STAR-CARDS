@@ -250,7 +250,6 @@ function openCard(){
     pendingProductGuessCard=null;
     pendingProductGuessChoice="";
     productGuessHasResult=false;
-    $("productGuessPanel").hidden=true;
     $("productGuessChoices").hidden=true;
     $("productGuessResult").hidden=true;
   }

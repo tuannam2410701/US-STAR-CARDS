@@ -69,7 +69,10 @@
   }
 
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
-    if(acceptedUpdate&&!reloading)showUpdateResult(true);
+    if(acceptedUpdate&&!reloading){
+      if(activationTimer)window.clearTimeout(activationTimer);
+      reloading=true;location.reload();
+    }
   });
 
   navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"none"})

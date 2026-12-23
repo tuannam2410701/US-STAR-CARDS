@@ -1,7 +1,7 @@
 /* US STAR CARDS — app shell cache and user-approved updates.
    For every future release, change CACHE_NAME (for example v11 -> v12).
    Never clear localStorage or IndexedDB here: those hold the user's collection. */
-const CACHE_NAME = "starry-hollywood-shell-v82";
+const CACHE_NAME = "starry-hollywood-shell-v83";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -42,8 +42,8 @@ const APP_SHELL = [
   "./favicon.ico",
   "./favicon-32.png",
   "./apple-touch-icon.png",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png"
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 const APP_SHELL_URLS = APP_SHELL.map((path) => new URL(path, self.registration.scope).href);
 
