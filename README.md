@@ -1,80 +1,145 @@
 # Starry Hollywood Cards
 
-Game sưu tầm thẻ **ca sĩ · rapper · diễn viên Mỹ** chạy hoàn toàn trên trình duyệt (HTML/CSS/JS thuần), cài được như PWA và triển khai thẳng lên GitHub Pages.
+**Starry Hollywood Cards** là trò chơi sưu tầm và quản lý thẻ nghệ sĩ chạy trực tiếp trên trình duyệt, xây dựng bằng HTML, CSS và JavaScript thuần. Dự án hỗ trợ máy tính và điện thoại, có thể cài đặt như PWA và triển khai trên GitHub Pages.
 
-Dự án được chuyển thể từ *Starry C-Drama Cards*: giữ nguyên lõi game (mở thẻ, độ hiếm, bảo hiểm may mắn, nâng sao, bảng xếp hạng, quản lý thẻ, sao lưu) và đổi toàn bộ nội dung sang phong cách Hollywood.
+Người chơi có thể mở thẻ nghệ sĩ, xây dựng bộ sưu tập cá nhân, thêm ảnh và âm thanh, chơi các trò chơi nhỏ, theo dõi bảng xếp hạng và sao lưu dữ liệu của mình.
 
-## Tính năng
+## Các khu vực chính
 
-- Mở 1 hoặc 3 thẻ thuộc sáu bậc thường **R / SR / SSR / UR / LR / MR**; **SP** là cấp đặc biệt riêng, không nằm trong lượt rút thường.
-- Bảo hiểm thẻ hiếm: sau 10 lượt liên tiếp không ra SSR trở lên, xác suất tăng dần; lượt thứ 20 được bảo đảm nếu kho có thẻ phù hợp.
-- Một lượt mở tự động mỗi 60 phút (tích lũy được); hoàn thành đủ một **bộ sưu tập** được thưởng thêm 15 lượt.
-- 3 bộ sưu tập mẫu, 36 thẻ: **Pop Icons** (ca sĩ), **Hip-Hop Royalty** (rapper), **Hollywood A-List** (diễn viên).
-- Thư viện của tôi / Khám phá kho thẻ, tìm kiếm theo nghệ sĩ, bộ sưu tập, tác phẩm, lĩnh vực.
-- Yêu thích thẻ, nâng sao 1★–5★ (giới hạn level theo sao: Lv.10 → Lv.50).
-- Bảng xếp hạng nghệ sĩ (top 100) với điểm thẻ: R 3 · SR 5 · SSR 8 · UR 11 · LR 15 · MR 20 · SP 20 (+2 mỗi thẻ SP).
-- Quản lý thẻ: thêm/sửa/ẩn/xóa thẻ, nhập hàng loạt CSV/TSV hoặc dán bảng, sao lưu/khôi phục JSON.
-- Tùy chỉnh bảng màu, mật độ hiển thị; hỗ trợ bàn phím và giảm chuyển động.
+### 1. Mở thẻ
 
-## Cấu trúc dữ liệu thẻ
+- Mở một thẻ hoặc mở nhanh ba thẻ.
+- Thẻ có hai bậc hiển thị chính: **Bình thường (R)** và **Đặc biệt (SSR)**.
+- Hệ thống có cơ chế bảo hiểm (pity): sau 10 lượt liên tiếp chưa nhận thẻ Đặc biệt, cơ hội nhận thẻ Đặc biệt được điều chỉnh tăng dần; mốc 20 lượt bảo đảm nhận thẻ Đặc biệt nếu kho có thẻ phù hợp.
+- Có thể lọc nghệ sĩ theo giới tính trong Cài đặt.
+- Khi mở ba thẻ, trò chơi hiển thị phần tổng kết các thẻ nhận được.
+- Hoàn thành bộ sưu tập nghệ sĩ có thể nhận thêm vé theo quy tắc trong game.
 
-Tên trường được giữ nguyên từ dự án gốc để không phải sửa logic; ý nghĩa mới:
+### 2. Câu hỏi đoán sản phẩm khi mở thẻ
 
-| Trường | Ý nghĩa | Ví dụ |
-|---|---|---|
-| `name` | Tên nghệ sĩ | `Taylor Swift` |
-| `movie` | Bộ sưu tập (đủ bộ → thưởng vé) | `Pop Icons` |
-| `role` | Tác phẩm tiêu biểu | `1989` |
-| `chinese` | Thể loại / lĩnh vực ngắn | `Pop · Country` |
-| `style` | `Ca sĩ` · `Rapper` · `Diễn viên` · `Khác` | `Ca sĩ` |
-| `gender` | `male` / `female` / `other` | `female` |
-| `rarity` | `R` `SR` `SSR` `UR` `LR` `MR` `SP` | `UR` |
+Đây là thử thách tùy chọn, độc lập với thao tác mở thẻ:
 
-Thêm thẻ mẫu mới bằng cách thêm một dòng vào `data/characters.js`, hoặc thêm trực tiếp trong game ở tab **Quản lý thẻ** (lưu trên thiết bị).
+1. Khi vào trang Mở thẻ, người chơi được hỏi có muốn tham gia thử thách hay không.
+2. Nhấn **Có** để hệ thống chọn trước thẻ kế tiếp và tạo bốn lựa chọn sản phẩm: một đáp án đúng lấy từ thẻ đó và ba đáp án nhiễu lấy từ dữ liệu thẻ khác.
+3. Người chơi chọn đáp án rồi nhấn **Mở thẻ**. Hệ thống mở đúng thẻ đã dùng để tạo câu hỏi và chỉ kiểm tra kết quả sau khi thẻ được lật.
+4. Sau khi hiện kết quả đúng/sai, hệ thống chuẩn bị câu hỏi cho thẻ tiếp theo nếu thử thách vẫn được bật.
+5. Nhấn **Đóng** để dừng thử thách; các lượt mở thẻ sau đó hoạt động bình thường cho đến khi người chơi chủ động nhấn **Có** lần nữa.
 
-Mẫu CSV nhập hàng loạt (tải sẵn trong game):
+Nếu dữ liệu hiện có không đủ để tạo ba đáp án nhiễu khác nhau, người chơi vẫn có thể mở thẻ bình thường.
 
-```csv
-Tên nghệ sĩ,Bộ sưu tập,Tác phẩm,Thể loại,Giới tính,Lĩnh vực,Độ hiếm,Ảnh URL
-Taylor Swift,Pop Icons,1989,Pop · Country,Nữ,Ca sĩ,SSR,
-```
+### 3. Đoán bài hát
 
-## Chạy thử trên máy
+- Trò chơi phát một đoạn âm thanh để người chơi đoán tên bài hát.
+- Nguồn bài hát có thể liên kết với âm thanh của thẻ hoặc được thêm từ tệp âm thanh riêng, tùy lựa chọn nhập trong giao diện.
+- Người chơi nghe, xem đáp án rồi tự xác nhận mình đoán đúng hay sai.
+- Một bài hát được đánh dấu **Đã thành thạo** sau khi được xác nhận đúng đủ **5 lần**.
+- Dữ liệu bài hát và tiến độ được lưu riêng trong kho dữ liệu của trình duyệt.
+- Khi nhập tệp, trò chơi dùng mã SHA-256 để nhận diện và bỏ qua âm thanh trùng nội dung.
+
+### 4. Siêu trí nhớ
+
+- Trò chơi ghép các cặp thẻ giống nhau.
+- Mỗi ván sử dụng **12 cặp** thẻ được chọn từ kho nghệ sĩ hiện có.
+- Người chơi lật hai thẻ mỗi lượt; nếu hai thẻ không khớp, chúng sẽ úp lại theo cơ chế của trò chơi.
+- Trò chơi theo dõi số lượt và số cặp đã tìm được; kỷ lục được lưu trên thiết bị.
+
+### 5. Bộ sưu tập
+
+- Xem các thẻ đã sở hữu và thông tin chi tiết của từng thẻ.
+- Theo dõi số lượng thẻ, thẻ trùng và tiến độ sưu tầm.
+- Mở hồ sơ nghệ sĩ và xem thông tin thẻ.
+- Thẻ có thể chứa ảnh và âm thanh do người chơi thêm vào.
+
+### 6. Xếp hạng
+
+Bảng xếp hạng nghệ sĩ có hai cách tính riêng:
+
+- **Thẻ Đặc biệt đã mở**: dựa trên số lần người chơi nhận được thẻ Đặc biệt của nghệ sĩ.
+- **Đoán sản phẩm chính xác**: dựa trên số lần người chơi chọn đúng sản phẩm trong thử thách ở trang Mở thẻ.
+
+Có thể lọc danh sách theo giới tính và tìm kiếm nghệ sĩ.
+
+### 7. Quản lý thẻ
+
+- Thêm thẻ mới, chỉnh sửa thẻ, ẩn hoặc xóa thẻ.
+- Nhập nhiều thẻ bằng CSV/TSV hoặc dán dữ liệu dạng bảng.
+- Hỗ trợ lưu thông tin nghệ sĩ, sản phẩm, thể loại/lĩnh vực, năm sinh, năm chụp, độ hiếm, ảnh và âm thanh theo các trường có trong biểu mẫu.
+- Có thể thêm ảnh từ thiết bị; ảnh và âm thanh cá nhân được lưu trong dữ liệu của trình duyệt.
+- Có chức năng gợi ý/autocomplete một số trường để hỗ trợ nhập liệu.
+- Quy tắc thẻ Đặc biệt được quản lý theo nghệ sĩ trong kho thẻ.
+
+### 8. Cài đặt
+
+- Chọn giao diện màu.
+- Chọn bộ lọc giới tính nghệ sĩ.
+- Bật hoặc tắt tự phát âm thanh khi mở thẻ.
+- Bật hoặc tắt cơ chế tránh mở lặp thẻ trong chu kỳ rút, nếu tùy chọn này khả dụng trong phiên bản hiện tại.
+- Theo dõi dung lượng lưu trữ được giao diện hỗ trợ hiển thị.
+
+## Dữ liệu thẻ
+
+Dữ liệu thẻ mẫu nằm trong `data/characters.js`. Các trường dữ liệu có nguồn gốc từ cấu trúc dự án ban đầu nên một số tên trường trong mã không trùng hoàn toàn với nhãn hiển thị trên giao diện.
+
+| Trường trong mã | Ý nghĩa sử dụng |
+|---|---|
+| `name` | Tên nghệ sĩ |
+| `movie` | Năm sinh trong cấu trúc thẻ hiện tại |
+| `role` | Tên sản phẩm/tác phẩm gắn với thẻ |
+| `chinese` | Thể loại hoặc thông tin mô tả ngắn |
+| `style` | Lĩnh vực nghệ sĩ, ví dụ ca sĩ, rapper, diễn viên |
+| `gender` | Giới tính dùng cho bộ lọc |
+| `rarity` | Bậc thẻ: `R` hoặc `SSR` |
+
+Các trường bổ sung như năm chụp, ảnh, âm thanh và dữ liệu cá nhân được xử lý trong phần quản lý/lưu trữ thẻ.
+
+## Lưu trữ và sao lưu
+
+- Tiến độ chơi, số thẻ sở hữu, kết quả đoán sản phẩm và tùy chọn giao diện được lưu trên thiết bị bằng `localStorage`.
+- Thẻ cá nhân, dữ liệu chỉnh sửa thẻ, ảnh và âm thanh được lưu bằng IndexedDB.
+- Dữ liệu không tự động đồng bộ giữa các thiết bị hoặc trình duyệt. Muốn chuyển dữ liệu, hãy dùng chức năng **Sao lưu** trên thiết bị nguồn và **Khôi phục** trên thiết bị đích.
+- Nên giữ bản sao lưu gốc cho đến khi đã kiểm tra đầy đủ thẻ, ảnh và âm thanh sau khi khôi phục.
+- Dự án không cần tài khoản hoặc máy chủ cơ sở dữ liệu để chạy các tính năng cốt lõi.
+
+## Chạy thử trên máy tính
+
+Yêu cầu Python 3 (hoặc một máy chủ tĩnh tương đương):
 
 ```bash
 python3 -m http.server 8000
-# mở http://localhost:8000
 ```
+
+Mở địa chỉ `http://localhost:8000` trong trình duyệt.
 
 ## Triển khai GitHub Pages
 
-Settings → Pages → Source: *Deploy from a branch* → Branch `main` / thư mục `/ (root)`.
+1. Mở **Settings → Pages** trong repository.
+2. Chọn **Deploy from a branch**.
+3. Chọn nhánh `main` và thư mục `/ (root)`.
+4. Lưu cấu hình và chờ GitHub Pages triển khai.
 
-## Cân bằng game
+Trang đang được triển khai tại:  
+https://tuannam2410701.github.io/US-STAR-CARDS/
 
-Mọi số liệu (tỉ lệ rút, bảo hiểm, nâng sao, EXP, điểm xếp hạng, thời gian hiệu ứng) nằm trong `js/config.js`.
+## Cấu trúc mã nguồn
 
-## Mã nguồn
-
-- `index.html` — giao diện và bố cục
-- `css/` — giao diện, thẻ, độ hiếm, bộ sưu tập, nâng cấp, bảng xếp hạng
-- `data/characters.js` — danh mục thẻ mẫu
-- `js/config.js` · `gacha.js` · `rarity.js` — mở thẻ, xác suất, bảo hiểm
-- `js/collection.js` · `library.js` · `detail.js` — thư viện, hồ sơ bộ sưu tập/nghệ sĩ
-- `js/upgrade.js` · `leaderboard.js` — nâng cấp thẻ, xếp hạng
-- `js/storage.js` · `manager.js` · `bulk-import.js` — lưu trữ, quản lý thẻ, nhập hàng loạt
-- `js/pwa.js` · `service-worker.js` · `manifest.webmanifest` — PWA và cập nhật
-
-## Dữ liệu & an toàn
-
-- Tiến độ sở hữu, yêu thích, nâng cấp và tùy chỉnh giao diện lưu trong `localStorage`; thẻ cá nhân và ảnh lưu trong IndexedDB. Khóa lưu trữ dùng tiền tố `starry-hollywood-*` để không lẫn với dự án khác cùng tên miền GitHub Pages.
-- Hãy dùng chức năng **Sao lưu** trước khi đổi thiết bị hoặc trình duyệt.
-- Sau mỗi bản phát hành, tăng `CACHE_NAME` trong `service-worker.js` để trình duyệt nhận đúng phiên bản mới.
+| Tệp/thư mục | Vai trò |
+|---|---|
+| `index.html` | Cấu trúc giao diện và thứ tự nạp các mô-đun |
+| `css/` | Giao diện, bố cục, thẻ và hiệu ứng |
+| `data/characters.js` | Dữ liệu thẻ mẫu |
+| `js/config.js` | Cấu hình độ hiếm, pity, EXP và điểm xếp hạng |
+| `js/gacha.js` | Mở thẻ, câu hỏi đoán sản phẩm và mở nhiều thẻ |
+| `js/rarity.js` | Xử lý bậc thẻ và xác suất |
+| `js/collection.js`, `js/library.js`, `js/detail.js` | Bộ sưu tập, thư viện và hồ sơ chi tiết |
+| `js/song-game.js` | Trò chơi đoán bài hát |
+| `js/super-memory.js` | Trò chơi Siêu trí nhớ |
+| `js/leaderboard.js` | Bảng xếp hạng |
+| `js/manager.js`, `js/bulk-import.js` | Quản lý thẻ và nhập dữ liệu hàng loạt |
+| `js/state.js`, `js/storage.js` | Trạng thái, lưu trữ cục bộ và IndexedDB |
+| `js/upgrade.js` | Nâng cấp thẻ |
+| `js/app.js`, `js/main.js`, `js/utils.js` | Điều hướng, khởi tạo và tiện ích dùng chung |
+| `js/pwa.js`, `service-worker.js`, `manifest.webmanifest` | Cài đặt PWA và bộ nhớ đệm ngoại tuyến |
 
 ## Lưu ý nội dung
 
-Đây là dự án người hâm mộ, phi thương mại. Tên nghệ sĩ và tên tác phẩm chỉ dùng để nhận diện; dự án không liên kết hay được bảo trợ bởi các nghệ sĩ nêu tên. Thẻ mẫu **không dùng ảnh người thật** (hiển thị chữ cái đầu và màu theo lĩnh vực). Nếu bạn gắn ảnh riêng cho thẻ, ảnh chỉ lưu trên thiết bị của bạn và bạn cần có quyền sử dụng ảnh đó.
-
-## Nhật ký
-
-**V1.0.0** — Chuyển thể từ Starry C-Drama Cards sang phong cách Hollywood: kho thẻ ca sĩ/rapper/diễn viên Mỹ, nhãn giao diện mới, biểu tượng mới, khóa lưu trữ mới, bổ sung chấm màu LR/MR trong chú giải độ hiếm, gỡ các mô-đun TMDB/phim không còn dùng.
+Đây là dự án người hâm mộ, phi thương mại. Tên nghệ sĩ và tên tác phẩm chỉ nhằm mục đích nhận diện; dự án không liên kết hay được bảo trợ bởi các nghệ sĩ được nhắc đến. Thẻ mẫu không sử dụng ảnh người thật. Người chơi tự thêm ảnh hoặc âm thanh cần bảo đảm mình có quyền sử dụng các nội dung đó.
