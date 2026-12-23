@@ -48,7 +48,7 @@
   <a class="skip-link" href="#mainContent">Bỏ qua đến nội dung</a>
   <main id="mainContent">
     <nav class="main-nav" aria-label="Điều hướng chính">
-      <button class="nav-tab active" type="button" data-page="open" aria-current="page"><span>✦</span> Lật thẻ</button>
+      <button class="nav-tab active" type="button" data-page="open" aria-current="page"><span>✦</span> <span class="desktop-label">Lật thẻ</span><span class="mobile-label">Mở thẻ</span></button>
       <button class="nav-tab" type="button" data-page="song-game"><span>♫</span> Đoán bài hát</button>
       <button class="nav-tab" type="button" data-page="super-memory"><span>✧</span> Siêu trí nhớ</button>
       <button class="nav-tab" type="button" data-page="collection"><span>▦</span> Bộ sưu tập</button>
@@ -120,8 +120,8 @@
         <button class="text-btn skip-batch-btn" id="skipBatchBtn" type="button" hidden>» Bỏ qua hoạt ảnh</button>
 
         <div class="open-actions" id="openActions" aria-label="Chọn số lượng thẻ">
-          <button class="primary-btn" id="openBtn" type="button"><span>✦</span> MỞ THẺ <small>×1</small></button>
-          <button class="three-card-btn" id="openThreeBtn" type="button"><span aria-hidden="true">✦</span> MỞ 3 THẺ <small>×3</small></button>
+          <button class="primary-btn" id="openBtn" type="button"><span>✦</span> <span class="desktop-label">MỞ THẺ</span><span class="mobile-label">LẬT THẺ</span> <small>×1</small></button>
+          <button class="three-card-btn" id="openThreeBtn" type="button"><span aria-hidden="true">✦</span> <span class="desktop-label">MỞ 3 THẺ</span><span class="mobile-label">LẬT 3 THẺ</span> <small>×3</small></button>
         </div>
         <p class="draw-cooldown-status" id="drawCooldownStatus" role="status" aria-live="polite">Đang kiểm tra lượt mở…</p>
         <button class="text-btn" id="againBtn" hidden>↻ Mở thêm một thẻ</button>
