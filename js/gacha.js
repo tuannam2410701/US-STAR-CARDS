@@ -301,8 +301,30 @@ function revealSelectedCard(card,guessedProduct=null){
     showToast(info.toastPrefix+card.name+(card.movie?" · "+card.movie:"")+(isDuplicate?" · bản trùng":"")+(guessFeedback?" · "+guessFeedback:"")+(rewardedMovies.length?" · Hoàn thành bộ sưu tập nghệ sĩ +15 vé: "+rewardedMovies.join(", "):""));
   },revealDelay);
 }
-$("productGuessYesBtn").addEventListener("click",()=>{productGuessEnabled=true;prepareProductGuess();});
-$("productGuessFlipBtn").addEventListener("click",openCard);$("productGuessCloseBtn").addEventListener("click",()=>{productGuessEnabled=false;pendingProductGuessCard=null;pendingProductGuessChoice="";productGuessHasResult=false;$("productGuessResult").hidden=true;$("productGuessResult").textContent="";$("productGuessChoices").hidden=true;$("productGuessQuestion").hidden=false;$("productGuessPanel").hidden=false;$("openActions").hidden=false;updateDrawControls();});
+$("productGuessYesBtn").addEventListener("click",()=>{
+  productGuessEnabled=true;
+  productGuessHasResult=false;
+  prepareProductGuess();
+});
+$("productGuessNoBtn").addEventListener("click",()=>{
+  productGuessEnabled=false;
+  pendingProductGuessCard=null;pendingProductGuessChoice="";productGuessHasResult=false;
+  $("productGuessPanel").hidden=true;
+  $("productGuessChoices").hidden=true;
+  $("productGuessResult").hidden=true;$("productGuessResult").textContent="";
+  $("openActions").hidden=false;
+  updateDrawControls();
+});
+$("productGuessFlipBtn").addEventListener("click",openCard);
+$("productGuessCloseBtn").addEventListener("click",()=>{
+  productGuessEnabled=false;
+  pendingProductGuessCard=null;pendingProductGuessChoice="";productGuessHasResult=false;
+  $("productGuessResult").hidden=true;$("productGuessResult").textContent="";
+  $("productGuessChoices").hidden=true;$("productGuessQuestion").hidden=false;
+  $("productGuessPanel").hidden=false;
+  $("openActions").hidden=false;
+  updateDrawControls();
+});
 
 function renderBatchSpotlight(card,result){  const info=rarityInfo[card.rarity]||rarityInfo.R,art=$("batchSpotlightArt"),spotlight=$("batchSpotlight");
   spotlight.className="batch-spotlight rarity-"+rarityCssKey(card.rarity);spotlight.style.setProperty("--rarity",info.color);

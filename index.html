@@ -69,7 +69,10 @@
         <section class="product-guess-panel" id="productGuessPanel" aria-live="polite">
           <div id="productGuessQuestion">
             <p class="product-guess-question">Bạn có muốn những nghệ sĩ của bạn leo bảng xếp hạng không?</p>
-            <button class="primary-btn product-guess-yes" id="productGuessYesBtn" type="button">Có</button>
+            <div class="product-guess-consent-actions">
+              <button class="primary-btn product-guess-yes" id="productGuessYesBtn" type="button">Có</button>
+              <button class="product-guess-close" id="productGuessNoBtn" type="button">Không</button>
+            </div>
           </div>
           <div id="productGuessChoices" hidden>
             <p class="product-guess-prompt">Hãy đoán tên sản phẩm của thẻ tiếp theo</p>
@@ -482,7 +485,7 @@
   <script src="js/state.js"></script>
   <script src="js/utils.js"></script>
   <script src="js/rarity.js"></script>
-  <script src="js/gacha.js?v=product-guess-flow-20261223-2"></script>
+  <script src="js/gacha.js?v=product-guess-consent-20261223-3"></script>
   <script src="js/collection.js"></script>
   <script src="js/library.js"></script>
   <script src="js/detail.js"></script>
