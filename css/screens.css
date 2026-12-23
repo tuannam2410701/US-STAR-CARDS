@@ -102,3 +102,15 @@
 .storage-usage-note{margin:12px 0 0;color:var(--muted);font-size:10px;line-height:1.6}
 .storage-refresh-btn{margin-top:13px;min-height:35px;padding:8px 12px;font-size:10px}
 .storage-refresh-btn:disabled{opacity:.55;cursor:wait}
+
+
+/* Preserve the v84 typography after splitting navigation labels into spans. */
+.nav-tab > span:first-child{font-size:15px;color:var(--gold)}
+.nav-tab > span:not(:first-child){font:inherit;color:inherit}
+@media(max-width:650px){
+  .nav-tab > span:first-child{font-size:13px}
+  .nav-tab > span:not(:first-child){font:inherit;color:inherit}
+}
+/* Keep the original icon spacing; label spans should not add extra margins. */
+#openBtn > span:not(:first-child),
+#openThreeBtn > span:not(:first-child){margin-right:0}
