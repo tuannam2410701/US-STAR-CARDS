@@ -245,8 +245,17 @@ function prepareProductGuess(){
 function openCard(){
   if(!canStartDraw(1))return;
   if(!getGenderFilteredCharacters().length){showToast("Không có nghệ sĩ phù hợp với chế độ giới tính đang chọn. Hãy đổi bộ lọc trong Cài đặt.");return;}
+  // Without explicit consent, opening a card must never reveal or retain the quiz UI.
+  if(!productGuessEnabled){
+    pendingProductGuessCard=null;
+    pendingProductGuessChoice="";
+    productGuessHasResult=false;
+    $("productGuessPanel").hidden=true;
+    $("productGuessChoices").hidden=true;
+    $("productGuessResult").hidden=true;
+  }
   // The guessing challenge is optional: open normally if it was skipped.
-  const card=pendingProductGuessCard||drawCardFromCycle();
+  const card=productGuessEnabled&&pendingProductGuessCard?pendingProductGuessCard:drawCardFromCycle();
   const guess=pendingProductGuessChoice||null;
   pendingProductGuessCard=null;pendingProductGuessChoice="";
   // The challenge is an independent section and remains visible after every card reveal.
@@ -321,7 +330,7 @@ $("productGuessCloseBtn").addEventListener("click",()=>{
   pendingProductGuessCard=null;pendingProductGuessChoice="";productGuessHasResult=false;
   $("productGuessResult").hidden=true;$("productGuessResult").textContent="";
   $("productGuessChoices").hidden=true;$("productGuessQuestion").hidden=false;
-  $("productGuessPanel").hidden=false;
+  $("productGuessPanel").hidden=true;
   $("openActions").hidden=false;
   updateDrawControls();
 });

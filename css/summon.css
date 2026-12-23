@@ -321,3 +321,10 @@
 .product-guess-result{margin:12px 0;padding:10px 12px;border-radius:12px;background:rgba(212,170,86,.13);border:1px solid rgba(212,170,86,.38);font-weight:800;line-height:1.45}
 .product-guess-close{display:block;width:100%;margin-top:10px;padding:9px 14px;border:1px solid var(--line,rgba(255,255,255,.18));border-radius:12px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
 .product-guess-close:hover{background:rgba(255,255,255,.07)}
+
+
+/* Respect the HTML hidden state even when responsive layout rules set display:block. */
+.side-note #productGuessPanel[hidden],
+.gacha-layout #productGuessPanel[hidden],
+#productGuessPanel[hidden],
+#productGuessPanel [hidden]{display:none!important;visibility:hidden!important}
