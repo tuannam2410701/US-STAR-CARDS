@@ -186,6 +186,8 @@ function resetBatchExperience(){
 let pendingProductGuessCard=null;
 let pendingProductGuessChoice="";
 let productGuessHasResult=false;
+// The quiz stays opted out until the user explicitly presses “Có”.
+let productGuessEnabled=false;
 function showProductGuessPrompt(){
   pendingProductGuessCard=null;pendingProductGuessChoice="";
   $("productGuessPanel").hidden=false;
@@ -289,8 +291,8 @@ function revealSelectedCard(card,guessedProduct=null){
     productGuessHasResult=hasGuess;
     if(hasGuess){$("productGuessResult").textContent=guessFeedback;$("productGuessResult").hidden=false;}
     else{$("productGuessResult").textContent="";$("productGuessResult").hidden=true;}
-    // Mỗi lần mở thẻ, làm mới lựa chọn để người chơi đoán thẻ kế tiếp.
-    prepareProductGuess();
+    // Only continue showing answer choices while the user has opted in.
+    if(productGuessEnabled)prepareProductGuess();
     $("revealHint").textContent=(isDuplicate?"Bản trùng · đã cộng vào bộ sưu tập":"Đã nhận thẻ mới")+(guessFeedback?" · "+guessFeedback:"");
     state.owned[card.id]=(Number(state.owned[card.id])||0)+1;
     const rewardedMovies=rewardNewMovieCompletions(new Map([[completionBefore.key,completionBefore.complete]]));
@@ -299,8 +301,8 @@ function revealSelectedCard(card,guessedProduct=null){
     showToast(info.toastPrefix+card.name+(card.movie?" · "+card.movie:"")+(isDuplicate?" · bản trùng":"")+(guessFeedback?" · "+guessFeedback:"")+(rewardedMovies.length?" · Hoàn thành bộ sưu tập nghệ sĩ +15 vé: "+rewardedMovies.join(", "):""));
   },revealDelay);
 }
-$("productGuessYesBtn").addEventListener("click",prepareProductGuess);
-$("productGuessFlipBtn").addEventListener("click",openCard);$("productGuessCloseBtn").addEventListener("click",()=>{pendingProductGuessCard=null;pendingProductGuessChoice="";productGuessHasResult=false;$("productGuessResult").hidden=true;$("productGuessResult").textContent="";$("productGuessChoices").hidden=true;$("productGuessQuestion").hidden=false;$("productGuessPanel").hidden=false;$("openActions").hidden=false;updateDrawControls();});
+$("productGuessYesBtn").addEventListener("click",()=>{productGuessEnabled=true;prepareProductGuess();});
+$("productGuessFlipBtn").addEventListener("click",openCard);$("productGuessCloseBtn").addEventListener("click",()=>{productGuessEnabled=false;pendingProductGuessCard=null;pendingProductGuessChoice="";productGuessHasResult=false;$("productGuessResult").hidden=true;$("productGuessResult").textContent="";$("productGuessChoices").hidden=true;$("productGuessQuestion").hidden=false;$("productGuessPanel").hidden=false;$("openActions").hidden=false;updateDrawControls();});
 
 function renderBatchSpotlight(card,result){  const info=rarityInfo[card.rarity]||rarityInfo.R,art=$("batchSpotlightArt"),spotlight=$("batchSpotlight");
   spotlight.className="batch-spotlight rarity-"+rarityCssKey(card.rarity);spotlight.style.setProperty("--rarity",info.color);
