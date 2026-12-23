@@ -114,3 +114,8 @@
 /* Keep the original icon spacing; label spans should not add extra margins. */
 #openBtn > span:not(:first-child),
 #openThreeBtn > span:not(:first-child){margin-right:0}
+
+
+/* Slightly enlarge the main card-flip button labels, without changing v84 typography elsewhere. */
+#openBtn .desktop-label,#openBtn .mobile-label,
+#openThreeBtn .desktop-label,#openThreeBtn .mobile-label{font-size:14px}
