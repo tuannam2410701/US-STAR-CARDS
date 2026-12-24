@@ -116,6 +116,5 @@
 #openThreeBtn > span:not(:first-child){margin-right:0}
 
 
-/* Slightly enlarge the main card-flip button labels, without changing v84 typography elsewhere. */
-#openBtn .desktop-label,#openBtn .mobile-label,
-#openThreeBtn .desktop-label,#openThreeBtn .mobile-label{font-size:14px}
+/* Match the single-card button label typography to the three-card button, preserving its own text color. */
+#openBtn .desktop-label,#openBtn .mobile-label{font-family:var(--sans);font-size:14px;font-weight:700;letter-spacing:1.1px}
