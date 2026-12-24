@@ -107,4 +107,4 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 
 
 /* Mobile: Lật thẻ button typography */
-@media(max-width:650px){.primary-btn{font-size:15px;}}
+@media(max-width:650px){.primary-btn{font-size:13px;}}
