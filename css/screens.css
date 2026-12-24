@@ -117,4 +117,4 @@
 
 
 /* Match the single-card button label typography to the three-card button, preserving its own text color. */
-#openBtn .desktop-label,#openBtn .mobile-label{font-family:var(--sans);font-size:14px;font-weight:700;letter-spacing:1.1px}
+#openBtn .desktop-label,#openBtn .mobile-label{font-family:var(--sans);font-size:25px;font-weight:700;letter-spacing:1.1px}
