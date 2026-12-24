@@ -104,3 +104,6 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 .toast-dismiss{flex:0 0 auto;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;padding:7px 12px;font:inherit;font-size:11px;cursor:pointer}
 .toast-dismiss:hover{background:#ffffff12}
 
+
+/* Lật thẻ button typography: 17px */
+.primary-btn{font-size:17px;}
