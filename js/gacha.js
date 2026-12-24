@@ -314,23 +314,12 @@ $("productGuessYesBtn").addEventListener("click",()=>{
   productGuessHasResult=false;
   prepareProductGuess();
 });
-$("productGuessNoBtn").addEventListener("click",()=>{
-  productGuessEnabled=false;
-  pendingProductGuessCard=null;pendingProductGuessChoice="";productGuessHasResult=false;
-  $("productGuessPanel").hidden=true;
-  $("productGuessChoices").hidden=true;
-  $("productGuessResult").hidden=true;$("productGuessResult").textContent="";
-  $("openActions").hidden=false;
-  updateDrawControls();
-});
 $("productGuessFlipBtn").addEventListener("click",openCard);
 $("productGuessCloseBtn").addEventListener("click",()=>{
+  // Closing the answer stage returns to the initial consent question.
   productGuessEnabled=false;
-  pendingProductGuessCard=null;pendingProductGuessChoice="";productGuessHasResult=false;
-  $("productGuessResult").hidden=true;$("productGuessResult").textContent="";
-  $("productGuessChoices").hidden=true;$("productGuessQuestion").hidden=false;
-  $("productGuessPanel").hidden=true;
-  $("openActions").hidden=false;
+  productGuessHasResult=false;
+  showProductGuessPrompt();
   updateDrawControls();
 });
 
