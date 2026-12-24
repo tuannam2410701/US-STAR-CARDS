@@ -107,4 +107,4 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 
 /* Slightly enlarge only the single-card flip button label on desktop and mobile. */
 #openBtn .desktop-label,
-#openBtn .mobile-label{font-size:18px}
+#openBtn .mobile-label{font-size:20px}
