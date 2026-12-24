@@ -116,8 +116,8 @@
 #openThreeBtn > span:not(:first-child){margin-right:0}
 
 
-/* Match every text element in the single-card button to the three-card button typography. */
-#openBtn{font-size:11px;letter-spacing:1.1px}
-#openBtn > span{font-size:15px}
-#openBtn .desktop-label,#openBtn .mobile-label{font-family:var(--sans);font-size:15px;font-weight:700;letter-spacing:1.1px}
+/* Balance the two opening buttons with matching typography and icon sizing. */
+#openBtn{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:1.1px}
+#openBtn > span:first-child{font-size:15px}
+#openBtn .desktop-label,#openBtn .mobile-label{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:1.1px}
 #openBtn small{font-size:9px}
