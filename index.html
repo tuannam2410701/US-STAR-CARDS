@@ -325,7 +325,14 @@
             </div>
             <div class="music-now-playing"><small>ĐANG PHÁT</small><strong id="musicNowTitle">Chưa chọn bài hát</strong><span id="musicNowArtist">Hãy tìm một bài hát để bắt đầu</span></div>
             <audio id="musicPlayerAudio" preload="metadata"></audio>
-            <div class="music-playback-controls"><button type="button" id="musicPlayBtn" aria-label="Phát nhạc" disabled>▶</button><button type="button" id="musicPauseBtn" aria-label="Tạm dừng" disabled>Ⅱ</button><span id="musicPlaybackStatus">SẴN SÀNG</span></div>
+            <div class="music-progress">
+              <input id="musicProgressBar" class="music-progress-bar" type="range" min="0" max="1000" value="0" step="1" aria-label="Tua bài hát" disabled>
+              <div class="music-progress-times"><span id="musicCurrentTime">0:00</span><span id="musicRemainingTime">-0:00</span></div>
+            </div>
+            <div class="music-playback-controls">
+              <button type="button" id="musicToggleBtn" aria-label="Phát nhạc" title="Phát nhạc" disabled>▶</button>
+              <span id="musicPlaybackStatus">SẴN SÀNG</span>
+            </div>
           </section>
           <section class="music-search-panel">
             <label class="music-search-label" for="musicSearchInput">Tìm bài hát hoặc nghệ sĩ</label>
