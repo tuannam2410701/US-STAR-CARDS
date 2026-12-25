@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="css/leaderboard.css" />
   <link rel="stylesheet" href="css/collection-tools.css" />
   <link rel="stylesheet" href="css/song-game.css?v=remove-listen-only-1" />
-  <link rel="stylesheet" href="css/music-player.css?v=vinyl-controls-2" />
+  <link rel="stylesheet" href="css/music-player.css?v=vinyl-controls-3" />
   <link rel="stylesheet" href="css/super-memory.css?v=memory-match-2" />
 </head>
 <body>
@@ -340,6 +340,7 @@
                 <label for="musicDiscSpeed">Tốc độ xoay <strong id="musicDiscSpeedValue">1.0×</strong></label>
                 <input id="musicDiscSpeed" type="range" min="0.5" max="3" step="0.1" value="1" aria-label="Điều chỉnh tốc độ xoay đĩa">
                 <div class="music-disc-speed-range"><span>Chậm</span><span>Nhanh</span></div>
+                <label class="music-disc-pause-option" for="musicDiscKeepRotation"><input id="musicDiscKeepRotation" type="checkbox"><span>Giữ vị trí đĩa khi tạm dừng</span></label>
               </div>
               <div class="music-record" id="musicRecord" role="button" tabindex="0" aria-label="Đổi chiều xoay đĩa">
               <div class="music-record-grooves"></div>
@@ -550,7 +551,7 @@
   <script src="js/app.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/song-game.js?v=custom-artwork-1"></script>
-  <script src="js/music-player.js?v=vinyl-controls-2"></script>
+  <script src="js/music-player.js?v=vinyl-controls-3"></script>
   <script src="js/super-memory.js?v=memory-match-3"></script>
   <script src="js/vendor/lame.min.js"></script>
   <script src="js/manager.js?v=photo-year-artist-all-platforms-1"></script>
