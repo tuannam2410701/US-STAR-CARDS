@@ -89,7 +89,7 @@ applyUiPreferencesToPage();
 
 
 function showAppPage(pageName){
-  const allowed=["open","song-game","music-player","music-hub","super-memory","collection","leaderboard","manager","info"];
+  const allowed=["open","song-game","music-player","music-add","music-hub","super-memory","collection","leaderboard","manager","info"];
   const page=allowed.includes(pageName)?(pageName==="music-hub"?"song-game":pageName):"open";
   document.querySelectorAll("[data-app-page]").forEach(section=>{
     const active=section.dataset.appPage===page;
@@ -97,7 +97,7 @@ function showAppPage(pageName){
     section.classList.toggle("active",active);
   });
   document.querySelectorAll(".nav-tab[data-page]").forEach(button=>{
-    const active=button.dataset.page==="music-hub"?(page==="song-game"||page==="music-player"):button.dataset.page===page;
+    const active=button.dataset.page==="music-hub"?(page==="song-game"||page==="music-player"||page==="music-add"):button.dataset.page===page;
     button.classList.toggle("active",active);
     if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
   });
