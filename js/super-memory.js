@@ -116,6 +116,21 @@ function superMemoryFlipTile(index){
   }
   superMemoryUpdateStats();
 }
+function resetSuperMemoryProgress(){
+  superMemoryCards=[];superMemoryOpen=[];superMemoryMatched=new Set();
+  superMemoryMoves=0;superMemoryPairsFound=0;superMemoryBest=0;superMemoryGameActive=false;
+  try{localStorage.removeItem(SUPER_MEMORY_BEST_KEY);}catch(error){}
+  const board=$("superMemoryBoard");if(board)board.replaceChildren();
+  const start=$("superMemoryStartBtn"),next=$("superMemoryNextBtn");
+  if(start){start.hidden=false;start.disabled=false;}
+  if(next)next.hidden=true;
+  const round=$("superMemoryRoundLabel"),count=$("superMemoryCountdown");
+  if(round)round.textContent="TÌM CÁC CẶP GIỐNG NHAU";
+  if(count)count.textContent="0 / "+SUPER_MEMORY_PAIR_COUNT+" cặp";
+  superMemorySetMessage("Tiến độ Siêu trí nhớ đã được đặt lại. Nhấn bắt đầu để chơi ván mới.");
+  superMemoryUpdateStats();
+}
+
 function initSuperMemoryGame(){
   try{superMemoryBest=Math.max(0,Number(localStorage.getItem(SUPER_MEMORY_BEST_KEY))||0);}catch(error){superMemoryBest=0;}
   superMemoryUpdateStats();
