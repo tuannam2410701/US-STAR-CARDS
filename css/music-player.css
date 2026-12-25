@@ -1,6 +1,5 @@
 .music-subnav{display:flex;gap:9px;margin:24px 0 6px;padding:6px;border:1px solid #ffffff18;border-radius:13px;background:#ffffff05;width:max-content;max-width:100%}
 /* Nhạc mở rộng — music discovery and vinyl player */
-.music-subnav{display:flex;gap:9px;margin:24px 0 6px;padding:6px;border:1px solid #ffffff18;border-radius:13px;background:#ffffff05;width:max-content;max-width:100%}
 .music-subnav-btn{border:1px solid transparent;border-radius:9px;padding:10px 15px;background:transparent;color:var(--muted);font:600 11px var(--sans);cursor:pointer;white-space:nowrap}
 .music-subnav-btn.active{border-color:#e7c58c66;background:#e7c58c12;color:var(--gold)}
 .music-player-page{padding:28px 0 70px}
