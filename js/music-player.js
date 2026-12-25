@@ -113,6 +113,7 @@ function initMusicPlayer(){
       if(!audioFile.type.startsWith("audio/")||!imageFile.type.startsWith("image/")){feedback.textContent="Định dạng file không hợp lệ.";return;}
       submit.disabled=true;feedback.textContent="Đang kiểm tra và lưu bài hát…";
       try{
+        await ensureSongAudioHashes();
         const sha256=await calculateAudioSha256(audioFile);
         if(songGameData.songs.some(song=>song.sha256===sha256)){feedback.textContent="Bài hát này đã có trong thư viện (trùng nội dung audio).";return;}
         const artworkData=await readImage(imageFile);
