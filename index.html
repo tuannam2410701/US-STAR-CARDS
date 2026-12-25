@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="css/leaderboard.css" />
   <link rel="stylesheet" href="css/collection-tools.css" />
   <link rel="stylesheet" href="css/song-game.css?v=remove-listen-only-1" />
-  <link rel="stylesheet" href="css/music-player.css?v=expanded-music-3" />
+  <link rel="stylesheet" href="css/music-player.css?v=expanded-music-4" />
   <link rel="stylesheet" href="css/super-memory.css?v=memory-match-2" />
 </head>
 <body>
@@ -253,7 +253,7 @@
     </section>
 
     <section class="app-page" id="page-song-game" data-app-page="song-game" hidden>
-      <section class="music-subnav" aria-label="Các mục Nhạc mở rộng"><button type="button" class="music-subnav-btn active" data-music-subpage="song-game">♫ Đoán bài hát</button><button type="button" class="music-subnav-btn" data-music-subpage="music-player">◎ Hưởng thụ âm nhạc</button></section>
+      <section class="music-subnav" aria-label="Các mục Nhạc mở rộng"><button type="button" class="music-subnav-btn active" data-music-subpage="song-game">♫ Đoán bài hát</button><button type="button" class="music-subnav-btn" data-music-subpage="music-player">◎ Hưởng thụ âm nhạc</button><button type="button" class="music-subnav-btn" data-music-subpage="music-add">＋ Thêm nhạc</button></section>
       <section class="song-game-page">
         <div class="song-game-heading">
           <p class="eyebrow left-eyebrow">MUSIC MEMORY CHALLENGE</p>
@@ -314,7 +314,7 @@
 
     <section class="app-page" id="page-music-player" data-app-page="music-player" hidden>
       <section class="music-player-page">
-        <section class="music-subnav" aria-label="Các mục Nhạc mở rộng"><button type="button" class="music-subnav-btn" data-music-subpage="song-game">♫ Đoán bài hát</button><button type="button" class="music-subnav-btn active" data-music-subpage="music-player">◎ Hưởng thụ âm nhạc</button></section>
+        <section class="music-subnav" aria-label="Các mục Nhạc mở rộng"><button type="button" class="music-subnav-btn" data-music-subpage="song-game">♫ Đoán bài hát</button><button type="button" class="music-subnav-btn active" data-music-subpage="music-player">◎ Hưởng thụ âm nhạc</button><button type="button" class="music-subnav-btn" data-music-subpage="music-add">＋ Thêm nhạc</button></section>
         <div class="music-player-heading"><p class="eyebrow left-eyebrow">YOUR PERSONAL MUSIC SPACE</p><h2>Hưởng thụ <em>âm nhạc</em></h2><p>Tìm bài hát hoặc nghệ sĩ trong thư viện âm thanh của bạn và thưởng thức ngay tại đây.</p></div>
         <div class="music-player-layout">
           <section class="music-record-panel">
@@ -339,6 +339,34 @@
             <div class="music-search-box"><span>⌕</span><input id="musicSearchInput" type="search" placeholder="Nhập tên bài hát hoặc nghệ sĩ…" autocomplete="off" /></div>
             <p class="music-search-note" id="musicSearchNote">Danh sách lấy từ audio trong thẻ và các file nhạc đã thêm vào thư viện Đoán bài hát.</p>
             <div class="music-search-results" id="musicSearchResults" aria-live="polite"><div class="music-search-empty">Nhập tên bài hát hoặc nghệ sĩ để tìm kiếm.</div></div>
+          </section>
+        </div>
+      </section>
+    </section>
+
+    <section class="app-page" id="page-music-add" data-app-page="music-add" hidden>
+      <section class="music-player-page">
+        <section class="music-subnav" aria-label="Các mục Nhạc mở rộng"><button type="button" class="music-subnav-btn" data-music-subpage="song-game">♫ Đoán bài hát</button><button type="button" class="music-subnav-btn" data-music-subpage="music-player">◎ Hưởng thụ âm nhạc</button><button type="button" class="music-subnav-btn active" data-music-subpage="music-add">＋ Thêm nhạc</button></section>
+        <div class="music-player-heading"><p class="eyebrow left-eyebrow">EXPAND YOUR MUSIC LIBRARY</p><h2>Thêm <em>nhạc</em></h2><p>Thêm tệp audio và ảnh bìa riêng vào thư viện nghe nhạc của bạn.</p></div>
+        <div class="music-add-layout">
+          <form class="music-add-form" id="musicAddForm">
+            <label class="music-search-label" for="musicAddTitle">Tên bài hát</label>
+            <input class="music-add-input" id="musicAddTitle" type="text" maxlength="160" placeholder="Nhập tên bài hát…" required>
+            <label class="music-search-label" for="musicAddArtist">Tên nghệ sĩ <span>(không bắt buộc)</span></label>
+            <input class="music-add-input" id="musicAddArtist" type="text" maxlength="100" placeholder="Nhập tên nghệ sĩ…">
+            <label class="music-search-label" for="musicAddAudio">File audio</label>
+            <input class="music-add-file" id="musicAddAudio" type="file" accept="audio/*" required>
+            <label class="music-search-label" for="musicAddArtwork">Ảnh bìa</label>
+            <input class="music-add-file" id="musicAddArtwork" type="file" accept="image/*" required>
+            <button class="music-add-submit" type="submit" id="musicAddSubmit">＋ Thêm vào thư viện</button>
+            <p class="music-add-feedback" id="musicAddFeedback" aria-live="polite">Chọn file audio và ảnh bìa để thêm bài hát.</p>
+          </form>
+          <section class="music-add-preview-panel">
+            <p class="music-search-label">Xem trước ảnh bìa</p>
+            <div class="music-add-preview-disc"><img id="musicAddArtworkPreview" alt="Xem trước ảnh bìa" hidden><span id="musicAddArtworkPlaceholder">♫</span></div>
+            <strong id="musicAddPreviewTitle">Tên bài hát</strong>
+            <span id="musicAddPreviewArtist">Tên nghệ sĩ</span>
+            <small>Ảnh sẽ hiển thị tròn, phủ kín mặt đĩa.</small>
           </section>
         </div>
       </section>
