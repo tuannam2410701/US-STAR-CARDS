@@ -96,3 +96,5 @@
 .music-record.is-spinning{animation-duration:var(--music-rotation-duration,3.2s)}
 .music-record.is-spinning.is-reversed{animation-direction:reverse}
 @media(prefers-reduced-motion:reduce){.music-record.is-spinning{animation:none}}
+
+.music-disc-pause-option{display:flex;align-items:center;gap:9px;margin-top:13px;font-size:12px;color:var(--muted,#b8b8c5);cursor:pointer;text-align:left}.music-disc-pause-option input{width:16px;height:16px;accent-color:var(--gold);flex:0 0 auto}.music-record.is-paused{animation-play-state:paused}
