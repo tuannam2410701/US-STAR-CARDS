@@ -89,7 +89,8 @@ function initMusicPlayer(){
     if(Number.isFinite(audio.duration)&&audio.duration>0)audio.currentTime=(Number(event.target.value)/1000)*audio.duration;
     updateMusicPlayerProgress();
   });
-  ["play","playing","pause","ended","emptied","timeupdate","durationchange","loadedmetadata","seeking","seeked"].forEach(name=>audio.addEventListener(name,name==="timeupdate"?"updateMusicPlayerProgress":updateMusicPlayerState));
+  ["play","playing","pause","ended","emptied","durationchange","loadedmetadata","seeking","seeked"].forEach(name=>audio.addEventListener(name,updateMusicPlayerState));
+  audio.addEventListener("timeupdate",updateMusicPlayerProgress);
   window.addEventListener("beforeunload",clearMusicPlayerObjectUrl);
   renderMusicPlayerResults();
 }
