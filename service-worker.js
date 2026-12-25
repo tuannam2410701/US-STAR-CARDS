@@ -1,7 +1,7 @@
 /* US STAR CARDS — app shell cache and user-approved updates.
    For every future release, increase CACHE_NAME by one version for every website release (for example v123 -> v124).
    Never clear localStorage or IndexedDB here: those hold the user's collection. */
-const CACHE_NAME = "starry-hollywood-shell-v126";
+const CACHE_NAME = "starry-hollywood-shell-v127";
 const APP_SHELL = [
   "./",
   "./index.html",
