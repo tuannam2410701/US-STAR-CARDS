@@ -334,7 +334,14 @@
         </div>
         <div class="music-player-layout">
           <section class="music-record-panel">
-            <div class="music-record" id="musicRecord" aria-label="Đĩa nhạc">
+            <div class="music-record-frame">
+              <button type="button" class="music-disc-adjust-btn" id="musicDiscAdjustBtn" aria-expanded="false" aria-controls="musicDiscAdjustPanel">⚙ Điều chỉnh đĩa</button>
+              <div class="music-disc-adjust-panel" id="musicDiscAdjustPanel" hidden>
+                <label for="musicDiscSpeed">Tốc độ xoay <strong id="musicDiscSpeedValue">1.0×</strong></label>
+                <input id="musicDiscSpeed" type="range" min="0.5" max="3" step="0.1" value="1" aria-label="Điều chỉnh tốc độ xoay đĩa">
+                <div class="music-disc-speed-range"><span>Chậm</span><span>Nhanh</span></div>
+              </div>
+              <div class="music-record" id="musicRecord" role="button" tabindex="0" aria-label="Đổi chiều xoay đĩa">
               <div class="music-record-grooves"></div>
               <div class="music-record-label" id="musicRecordLabel"><span>♫</span></div>
               <div class="music-record-hole"></div>
