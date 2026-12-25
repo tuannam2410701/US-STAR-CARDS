@@ -1,6 +1,6 @@
-# Starry Hollywood Cards
+# US STAR CARDS
 
-**Starry Hollywood Cards** là trò chơi sưu tầm và quản lý thẻ nghệ sĩ chạy trực tiếp trên trình duyệt, xây dựng bằng HTML, CSS và JavaScript thuần. Dự án hỗ trợ máy tính và điện thoại, có thể cài đặt như PWA và triển khai trên GitHub Pages.
+**US STAR CARDS** là trò chơi sưu tầm và quản lý thẻ nghệ sĩ chạy trực tiếp trên trình duyệt, xây dựng bằng HTML, CSS và JavaScript thuần. Dự án hỗ trợ máy tính và điện thoại, có thể cài đặt như PWA và triển khai trên GitHub Pages.
 
 Người chơi có thể mở thẻ nghệ sĩ, xây dựng bộ sưu tập cá nhân, thêm ảnh và âm thanh, chơi các trò chơi nhỏ, theo dõi bảng xếp hạng và sao lưu dữ liệu của mình.
 
@@ -139,6 +139,21 @@ https://tuannam2410701.github.io/US-STAR-CARDS/
 | `js/upgrade.js` | Nâng cấp thẻ |
 | `js/app.js`, `js/main.js`, `js/utils.js` | Điều hướng, khởi tạo và tiện ích dùng chung |
 | `js/pwa.js`, `service-worker.js`, `manifest.webmanifest` | Cài đặt PWA và bộ nhớ đệm ngoại tuyến |
+
+## Lưu ý quan trọng khi cập nhật website và cache
+
+Mỗi khi có thay đổi mã nguồn và phát hành phiên bản mới của website, **bắt buộc tăng phiên bản cache trong `service-worker.js`** để trình duyệt nhận diện đây là một bản phát hành mới:
+
+1. Tìm dòng `const CACHE_NAME = "starry-hollywood-shell-v123";`.
+2. Tăng số phiên bản lên một bậc cho lần cập nhật tiếp theo, ví dụ `v123` → `v124`. Không giữ nguyên tên cache cũ sau khi đã sửa website.
+3. Commit và đẩy toàn bộ thay đổi lên nhánh đang triển khai GitHub Pages.
+4. Chờ GitHub Pages cập nhật. Trình duyệt sẽ phát hiện service worker mới và hiển thị thông báo để người dùng chủ động cập nhật, sau đó tải lại trang để dùng phiên bản mới.
+
+Nếu một tệp CSS hoặc JavaScript có tham số phiên bản riêng trong `index.html` (dạng `?v=...`), hãy cập nhật tham số đó khi cần buộc trình duyệt tải lại riêng tệp tương ứng.
+
+**Quan trọng:** Chỉ tăng tên cache để làm mới mã nguồn và giao diện; không xóa `localStorage` hoặc IndexedDB. Đây là nơi lưu bộ sưu tập, thẻ cá nhân, ảnh, âm thanh và tiến độ của người chơi.
+
+Phiên bản cache hiện tại của dự án: `starry-hollywood-shell-v123`.
 
 ## Lưu ý nội dung
 
