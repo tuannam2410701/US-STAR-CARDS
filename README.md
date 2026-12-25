@@ -145,7 +145,7 @@ https://tuannam2410701.github.io/US-STAR-CARDS/
 Mỗi khi có thay đổi mã nguồn và phát hành phiên bản mới của website, **bắt buộc tăng phiên bản cache trong `service-worker.js`** để trình duyệt nhận diện đây là một bản phát hành mới:
 
 1. Tìm dòng `const CACHE_NAME = "starry-hollywood-shell-v124";`.
-2. Tăng số phiên bản lên một bậc cho lần cập nhật tiếp theo, ví dụ `v124` → `v125`. Không giữ nguyên tên cache cũ sau khi đã sửa website.
+2. Tăng số phiên bản lên một bậc cho lần cập nhật tiếp theo, ví dụ `v125` → `v126`. Không giữ nguyên tên cache cũ sau khi đã sửa website.
 3. Commit và đẩy toàn bộ thay đổi lên nhánh đang triển khai GitHub Pages.
 4. Chờ GitHub Pages cập nhật. Trình duyệt sẽ phát hiện service worker mới và hiển thị thông báo để người dùng chủ động cập nhật, sau đó tải lại trang để dùng phiên bản mới.
 
@@ -153,7 +153,7 @@ Nếu một tệp CSS hoặc JavaScript có tham số phiên bản riêng trong 
 
 **Quan trọng:** Chỉ tăng tên cache để làm mới mã nguồn và giao diện; không xóa `localStorage` hoặc IndexedDB. Đây là nơi lưu bộ sưu tập, thẻ cá nhân, ảnh, âm thanh và tiến độ của người chơi.
 
-Phiên bản cache hiện tại của dự án: `starry-hollywood-shell-v124`.
+Phiên bản cache hiện tại của dự án: `starry-hollywood-shell-v125`.
 
 ## Lưu ý nội dung
 
