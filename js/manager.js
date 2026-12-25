@@ -519,6 +519,35 @@ $("fieldAudio").addEventListener("change",async event=>{
 $("removeAudioBtn").addEventListener("click",()=>{
   pendingAudioData=null;audioRemoved=true;$("fieldAudio").value="";stopAudioPreview();$("audioPreview").removeAttribute("src");$("audioPreview").load();$("audioPreviewWrap").hidden=true;
 });
+async function resetGameProgressForNewArtist(artistName){
+  // Keep the artist/card catalogue and all music-player library/settings intact.
+  // Reset game progress as if every available card had never been opened.
+  state={owned:{},favorites:[],cardProgress:{},productGuessCorrect:{}};
+  saveState();
+
+  const now=Date.now(),today=localDayKey(now);
+  ticketState={tickets:1,earnedToday:1,day:today,lastAccrualAt:now,missedRareDraws:0,completedMovies:{}};
+  saveTicketState();
+
+  const drawPool=getGenderFilteredCharacters();
+  try{localStorage.setItem(DRAW_CYCLE_KEY,JSON.stringify({signature:drawPool.map(card=>card.id).sort().join("|"),remainingIds:drawPool.map(card=>card.id)}));}catch(error){}
+
+  // Keep audio assets and imported tracks; reset only song-game mastery progress.
+  if(typeof songGameData!=="undefined"&&Array.isArray(songGameData.songs)){
+    songGameData.songs.forEach(song=>{song.correctCount=0;song.lastAskedDate="";});
+    if(typeof saveSongGameData==="function")await saveSongGameData();
+    if(typeof renderSongGameLibrary==="function")renderSongGameLibrary();
+  }
+  if(typeof resetSuperMemoryProgress==="function")resetSuperMemoryProgress();
+
+  if(typeof renderCollection==="function")renderCollection();
+  if(typeof updateStats==="function")updateStats();
+  if(typeof renderRarityOdds==="function")renderRarityOdds();
+  if(typeof updateDrawControls==="function")updateDrawControls();
+  if(typeof renderLeaderboard==="function")renderLeaderboard();
+  console.info("Đã đặt lại tiến độ trò chơi sau khi thêm nghệ sĩ mới:",artistName);
+}
+
 $("characterForm").addEventListener("submit",async event=>{
   event.preventDefault();
   const name=titleCaseName($("fieldName").value),movie=String($("fieldMovie").value||"").trim(),photoYear=$("photoYearAuto").checked&&!editingId?getNextPhotoYearForArtist(name):String($("fieldPhotoYear").value||"").trim(),role=String($("fieldRole").value||"").trim(),style=titleCaseName($("fieldStyle").value);
@@ -538,6 +567,7 @@ $("characterForm").addEventListener("submit",async event=>{
     $("fieldRarity").value=isLatestPhotoYear(photoYear)?"SSR":"R";
   }
   const wasEditing=Boolean(editingId),rarity=$("fieldRarity").value,current=editingId?getAnyCharacter(editingId):null,art=makeArt(rarity);
+  const artistKey=normalizedSearchKey(name),isNewArtist=!wasEditing&&!characters.some(card=>normalizedSearchKey(card.name)===artistKey);
   const changedPhoto=Boolean(pendingPhotoData);
   const fields={name,chinese:$("fieldChinese").value.trim(),movie,photoYear,role,gender:$("fieldGender").value,style,rarity,initials:makeInitials($("fieldChinese").value,name),photo:pendingPhotoData||current?.photo||"",photoFallback:changedPhoto?null:(current?.photoFallback||null),audioData:pendingAudioData||(audioRemoved||current?.audioData?.startsWith("youtube:")?"":(current?.audioData||"")),audioName:pendingAudioData?($("fieldAudio").files?.[0]?.name||"audio"):(audioRemoved||current?.audioData?.startsWith("youtube:")?"":(current?.audioName||"")),...art};
   const previous=JSON.parse(JSON.stringify(managerData));
@@ -550,7 +580,7 @@ $("characterForm").addEventListener("submit",async event=>{
     const randomId=globalThis.crypto?.randomUUID?.()||(Date.now().toString(36)+Math.random().toString(36).slice(2,10));
     managerData.custom.push({id:"card-"+randomId,...fields,photoCredit:"Ảnh do người dùng thêm",photoLicense:"Ảnh cá nhân",photoSource:""});
   }
-  if(await persistManagerData()){clearCharacterForm();rebuildCharacters();showToast(wasEditing?"Đã cập nhật thẻ.":"Đã thêm thẻ mới của "+name+".");}
+  if(await persistManagerData()){clearCharacterForm();rebuildCharacters();if(isNewArtist)await resetGameProgressForNewArtist(name);showToast(wasEditing?"Đã cập nhật thẻ.":(isNewArtist?"Đã thêm nghệ sĩ mới "+name+" và đặt lại tiến độ trò chơi.":"Đã thêm thẻ mới của "+name+"."));}
   else managerData=normalizeManagerData(previous);
 });
 $("restoreDefaultsBtn").addEventListener("click",async()=>{
