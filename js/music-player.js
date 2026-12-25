@@ -1,6 +1,6 @@
 /* music-player.js — Thư viện nghe nhạc mở rộng, dùng chung dữ liệu audio của trò Đoán bài hát. */
 let musicPlayerObjectUrl=null;
-let musicPlayerCurrentId=null;
+let musicPlayerCurrentId=null;\nlet musicPlayerRotationSpeed=1;\nlet musicPlayerReverseRotation=false;
 function getMusicPlayerArtwork(song){
   if(typeof song?.artworkData==="string"&&song.artworkData.startsWith("data:image/"))return song.artworkData;
   if(!song?.sourceCardId)return "";
@@ -52,7 +52,7 @@ function updateMusicPlayerProgress(){
 function updateMusicPlayerState(){
   const audio=$("musicPlayerAudio"),playing=!!audio&&!audio.paused&&!audio.ended;
   const toggle=$("musicToggleBtn");
-  $("musicRecord")?.classList.toggle("is-spinning",playing);
+  const record=$("musicRecord");\n  record?.classList.toggle("is-spinning",playing);\n  record?.classList.toggle("is-reversed",musicPlayerReverseRotation);\n  record?.style.setProperty("--music-rotation-duration",(3.2/musicPlayerRotationSpeed)+"s");
   toggle.disabled=!musicPlayerCurrentId;
   toggle.textContent=playing?"Ⅱ":"▶";
   toggle.setAttribute("aria-label",playing?"Tạm dừng nhạc":"Phát nhạc");
@@ -81,6 +81,12 @@ function initMusicPlayer(){
   $("musicSearchResults").addEventListener("click",event=>{
     const item=event.target.closest("[data-music-song]");if(item)playMusicLibrarySong(item.dataset.musicSong);
   });
+  const record=$("musicRecord"),adjustBtn=$("musicDiscAdjustBtn"),adjustPanel=$("musicDiscAdjustPanel"),speedInput=$("musicDiscSpeed"),speedValue=$("musicDiscSpeedValue");
+  const toggleRotationDirection=()=>{musicPlayerReverseRotation=!musicPlayerReverseRotation;record.classList.toggle("is-reversed",musicPlayerReverseRotation);record.setAttribute("aria-label",musicPlayerReverseRotation?"Đĩa nhạc đang xoay ngược chiều":"Đĩa nhạc đang xoay thuận chiều");};
+  record?.addEventListener("click",toggleRotationDirection);
+  record?.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();toggleRotationDirection();}});
+  adjustBtn?.addEventListener("click",()=>{const opening=adjustPanel.hidden;adjustPanel.hidden=!opening;adjustBtn.setAttribute("aria-expanded",String(opening));});
+  speedInput?.addEventListener("input",()=>{musicPlayerRotationSpeed=Number(speedInput.value)||1;speedValue.textContent=musicPlayerRotationSpeed.toFixed(1)+"×";record?.style.setProperty("--music-rotation-duration",(3.2/musicPlayerRotationSpeed)+"s");});
   $("musicToggleBtn").addEventListener("click",()=>{
     if(!audio.src)return;
     if(!audio.paused&&!audio.ended)audio.pause();
