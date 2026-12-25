@@ -347,7 +347,7 @@
               <div class="music-record-label" id="musicRecordLabel"><span>♫</span></div>
               <div class="music-record-hole"></div>
             </div>
-            <div class="music-now-playing"><small>ĐANG PHÁT</small><strong id="musicNowTitle">Chưa chọn bài hát</strong><span id="musicNowArtist">Hãy tìm một bài hát để bắt đầu</span></div>
+            <div class="music-now-playing"><small id="musicPlayerStatusLabel">SẴN SÀNG</small><strong id="musicNowTitle">Chưa chọn bài hát</strong><span id="musicNowArtist">Hãy tìm một bài hát để bắt đầu</span></div>
             <audio id="musicPlayerAudio" preload="metadata"></audio>
             <div class="music-progress">
               <input id="musicProgressBar" class="music-progress-bar" type="range" min="0" max="1000" value="0" step="1" aria-label="Tua bài hát" disabled>
@@ -355,7 +355,7 @@
             </div>
             <div class="music-playback-controls">
               <button type="button" id="musicToggleBtn" aria-label="Phát nhạc" title="Phát nhạc" disabled>▶</button>
-              <span id="musicPlaybackStatus">SẴN SÀNG</span>
+
             </div>
           </section>
           <section class="music-search-panel">
@@ -551,7 +551,7 @@
   <script src="js/app.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/song-game.js?v=custom-artwork-1"></script>
-  <script src="js/music-player.js?v=vinyl-controls-3"></script>
+  <script src="js/music-player.js?v=vinyl-controls-4"></script>
   <script src="js/super-memory.js?v=memory-match-3"></script>
   <script src="js/vendor/lame.min.js"></script>
   <script src="js/manager.js?v=photo-year-artist-all-platforms-1"></script>
