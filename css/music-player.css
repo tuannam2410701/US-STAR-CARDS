@@ -79,3 +79,20 @@
 .music-add-open-btn:hover{filter:brightness(1.06)}
 .music-add-layout[hidden]{display:none!important}
 @media(max-width:600px){.music-player-heading-row{align-items:flex-start;gap:10px}.music-add-open-btn{padding:10px 12px;font-size:10px;margin-top:0}}
+
+
+/* Điều khiển chiều và tốc độ xoay đĩa */
+.music-record-frame{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.music-disc-adjust-btn{align-self:flex-end;padding:9px 12px;border:1px solid #e7c58c77;border-radius:9px;background:#e7c58c12;color:var(--gold);font:600 10px var(--sans);cursor:pointer}
+.music-disc-adjust-btn:hover,.music-disc-adjust-btn:focus-visible{background:#e7c58c22;border-color:#e7c58c}
+.music-disc-adjust-panel{align-self:stretch;display:grid;gap:8px;padding:12px 14px;border:1px solid #e7c58c55;border-radius:11px;background:#101321; text-align:left}
+.music-disc-adjust-panel[hidden]{display:none!important}
+.music-disc-adjust-panel label{display:flex;justify-content:space-between;gap:12px;color:var(--text);font-size:11px}
+.music-disc-adjust-panel label strong{color:var(--gold);font-variant-numeric:tabular-nums}
+.music-disc-adjust-panel input{width:100%;accent-color:var(--gold);cursor:pointer}
+.music-disc-speed-range{display:flex;justify-content:space-between;color:var(--muted);font-size:9px}
+.music-record{cursor:pointer;outline-offset:5px}
+.music-record:focus-visible{outline:2px solid var(--gold)}
+.music-record.is-spinning{animation-duration:var(--music-rotation-duration,3.2s)}
+.music-record.is-spinning.is-reversed{animation-direction:reverse}
+@media(prefers-reduced-motion:reduce){.music-record.is-spinning{animation:none}}
