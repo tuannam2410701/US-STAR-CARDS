@@ -2,4 +2,4 @@
 
 */
 
-(async function initApp(){managerData=await readManagerData();rebuildCharacters();await initSongGame();initSuperMemoryGame();})();
+(async function initApp(){managerData=await readManagerData();rebuildCharacters();await initSongGame();renderMusicPlayerResults();initSuperMemoryGame();})();
