@@ -89,15 +89,15 @@ applyUiPreferencesToPage();
 
 
 function showAppPage(pageName){
-  const allowed=["open","song-game","super-memory","collection","leaderboard","manager","info"];
-  const page=allowed.includes(pageName)?pageName:"open";
+  const allowed=["open","song-game","music-player","music-hub","super-memory","collection","leaderboard","manager","info"];
+  const page=allowed.includes(pageName)?(pageName==="music-hub"?"song-game":pageName):"open";
   document.querySelectorAll("[data-app-page]").forEach(section=>{
     const active=section.dataset.appPage===page;
     section.hidden=!active;
     section.classList.toggle("active",active);
   });
   document.querySelectorAll(".nav-tab[data-page]").forEach(button=>{
-    const active=button.dataset.page===page;
+    const active=button.dataset.page==="music-hub"?(page==="song-game"||page==="music-player"):button.dataset.page===page;
     button.classList.toggle("active",active);
     if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
   });
@@ -105,10 +105,12 @@ function showAppPage(pageName){
   // own scroll area instead of moving the browser window.
   const activeSection=document.querySelector(`[data-app-page="${page}"]`);
   if(activeSection)activeSection.scrollTop=0;
+  document.querySelectorAll("[data-music-subpage]").forEach(button=>button.classList.toggle("active",button.dataset.musicSubpage===page));
   if(page==="leaderboard")renderLeaderboard();
   if(page==="info")updateStorageUsage();
 }
 document.querySelectorAll(".nav-tab[data-page]").forEach(button=>button.addEventListener("click",()=>showAppPage(button.dataset.page)));
+document.querySelectorAll("[data-music-subpage]").forEach(button=>button.addEventListener("click",()=>showAppPage(button.dataset.musicSubpage)));
 document.querySelector(".brand")?.addEventListener("click",event=>{event.preventDefault();showAppPage("open");});
 
 $("openBtn").addEventListener("click",openCard);$("againBtn").addEventListener("click",openCard);
