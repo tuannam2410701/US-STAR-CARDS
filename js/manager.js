@@ -534,7 +534,7 @@ async function resetGameProgressForNewArtist(artistName){
 
   // Preserve all song-game data and progress when a new artist is added.
   // Audio assets, imported tracks, correct counts, mastery, and daily question history remain unchanged.
-  if(typeof resetSuperMemoryProgress==="function")resetSuperMemoryProgress();
+  // Preserve the Super Memory record when a new artist is added.
 
   if(typeof renderCollection==="function")renderCollection();
   if(typeof updateStats==="function")updateStats();
