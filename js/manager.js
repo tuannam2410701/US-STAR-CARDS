@@ -532,12 +532,8 @@ async function resetGameProgressForNewArtist(artistName){
   const drawPool=getGenderFilteredCharacters();
   try{localStorage.setItem(DRAW_CYCLE_KEY,JSON.stringify({signature:drawPool.map(card=>card.id).sort().join("|"),remainingIds:drawPool.map(card=>card.id)}));}catch(error){}
 
-  // Keep audio assets and imported tracks; reset only song-game mastery progress.
-  if(typeof songGameData!=="undefined"&&Array.isArray(songGameData.songs)){
-    songGameData.songs.forEach(song=>{song.correctCount=0;song.lastAskedDate="";});
-    if(typeof saveSongGameData==="function")await saveSongGameData();
-    if(typeof renderSongGameLibrary==="function")renderSongGameLibrary();
-  }
+  // Preserve all song-game data and progress when a new artist is added.
+  // Audio assets, imported tracks, correct counts, mastery, and daily question history remain unchanged.
   if(typeof resetSuperMemoryProgress==="function")resetSuperMemoryProgress();
 
   if(typeof renderCollection==="function")renderCollection();
