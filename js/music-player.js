@@ -1,6 +1,8 @@
 /* music-player.js — Thư viện nghe nhạc mở rộng, dùng chung dữ liệu audio của trò Đoán bài hát. */
 let musicPlayerObjectUrl=null;
-let musicPlayerCurrentId=null;\nlet musicPlayerRotationSpeed=1;\nlet musicPlayerReverseRotation=false;
+let musicPlayerCurrentId=null;
+let musicPlayerRotationSpeed=1;
+let musicPlayerReverseRotation=false;
 function getMusicPlayerArtwork(song){
   if(typeof song?.artworkData==="string"&&song.artworkData.startsWith("data:image/"))return song.artworkData;
   if(!song?.sourceCardId)return "";
@@ -52,7 +54,10 @@ function updateMusicPlayerProgress(){
 function updateMusicPlayerState(){
   const audio=$("musicPlayerAudio"),playing=!!audio&&!audio.paused&&!audio.ended;
   const toggle=$("musicToggleBtn");
-  const record=$("musicRecord");\n  record?.classList.toggle("is-spinning",playing);\n  record?.classList.toggle("is-reversed",musicPlayerReverseRotation);\n  record?.style.setProperty("--music-rotation-duration",(3.2/musicPlayerRotationSpeed)+"s");
+  const record=$("musicRecord");
+  record?.classList.toggle("is-spinning",playing);
+  record?.classList.toggle("is-reversed",musicPlayerReverseRotation);
+  record?.style.setProperty("--music-rotation-duration",(3.2/musicPlayerRotationSpeed)+"s");
   toggle.disabled=!musicPlayerCurrentId;
   toggle.textContent=playing?"Ⅱ":"▶";
   toggle.setAttribute("aria-label",playing?"Tạm dừng nhạc":"Phát nhạc");
