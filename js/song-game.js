@@ -2,6 +2,7 @@
 const SONG_GAME_DB_KEY="songGameData";
 const SONG_MASTERY_TARGET=5;
 let songGameData={songs:[],listenOnlySongs:[]};
+let songImportMode="cards";
 let currentSongQuestionId=null;
 let currentSongQuestionUrl=null;
 let songAnswerRevealed=false;
@@ -107,7 +108,8 @@ function getSongGameLocalDateKey(date=new Date()){
   return year+"-"+month+"-"+day;
 }
 async function chooseSongQuestion(){
-  const unfinished=songGameData.songs.filter(song=>song.correctCount<SONG_MASTERY_TARGET);
+  const eligibleSongs=songGameData.songs.filter(song=>songImportMode==="cards-and-files"||!!song.sourceCardId);
+  const unfinished=eligibleSongs.filter(song=>song.correctCount<SONG_MASTERY_TARGET);
   const today=getSongGameLocalDateKey();
   const candidates=unfinished.filter(song=>song.lastAskedDate!==today);
   if(!candidates.length){
@@ -161,11 +163,12 @@ async function confirmSongAnswer(isCorrect){
 }
 function setSongImportMode(mode){
   const includeFiles=mode==="cards-and-files";
+  songImportMode=includeFiles?"cards-and-files":"cards";
   $("songModeCardsBtn")?.classList.toggle("active",!includeFiles);
   $("songModeAllBtn")?.classList.toggle("active",includeFiles);
   $("songModeCardsBtn")?.setAttribute("aria-pressed",String(!includeFiles));
   $("songModeAllBtn")?.setAttribute("aria-pressed",String(includeFiles));
-  const filePanel=$("songExternalFilesPanel");if(filePanel)filePanel.hidden=!includeFiles;
+
 }
 async function importSongFiles(fileList){
   const files=Array.from(fileList||[]).filter(file=>file&&file.type.startsWith("audio/"));
@@ -243,8 +246,6 @@ async function initSongGame(){
   if(typeof updateStats==="function")updateStats();
   $("songModeCardsBtn")?.addEventListener("click",()=>setSongImportMode("cards"));
   $("songModeAllBtn")?.addEventListener("click",()=>setSongImportMode("cards-and-files"));
-  $("songExternalFilesInput")?.addEventListener("change",event=>importSongFiles(event.target.files));
-  $("songChooseFilesBtn")?.addEventListener("click",()=>$("songExternalFilesInput")?.click());
   setSongImportMode("cards");
   $("songStartBtn")?.addEventListener("click",chooseSongQuestion);
   $("songNextBtn")?.addEventListener("click",chooseSongQuestion);
