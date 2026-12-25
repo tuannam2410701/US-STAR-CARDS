@@ -71,3 +71,11 @@
 .music-add-preview-panel>strong{font-family:var(--serif);font-size:17px;overflow-wrap:anywhere}
 .music-add-preview-panel>span,.music-add-preview-panel>small{color:var(--muted);font-size:10px}
 @media(max-width:760px){.music-add-layout{grid-template-columns:1fr;gap:13px}.music-add-form,.music-add-preview-panel{padding:17px}.music-add-preview-panel{min-height:330px}.music-add-preview-disc{width:min(220px,62vw)}}
+
+/* Inline add-audio action on the music listening page */
+.music-player-heading-row{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:8px}
+.music-player-heading-row .music-player-heading{min-width:0;flex:1}
+.music-add-open-btn{flex:0 0 auto;margin-top:4px;padding:12px 19px;border:1px solid #e7c58c88;border-radius:11px;background:linear-gradient(110deg,#f3d99f,#c99b55);color:#171521;font:700 11px var(--sans);cursor:pointer;white-space:nowrap;box-shadow:0 5px 16px #0003}
+.music-add-open-btn:hover{filter:brightness(1.06)}
+.music-add-layout[hidden]{display:none!important}
+@media(max-width:600px){.music-player-heading-row{align-items:flex-start;gap:10px}.music-add-open-btn{padding:10px 12px;font-size:10px;margin-top:0}}
