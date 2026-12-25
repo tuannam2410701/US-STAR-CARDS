@@ -52,3 +52,22 @@
 @media(max-width:420px){.music-record-panel{min-height:350px}.music-record{width:min(210px,64vw)}.music-now-playing strong{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.music-record.is-spinning{animation:none}}
 
+
+/* Add music form and circular artwork preview */
+.music-add-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:18px;margin-top:25px;align-items:stretch}
+.music-add-form,.music-add-preview-panel{border:1px solid #ffffff18;border-radius:17px;background:linear-gradient(145deg,#ffffff09,#ffffff03);padding:23px;min-width:0}
+.music-add-form{display:flex;flex-direction:column;gap:10px}
+.music-add-form .music-search-label{margin:5px 0 0}
+.music-search-label span{font-weight:400;color:var(--muted)}
+.music-add-input,.music-add-file{width:100%;min-width:0;padding:13px;border:1px solid #ffffff25;border-radius:10px;background:#0c0f1b;color:var(--text);font:12px var(--sans)}
+.music-add-file{padding:10px}
+.music-add-submit{margin-top:9px;padding:14px;border:1px solid #e7c58c88;border-radius:11px;background:linear-gradient(110deg,#f3d99f,#c99b55);color:#171521;font:700 12px var(--sans);cursor:pointer}
+.music-add-submit:disabled{opacity:.55;cursor:wait}
+.music-add-feedback{min-height:30px;margin:3px 0 0;color:var(--muted);font-size:10px;line-height:1.6}
+.music-add-preview-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px;min-height:390px}
+.music-add-preview-disc{width:min(250px,65vw);aspect-ratio:1;overflow:hidden;border-radius:50%;display:grid;place-items:center;background:repeating-radial-gradient(circle,#202332 0 2px,#111421 3px 5px,#25293a 6px 7px);border:1px solid #ffffff25;box-shadow:0 15px 45px #0008}
+.music-add-preview-disc img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.music-add-preview-disc span{font-size:48px;color:var(--gold)}
+.music-add-preview-panel>strong{font-family:var(--serif);font-size:17px;overflow-wrap:anywhere}
+.music-add-preview-panel>span,.music-add-preview-panel>small{color:var(--muted);font-size:10px}
+@media(max-width:760px){.music-add-layout{grid-template-columns:1fr;gap:13px}.music-add-form,.music-add-preview-panel{padding:17px}.music-add-preview-panel{min-height:330px}.music-add-preview-disc{width:min(220px,62vw)}}
