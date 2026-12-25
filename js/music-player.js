@@ -70,7 +70,8 @@ function updateMusicPlayerState(){
   toggle.textContent=playing?"Ⅱ":"▶";
   toggle.setAttribute("aria-label",playing?"Tạm dừng nhạc":"Phát nhạc");
   toggle.title=playing?"Tạm dừng nhạc":"Phát nhạc";
-  $("musicPlaybackStatus").textContent=playing?"ĐANG PHÁT":musicPlayerCurrentId?(audio.ended?"ĐÃ PHÁT XONG":"TẠM DỪNG"):"SẴN SÀNG";
+  const statusLabel=$("musicPlayerStatusLabel");
+  if(statusLabel)statusLabel.textContent=playing?"ĐANG PHÁT":musicPlayerCurrentId?(audio.ended?"ĐÃ PHÁT XONG":"TẠM DỪNG"):"SẴN SÀNG";
   updateMusicPlayerProgress();
 }
 async function playMusicLibrarySong(id){
