@@ -153,7 +153,7 @@ Nếu một tệp CSS hoặc JavaScript có tham số phiên bản riêng trong 
 
 **Quan trọng:** Chỉ tăng tên cache để làm mới mã nguồn và giao diện; không xóa `localStorage` hoặc IndexedDB. Đây là nơi lưu bộ sưu tập, thẻ cá nhân, ảnh, âm thanh và tiến độ của người chơi.
 
-Phiên bản cache hiện tại của dự án: `starry-hollywood-shell-v126`.
+Phiên bản cache hiện tại của dự án: `starry-hollywood-shell-v127`.
 
 ## Lưu ý nội dung
 
