@@ -3,6 +3,7 @@ let musicPlayerObjectUrl=null;
 let musicPlayerCurrentId=null;
 let musicPlayerRotationSpeed=1;
 let musicPlayerReverseRotation=false;
+let musicPlayerKeepRotationOnPause=localStorage.getItem("musicPlayerKeepRotationOnPause")==="true";
 function getMusicPlayerArtwork(song){
   if(typeof song?.artworkData==="string"&&song.artworkData.startsWith("data:image/"))return song.artworkData;
   if(!song?.sourceCardId)return "";
@@ -55,7 +56,14 @@ function updateMusicPlayerState(){
   const audio=$("musicPlayerAudio"),playing=!!audio&&!audio.paused&&!audio.ended;
   const toggle=$("musicToggleBtn");
   const record=$("musicRecord");
-  record?.classList.toggle("is-spinning",playing);
+  if(playing){
+    record?.classList.add("is-spinning");
+    record?.classList.remove("is-paused");
+  }else if(audio&&musicPlayerCurrentId&&!audio.ended&&musicPlayerKeepRotationOnPause){
+    record?.classList.add("is-spinning","is-paused");
+  }else{
+    record?.classList.remove("is-spinning","is-paused");
+  }
   record?.classList.toggle("is-reversed",musicPlayerReverseRotation);
   record?.style.setProperty("--music-rotation-duration",(3.2/musicPlayerRotationSpeed)+"s");
   toggle.disabled=!musicPlayerCurrentId;
@@ -69,6 +77,7 @@ async function playMusicLibrarySong(id){
   const song=getMusicPlayerSongs().find(item=>String(item.id)===String(id));if(!song)return;
   const audio=$("musicPlayerAudio");
   audio.pause();audio.removeAttribute("src");audio.load();clearMusicPlayerObjectUrl();
+  $("musicRecord")?.classList.remove("is-spinning","is-paused");
   const data=getSongAudioData(song);
   if(data)audio.src=data;
   else if(song.audioBlob instanceof Blob){musicPlayerObjectUrl=URL.createObjectURL(song.audioBlob);audio.src=musicPlayerObjectUrl;}
@@ -86,7 +95,15 @@ function initMusicPlayer(){
   $("musicSearchResults").addEventListener("click",event=>{
     const item=event.target.closest("[data-music-song]");if(item)playMusicLibrarySong(item.dataset.musicSong);
   });
-  const record=$("musicRecord"),adjustBtn=$("musicDiscAdjustBtn"),adjustPanel=$("musicDiscAdjustPanel"),speedInput=$("musicDiscSpeed"),speedValue=$("musicDiscSpeedValue");
+  const record=$("musicRecord"),adjustBtn=$("musicDiscAdjustBtn"),adjustPanel=$("musicDiscAdjustPanel"),speedInput=$("musicDiscSpeed"),speedValue=$("musicDiscSpeedValue"),keepRotationInput=$("musicDiscKeepRotation");
+  if(keepRotationInput){
+    keepRotationInput.checked=musicPlayerKeepRotationOnPause;
+    keepRotationInput.addEventListener("change",()=>{
+      musicPlayerKeepRotationOnPause=keepRotationInput.checked;
+      localStorage.setItem("musicPlayerKeepRotationOnPause",String(musicPlayerKeepRotationOnPause));
+      updateMusicPlayerState();
+    });
+  }
   const toggleRotationDirection=()=>{musicPlayerReverseRotation=!musicPlayerReverseRotation;record.classList.toggle("is-reversed",musicPlayerReverseRotation);record.setAttribute("aria-label",musicPlayerReverseRotation?"Đĩa nhạc đang xoay ngược chiều":"Đĩa nhạc đang xoay thuận chiều");};
   record?.addEventListener("click",toggleRotationDirection);
   record?.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();toggleRotationDirection();}});
