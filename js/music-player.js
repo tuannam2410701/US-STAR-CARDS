@@ -41,7 +41,9 @@ function updateMusicPlayerProgress(){
   const audio=$("musicPlayerAudio"),bar=$("musicProgressBar");
   if(!audio||!bar)return;
   const duration=Number.isFinite(audio.duration)?audio.duration:0,current=audio.currentTime||0;
-  bar.value=duration?Math.round(current/duration*1000):0;
+  const progress=duration?current/duration*100:0;
+  bar.value=Math.round(progress*10);
+  bar.style.setProperty("--music-progress",progress+"%");
   bar.disabled=!musicPlayerCurrentId||!duration;
   $("musicCurrentTime").textContent=formatMusicPlayerTime(current);
   $("musicRemainingTime").textContent="-"+formatMusicPlayerTime(Math.max(0,duration-current));
