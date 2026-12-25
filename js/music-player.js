@@ -32,12 +32,30 @@ function setMusicPlayerArtwork(song){
 function clearMusicPlayerObjectUrl(){
   if(musicPlayerObjectUrl){URL.revokeObjectURL(musicPlayerObjectUrl);musicPlayerObjectUrl=null;}
 }
+function formatMusicPlayerTime(seconds){
+  if(!Number.isFinite(seconds)||seconds<0)return "0:00";
+  const value=Math.floor(seconds),minutes=Math.floor(value/60),remainder=value%60;
+  return minutes+":"+String(remainder).padStart(2,"0");
+}
+function updateMusicPlayerProgress(){
+  const audio=$("musicPlayerAudio"),bar=$("musicProgressBar");
+  if(!audio||!bar)return;
+  const duration=Number.isFinite(audio.duration)?audio.duration:0,current=audio.currentTime||0;
+  bar.value=duration?Math.round(current/duration*1000):0;
+  bar.disabled=!musicPlayerCurrentId||!duration;
+  $("musicCurrentTime").textContent=formatMusicPlayerTime(current);
+  $("musicRemainingTime").textContent="-"+formatMusicPlayerTime(Math.max(0,duration-current));
+}
 function updateMusicPlayerState(){
   const audio=$("musicPlayerAudio"),playing=!!audio&&!audio.paused&&!audio.ended;
+  const toggle=$("musicToggleBtn");
   $("musicRecord")?.classList.toggle("is-spinning",playing);
-  $("musicPlayBtn").disabled=!musicPlayerCurrentId||playing;
-  $("musicPauseBtn").disabled=!musicPlayerCurrentId||!playing;
-  $("musicPlaybackStatus").textContent=playing?"ĐANG PHÁT":musicPlayerCurrentId?"TẠM DỪNG":"SẴN SÀNG";
+  toggle.disabled=!musicPlayerCurrentId;
+  toggle.textContent=playing?"Ⅱ":"▶";
+  toggle.setAttribute("aria-label",playing?"Tạm dừng nhạc":"Phát nhạc");
+  toggle.title=playing?"Tạm dừng nhạc":"Phát nhạc";
+  $("musicPlaybackStatus").textContent=playing?"ĐANG PHÁT":musicPlayerCurrentId?(audio.ended?"ĐÃ PHÁT XONG":"TẠM DỪNG"):"SẴN SÀNG";
+  updateMusicPlayerProgress();
 }
 async function playMusicLibrarySong(id){
   const song=getMusicPlayerSongs().find(item=>String(item.id)===String(id));if(!song)return;
@@ -60,9 +78,16 @@ function initMusicPlayer(){
   $("musicSearchResults").addEventListener("click",event=>{
     const item=event.target.closest("[data-music-song]");if(item)playMusicLibrarySong(item.dataset.musicSong);
   });
-  $("musicPlayBtn").addEventListener("click",()=>{if(audio.src)audio.play().catch(()=>showToast("Không thể phát bài hát này."));});
-  $("musicPauseBtn").addEventListener("click",()=>audio.pause());
-  ["play","playing","pause","ended","emptied"].forEach(name=>audio.addEventListener(name,updateMusicPlayerState));
+  $("musicToggleBtn").addEventListener("click",()=>{
+    if(!audio.src)return;
+    if(!audio.paused&&!audio.ended)audio.pause();
+    else{if(audio.ended)audio.currentTime=0;audio.play().catch(()=>showToast("Không thể phát bài hát này."));}
+  });
+  $("musicProgressBar").addEventListener("input",event=>{
+    if(Number.isFinite(audio.duration)&&audio.duration>0)audio.currentTime=(Number(event.target.value)/1000)*audio.duration;
+    updateMusicPlayerProgress();
+  });
+  ["play","playing","pause","ended","emptied","timeupdate","durationchange","loadedmetadata","seeking","seeked"].forEach(name=>audio.addEventListener(name,name==="timeupdate"?"updateMusicPlayerProgress":updateMusicPlayerState));
   window.addEventListener("beforeunload",clearMusicPlayerObjectUrl);
   renderMusicPlayerResults();
 }
