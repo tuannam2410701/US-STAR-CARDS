@@ -22,10 +22,16 @@
 .music-now-playing strong{font-family:var(--serif);font-size:18px;overflow-wrap:anywhere}
 .music-now-playing span{font-size:10px;color:var(--muted)}
 #musicPlayerAudio{display:none}
-.music-playback-controls{display:flex;align-items:center;gap:10px;margin-top:17px}
-.music-playback-controls button{width:38px;height:38px;border-radius:50%;border:1px solid #e7c58c77;background:#e7c58c12;color:var(--gold);font-size:15px;cursor:pointer}
-.music-playback-controls button:disabled{opacity:.35;cursor:not-allowed}
-.music-playback-controls span{font-size:8px;letter-spacing:1.2px;color:var(--muted);margin-left:4px}
+.music-progress{width:min(100%,420px);margin-top:20px}
+.music-progress-bar{--music-progress:0%;display:block;width:100%;height:5px;margin:0;appearance:none;-webkit-appearance:none;border:0;border-radius:999px;background:linear-gradient(to right,var(--gold) 0%,var(--gold) var(--music-progress,0%),#ffffff24 var(--music-progress,0%),#ffffff24 100%);cursor:pointer;touch-action:pan-y}
+.music-progress-bar::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:var(--gold);border:1px solid #fff5;box-shadow:0 0 0 3px #e7c58c22}
+.music-progress-bar::-moz-range-thumb{width:11px;height:11px;border:0;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px #e7c58c22}
+.music-progress-bar:disabled{opacity:.45;cursor:default}
+.music-progress-times{display:flex;justify-content:space-between;margin-top:8px;color:var(--muted);font:12px var(--sans);font-variant-numeric:tabular-nums}
+.music-playback-controls{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:12px}
+.music-playback-controls button{width:48px;height:48px;border-radius:50%;border:1px solid #e7c58c99;background:linear-gradient(145deg,#f3d99f,#c99b55);color:#171521;font-size:19px;cursor:pointer;box-shadow:0 5px 18px #0005}
+.music-playback-controls button:disabled{opacity:.4;cursor:not-allowed}
+.music-playback-controls span{font-size:8px;letter-spacing:1.2px;color:var(--muted)}
 .music-search-panel{min-height:460px}
 .music-search-label{display:block;font-size:12px;font-weight:600;margin:3px 0 10px}
 .music-search-box{display:flex;align-items:center;gap:10px;padding:0 13px;border:1px solid #ffffff25;border-radius:11px;background:#0c0f1b}
