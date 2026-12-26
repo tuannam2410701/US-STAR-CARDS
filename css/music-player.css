@@ -142,3 +142,19 @@
 .music-disc-delete-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 .music-disc-edit-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.music-disc-edit-heading h3{margin:0;font-family:var(--serif);font-size:22px;font-weight:500;color:var(--text)}.music-disc-edit-layout{margin:22px 0 28px}.music-disc-edit-layout[hidden]{display:none!important}
+
+/* Thiết lập phạm vi nghệ sĩ cho vòng quay phát nhạc */
+.music-random-controls{display:flex;align-items:stretch;gap:9px;margin-top:13px}
+.music-random-controls .music-random-play-btn{flex:1;width:auto;min-width:0;margin-top:0}
+.music-random-settings-btn{flex:0 0 50px;display:grid;place-items:center;border:1px solid #e7c58c88;border-radius:11px;background:#e7c58c12;color:var(--gold);font-size:21px;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.music-random-settings-btn:hover,.music-random-settings-btn[aria-expanded="true"]{background:#e7c58c24;border-color:var(--gold)}
+.music-random-settings-btn:active{transform:scale(.96)}
+.music-random-settings-panel{margin-top:10px;padding:15px;border:1px solid #e7c58c44;border-radius:12px;background:linear-gradient(145deg,#ffffff0b,#ffffff04)}
+.music-random-settings-title{margin:0 0 11px;color:var(--text);font-size:11px;font-weight:700}
+.music-random-mode{display:flex;align-items:center;gap:9px;padding:8px 0;color:var(--text);font-size:11px;cursor:pointer}
+.music-random-mode input,.music-random-artist-option input{width:15px;height:15px;margin:0;accent-color:var(--gold);flex:none}
+.music-random-artist-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,155px),1fr));gap:7px;margin-top:8px;padding:11px;border-radius:9px;background:#080b15aa;max-height:190px;overflow:auto}
+.music-random-artist-option{display:flex;align-items:center;gap:8px;min-width:0;color:var(--muted);font-size:10px;cursor:pointer}
+.music-random-artist-option span{overflow-wrap:anywhere}
+.music-random-settings-note,.music-random-settings-empty{margin:9px 0 0;color:var(--muted);font-size:10px;line-height:1.6}
+@media(max-width:420px){.music-random-settings-btn{flex-basis:46px}}
