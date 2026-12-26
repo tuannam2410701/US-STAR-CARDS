@@ -27,8 +27,14 @@
 .song-storage-stats strong{font-family:var(--serif);font-size:16px;color:var(--gold);overflow-wrap:anywhere}
 @media(max-width:420px){.song-storage-stats{gap:7px}.song-storage-stats>div{padding:9px}.song-storage-stats small{font-size:7px;letter-spacing:.4px}.song-storage-stats strong{font-size:14px}}
 
-/* A single set of real vinyl grooves expands outward.
-   One groove layer only: no duplicated rings, no overlapping wave layers. */
+/* One continuous radial groove pattern.
+   The 9px phase loop equals the gradient's repeat distance, so its reset is invisible:
+   grooves keep flowing outward without a scale jump, duplicate layers, or overlaps. */
+@property --vinyl-groove-phase{
+  syntax:"<length>";
+  inherits:false;
+  initial-value:0px;
+}
 .vinyl-disc{
   position:relative;
   isolation:isolate;
@@ -44,17 +50,15 @@
   z-index:1;
   border-radius:50%;
   pointer-events:none;
-  opacity:.76;
-  transform:scale(.12);
-  transform-origin:50% 50%;
+  --vinyl-groove-phase:0px;
   background:repeating-radial-gradient(
     circle at 50% 50%,
-    #343748 0 1px,
-    #111421 1.5px 4px,
-    #292d3e 4.5px 5.5px,
-    #101321 6px 9px
+    #343748 calc(0px - var(--vinyl-groove-phase)) calc(1px - var(--vinyl-groove-phase)),
+    #111421 calc(1.5px - var(--vinyl-groove-phase)) calc(4px - var(--vinyl-groove-phase)),
+    #292d3e calc(4.5px - var(--vinyl-groove-phase)) calc(5.5px - var(--vinyl-groove-phase)),
+    #101321 calc(6px - var(--vinyl-groove-phase)) calc(9px - var(--vinyl-groove-phase))
   );
-  will-change:transform,opacity;
+  will-change:--vinyl-groove-phase;
 }
 .vinyl-disc:before{
   position:absolute;
@@ -67,16 +71,13 @@
 }
 .vinyl-disc span{position:relative;z-index:3}
 .song-quiz-card.is-audio-playing .vinyl-disc:after{
-  animation:vinylGroovesExpand 4.8s linear infinite;
+  animation:vinylGroovesContinuous 1.8s linear infinite;
 }
-@keyframes vinylGroovesExpand{
-  0%{transform:scale(.12);opacity:0}
-  8%{opacity:.76}
-  22%{opacity:.9}
-  78%{opacity:.76}
-  100%{transform:scale(1);opacity:0}
+@keyframes vinylGroovesContinuous{
+  from{--vinyl-groove-phase:0px}
+  to{--vinyl-groove-phase:9px}
 }
 .song-quiz-card:not(.is-audio-playing) .vinyl-disc:after{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){
-  .song-quiz-card.is-audio-playing .vinyl-disc:after{animation-duration:9.6s}
+  .song-quiz-card.is-audio-playing .vinyl-disc:after{animation-duration:3.6s}
 }
