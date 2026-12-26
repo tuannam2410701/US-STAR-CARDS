@@ -53,8 +53,8 @@ async function deleteUserCreatedMusicDisc(id){
   const audio=$("musicPlayerAudio");
   if(audio&&String(musicPlayerCurrentId)===String(song.id)){
     audio.pause();audio.removeAttribute("src");audio.load();
-    if(musicPlayerCurrentObjectUrl){URL.revokeObjectURL(musicPlayerCurrentObjectUrl);musicPlayerCurrentObjectUrl=null;}
-    musicPlayerCurrentSongId=null;
+    clearMusicPlayerObjectUrl();
+    musicPlayerCurrentId=null;
     updateMusicPlayerState();
   }
   songGameData.songs.splice(index,1);
