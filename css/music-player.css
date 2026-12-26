@@ -135,3 +135,8 @@
 @media(max-width:760px){.music-disc-library-section{padding:17px}.music-disc-library-list{grid-template-columns:1fr}}
 
 
+
+.music-disc-library-item{position:relative;padding-right:48px}
+.music-disc-delete-btn{flex:none;width:29px;height:29px;display:grid;place-items:center;border:1px solid #d9797966;border-radius:9px;background:#d94f4f12;color:#e58b8b;font:500 21px/1 var(--sans);cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.music-disc-delete-btn:hover{background:#d94f4f2b;border-color:#e58b8b;color:#ffb0b0}
+.music-disc-delete-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
