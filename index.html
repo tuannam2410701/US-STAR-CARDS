@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="css/suggestions.css" />
   <link rel="stylesheet" href="css/leaderboard.css" />
   <link rel="stylesheet" href="css/collection-tools.css" />
-  <link rel="stylesheet" href="css/song-game.css?v=vinyl-effect-controls-1" />
+  <link rel="stylesheet" href="css/song-game.css?v=vinyl-groove-speed-1" />
   <link rel="stylesheet" href="css/music-player.css?v=vinyl-controls-3" />
   <link rel="stylesheet" href="css/super-memory.css?v=memory-frame-flip-3" />
 </head>
@@ -268,12 +268,12 @@
         <div class="song-game-layout">
           <section class="song-quiz-card">
             <div class="song-quiz-topline">
-              <span id="songQuestionNumber">SONG QUIZ</span>
+              <span id="songQuestionNumber">LƯỢT 1</span>
               <button class="song-effect-toggle" id="songEffectToggleBtn" type="button" aria-expanded="false" aria-controls="songEffectPanel">⚙ Chỉnh hiệu ứng</button>
             </div>
             <div class="song-effect-panel" id="songEffectPanel" hidden>
-              <label for="songGrooveStrength">Độ đậm rãnh đĩa <output id="songGrooveStrengthValue">1.3×</output></label>
-              <input id="songGrooveStrength" type="range" min="1" max="1.8" step="0.1" value="1.3">
+              <label for="songGrooveSpeed">Tốc độ rãnh đĩa <output id="songGrooveSpeedValue">1.0×</output></label>
+              <input id="songGrooveSpeed" type="range" min="0.5" max="2" step="0.1" value="1">
             </div>
             <div class="song-vinyl" aria-hidden="true"><div class="vinyl-disc"><i class="vinyl-wave vinyl-wave--first"></i><i class="vinyl-wave vinyl-wave--second"></i><i class="vinyl-wave vinyl-wave--third"></i><i class="vinyl-wave vinyl-wave--fourth"></i><span>♫</span></div></div>
             <h3>Nghe và đoán bài hát</h3>
@@ -561,7 +561,7 @@
   <script src="js/leaderboard.js"></script>
   <script src="js/app.js"></script>
   <script src="js/storage.js"></script>
-  <script src="js/song-game.js?v=vinyl-effect-controls-1"></script>
+  <script src="js/song-game.js?v=vinyl-groove-speed-1"></script>
   <script src="js/music-player.js?v=random-roulette-faster-1"></script>
   <script src="js/super-memory.js?v=memory-frame-stable-2"></script>
   <script src="js/vendor/lame.min.js"></script>
