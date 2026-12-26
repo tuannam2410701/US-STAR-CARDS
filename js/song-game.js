@@ -229,9 +229,9 @@ async function syncCardAudiosToSongLibrary(){
     const existing=byCardId.get(id);
     if(existing){
       existing.sourceCardId=id;existing.audioBlob=null;existing.audioData="";
-      existing.title=title;existing.artist=String(card.name||"");
+      existing.title=title;existing.artist=String(card.audioArtist||card.name||"");
     }else{
-      songGameData.songs.push({id:"card-audio-"+id,sourceCardId:id,title,artist:String(card.name||""),audioBlob:null,audioData:"",sourceFileName:"",sourceFileSize:0,sha256:"",correctCount:0,lastAskedDate:""});
+      songGameData.songs.push({id:"card-audio-"+id,sourceCardId:id,title,artist:String(card.audioArtist||card.name||""),audioBlob:null,audioData:"",sourceFileName:"",sourceFileSize:0,sha256:"",correctCount:0,lastAskedDate:""});
     }
   }
   await ensureSongAudioHashes();
