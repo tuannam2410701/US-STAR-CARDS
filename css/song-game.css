@@ -26,3 +26,14 @@
 .song-storage-stats small{font-size:8px;letter-spacing:.8px;color:var(--muted);line-height:1.5}
 .song-storage-stats strong{font-family:var(--serif);font-size:16px;color:var(--gold);overflow-wrap:anywhere}
 @media(max-width:420px){.song-storage-stats{gap:7px}.song-storage-stats>div{padding:9px}.song-storage-stats small{font-size:7px;letter-spacing:.4px}.song-storage-stats strong{font-size:14px}}
+
+/* Expanding concentric sound ripples while the song is playing */
+.vinyl-disc{overflow:visible}
+.vinyl-ripples{position:absolute;inset:0;display:grid;place-items:center;z-index:0;pointer-events:none}
+.vinyl-ripples i{position:absolute;width:48px;height:48px;border:1.5px solid #e7c58c;border-radius:50%;opacity:0;transform:scale(.55)}
+.vinyl-symbol{position:relative;z-index:2}
+.song-quiz-card.is-audio-playing .vinyl-ripples i{animation:songSoundRipple 2.1s ease-out infinite}
+.song-quiz-card.is-audio-playing .vinyl-ripples i:nth-child(2){animation-delay:.7s}
+.song-quiz-card.is-audio-playing .vinyl-ripples i:nth-child(3){animation-delay:1.4s}
+@keyframes songSoundRipple{0%{opacity:.75;transform:scale(.55)}75%{opacity:.22}100%{opacity:0;transform:scale(3.35)}}
+@media(prefers-reduced-motion:reduce){.song-quiz-card.is-audio-playing .vinyl-ripples i{animation-duration:4s}}
