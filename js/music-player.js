@@ -5,6 +5,11 @@ let musicPlaybackHistory=[];
 let musicPlaybackHistoryIndex=-1;
 let musicPlayerShuffleEnabled=localStorage.getItem("musicPlayerShuffleEnabled")==="true";
 let musicPlayerRepeatMode=["off","all","one"].includes(localStorage.getItem("musicPlayerRepeatMode"))?localStorage.getItem("musicPlayerRepeatMode"):"off";
+const MUSIC_REPEAT_SCOPE_KEY="musicPlayerRepeatScope";
+const MUSIC_REPEAT_ARTISTS_KEY="musicPlayerRepeatArtists";
+let musicRepeatScope=localStorage.getItem(MUSIC_REPEAT_SCOPE_KEY)==="selected"?"selected":"all";
+let musicRepeatArtists=[];
+try{const parsed=JSON.parse(localStorage.getItem(MUSIC_REPEAT_ARTISTS_KEY)||"[]");if(Array.isArray(parsed))musicRepeatArtists=parsed.map(String);}catch(error){}
 const MUSIC_PLAYER_ROTATION_SPEED_KEY="musicPlayerRotationSpeed";
 const savedMusicPlayerRotationSpeed=Number(localStorage.getItem(MUSIC_PLAYER_ROTATION_SPEED_KEY));
 let musicPlayerRotationSpeed=Number.isFinite(savedMusicPlayerRotationSpeed)&&savedMusicPlayerRotationSpeed>=0.1&&savedMusicPlayerRotationSpeed<=3?Math.round(savedMusicPlayerRotationSpeed*10)/10:1;
@@ -336,6 +341,28 @@ async function playMusicLibrarySong(id,options={}){
   try{await audio.play();}catch(error){updateMusicPlayerState();showToast("Trình duyệt chưa cho phép phát nhạc. Hãy nhấn nút Phát để thử lại.");}
 }
 
+
+function getMusicRepeatEligibleSongs(){
+  const songs=getMusicPlayerSongs();
+  if(musicRepeatScope!=="selected")return songs;
+  const selected=new Set(musicRepeatArtists);
+  return songs.filter(song=>selected.has(String(song.artist||"").trim()));
+}
+function renderMusicRepeatSettings(){
+  const list=$("musicRepeatArtistList"),note=$("musicRepeatSettingsNote");
+  if(!list)return;
+  const artists=getMusicRandomArtists();
+  list.innerHTML=artists.length?artists.map(artist=>'<label class="music-random-artist-option"><input type="checkbox" value="'+escapeSongHtml(artist)+'" '+(musicRepeatArtists.includes(artist)?"checked":"")+'><span>'+escapeSongHtml(artist)+'</span></label>').join(""):'<p class="music-random-settings-empty">Chưa có nghệ sĩ được ghi tên trong thư viện nhạc.</p>';
+  list.hidden=musicRepeatScope!=="selected";
+  document.querySelectorAll('input[name="musicRepeatScope"]').forEach(input=>{input.checked=input.value===musicRepeatScope;});
+  if(note)note.textContent=musicRepeatScope==="selected"?(musicRepeatArtists.length?"Chỉ lặp các bài hát thuộc nghệ sĩ đã chọn.":"Hãy chọn ít nhất một nghệ sĩ để sử dụng chế độ lặp này."):"Khi bật lặp, trình phát sẽ lặp qua toàn bộ danh sách bài hát.";
+}
+function saveMusicRepeatSettings(){
+  localStorage.setItem(MUSIC_REPEAT_SCOPE_KEY,musicRepeatScope);
+  localStorage.setItem(MUSIC_REPEAT_ARTISTS_KEY,JSON.stringify(musicRepeatArtists));
+  renderMusicRepeatSettings();
+}
+
 function updateMusicPlaybackControls(){
   const hasSong=!!musicPlayerCurrentId;
   const shuffle=$("musicShuffleBtn"),previous=$("musicPreviousBtn"),next=$("musicNextBtn"),repeat=$("musicRepeatBtn");
@@ -343,6 +370,8 @@ function updateMusicPlaybackControls(){
   if(previous)previous.disabled=!hasSong||musicPlaybackHistoryIndex<=0;
   if(next)next.disabled=!hasSong||musicPlaybackHistoryIndex<0||musicPlaybackHistoryIndex>=musicPlaybackHistory.length-1;
   if(repeat){repeat.classList.toggle("is-active",musicPlayerRepeatMode!=="off");repeat.setAttribute("aria-pressed",String(musicPlayerRepeatMode!=="off"));repeat.textContent=musicPlayerRepeatMode==="one"?"↻¹":"↻";repeat.title=musicPlayerRepeatMode==="off"?"Bật lặp lại":"Chế độ lặp: "+(musicPlayerRepeatMode==="one"?"Một bài":"Toàn bộ danh sách");}
+  const repeatSettingsBtn=$("musicRepeatSettingsBtn");
+  if(repeatSettingsBtn){repeatSettingsBtn.classList.toggle("is-active",musicRepeatScope==="selected");repeatSettingsBtn.setAttribute("aria-label",musicRepeatScope==="selected"?"Cài đặt lặp lại theo nghệ sĩ đã chọn":"Cài đặt phạm vi lặp lại");repeatSettingsBtn.title=musicRepeatScope==="selected"?"Lặp theo nghệ sĩ đã chọn":"Cài đặt phạm vi lặp lại";}
 }
 function getMusicPlayerNextSong(direction=1,automatic=false){
   const songs=getMusicPlayerSongs();
@@ -384,8 +413,22 @@ function handleMusicTrackEnded(){
   if(musicPlayerRepeatMode==="one"&&musicPlayerCurrentId){
     const audio=$("musicPlayerAudio");audio.currentTime=0;audio.play().catch(()=>updateMusicPlayerState());return;
   }
-  if(musicPlayerRepeatMode==="all"||musicPlayerShuffleEnabled)playNextMusicSong(true);
-  else updateMusicPlayerState();
+  if(musicPlayerRepeatMode==="all"){
+    const eligible=getMusicRepeatEligibleSongs();
+    if(!eligible.length){updateMusicPlayerState();return;}
+    let nextSong=null;
+    if(musicPlayerShuffleEnabled&&eligible.length>1){
+      const alternatives=eligible.filter(song=>String(song.id)!==String(musicPlayerCurrentId));
+      nextSong=alternatives[Math.floor(Math.random()*alternatives.length)]||eligible[0];
+    }else{
+      const index=eligible.findIndex(song=>String(song.id)===String(musicPlayerCurrentId));
+      nextSong=eligible[index<0?0:(index+1)%eligible.length];
+    }
+    if(nextSong)playMusicLibrarySong(nextSong.id);
+    else updateMusicPlayerState();
+    return;
+  }
+  updateMusicPlayerState();
 }
 
 function initMusicPlayer(){
@@ -402,6 +445,25 @@ function initMusicPlayer(){
     randomSettingsBtn.setAttribute("aria-expanded",String(opening));
     if(opening)renderMusicRandomSettings();
   });
+  const repeatSettingsBtn=$("musicRepeatSettingsBtn"),repeatSettingsPanel=$("musicRepeatSettingsPanel");
+  repeatSettingsBtn?.addEventListener("click",()=>{
+    const opening=repeatSettingsPanel.hidden;
+    repeatSettingsPanel.hidden=!opening;
+    repeatSettingsBtn.setAttribute("aria-expanded",String(opening));
+    if(opening)renderMusicRepeatSettings();
+  });
+  document.querySelectorAll('input[name="musicRepeatScope"]').forEach(input=>input.addEventListener("change",()=>{
+    if(!input.checked)return;
+    musicRepeatScope=input.value==="selected"?"selected":"all";
+    saveMusicRepeatSettings();
+  }));
+  $("musicRepeatArtistList")?.addEventListener("change",event=>{
+    const input=event.target.closest('input[type="checkbox"]');if(!input)return;
+    if(input.checked){if(!musicRepeatArtists.includes(input.value))musicRepeatArtists.push(input.value);}
+    else musicRepeatArtists=musicRepeatArtists.filter(name=>name!==input.value);
+    saveMusicRepeatSettings();
+  });
+  renderMusicRepeatSettings();
   document.querySelectorAll('input[name="musicRandomMode"]').forEach(input=>input.addEventListener("change",()=>{
     if(!input.checked)return;
     musicRandomMode=input.value==="selected"?"selected":"all";
