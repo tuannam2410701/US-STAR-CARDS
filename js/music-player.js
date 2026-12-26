@@ -87,6 +87,8 @@ function startMusicRoulette(){
   target.prepend(before);target.append(after);
   const visualItems=Array.from(target.querySelectorAll("[data-music-song]"));
   const middleStart=copiesEachSide*visibleSongs.length;
+  const firstItem=visualItems[middleStart+startIndex];
+  if(firstItem){const rect=firstItem.getBoundingClientRect(),viewport=target.getBoundingClientRect();target.scrollTop+=rect.top-viewport.top-(target.clientHeight-rect.height)/2;}
   let step=0;
   const tick=()=>{
     if(!musicRouletteRunning)return;
