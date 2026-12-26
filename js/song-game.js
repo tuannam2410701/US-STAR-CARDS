@@ -117,14 +117,14 @@ async function chooseSongQuestion(){
     $("songAnswerArea").hidden=true;$("songRevealPanel").hidden=true;$("songStartBtn").hidden=false;$("songNextBtn").hidden=true;
     $("songStartBtn").disabled=false;
     $("songStartBtn").textContent=unfinished.length?"✦ Hôm nay đã hết câu hỏi":"✦ Đã thành thạo tất cả";
-    $("songQuestionNumber").textContent=unfinished.length?"HẸN NGÀY MAI":"HOÀN THÀNH";
+    $("songQuestionNumber").textContent="SONG QUIZ";
     setSongQuizMessage(unfinished.length?"Bạn đã làm hết các câu hỏi có thể chơi hôm nay. Hãy quay lại vào ngày mai để tiếp tục.":"Tuyệt vời! Bạn đã thành thạo tất cả bài hát trong thư viện.");
     return;
   }
   const song=candidates[Math.floor(Math.random()*candidates.length)];
   clearSongQuestionAudio();currentSongQuestionId=song.id;songAnswerRevealed=false;songQuestionCount++;
   const audio=$("songQuizAudio");currentSongQuestionUrl=song.audioBlob?URL.createObjectURL(song.audioBlob):null;audio.src=getSongAudioData(song)||currentSongQuestionUrl||"";audio.load();updateSongStorageStats(song);
-  $("songQuestionNumber").textContent="LƯỢT "+songQuestionCount;
+  $("songQuestionNumber").textContent="SONG QUIZ";
   $("songAnswerArea").hidden=false;$("songRevealPanel").hidden=true;$("songNextBtn").hidden=true;$("songStartBtn").hidden=true;
   $("songGuessInput").value="";$("songCheckBtn").disabled=false;
   $("songCorrectBtn").disabled=false;$("songWrongBtn").disabled=false;
@@ -240,6 +240,24 @@ async function syncCardAudiosToSongLibrary(){
 
 async function initSongGame(){
   const songAudio=$("songQuizAudio"),songQuizCard=songAudio?.closest(".song-quiz-card");
+  const effectToggle=$("songEffectToggleBtn"),effectPanel=$("songEffectPanel"),grooveStrength=$("songGrooveStrength"),grooveStrengthValue=$("songGrooveStrengthValue");
+  const applyGrooveStrength=value=>{
+    const strength=Math.min(1.8,Math.max(1,Number(value)||1.3));
+    const disc=$("songQuizAudio")?.closest(".song-quiz-card")?.querySelector(".vinyl-disc");
+    if(disc)disc.style.setProperty("--vinyl-groove-contrast",String(strength));
+    if(grooveStrength)grooveStrength.value=String(strength);
+    if(grooveStrengthValue)grooveStrengthValue.textContent=strength.toFixed(1)+"×";
+    try{localStorage.setItem("starryVinylGrooveStrength",String(strength));}catch(error){}
+  };
+  let savedGrooveStrength=1.3;
+  try{savedGrooveStrength=Number(localStorage.getItem("starryVinylGrooveStrength"))||1.3;}catch(error){}
+  applyGrooveStrength(savedGrooveStrength);
+  effectToggle?.addEventListener("click",()=>{
+    const opening=effectPanel?.hidden??true;
+    if(effectPanel)effectPanel.hidden=!opening;
+    effectToggle.setAttribute("aria-expanded",String(opening));
+  });
+  grooveStrength?.addEventListener("input",event=>applyGrooveStrength(event.target.value));
   if(songAudio&&songQuizCard&&!songAudio.dataset.rippleEventsBound){
     songAudio.dataset.rippleEventsBound="true";
     songAudio.addEventListener("play",()=>songQuizCard.classList.add("is-audio-playing"));
