@@ -16,6 +16,20 @@ function getMusicPlayerSongs(){
   const list=Array.isArray(songGameData?.songs)?songGameData.songs:[];
   return list.filter(song=>song&&song.id&&(getSongAudioData(song)||song.audioBlob instanceof Blob));
 }
+function getUserCreatedMusicDiscs(){
+  return (Array.isArray(songGameData?.songs)?songGameData.songs:[]).filter(song=>
+    song&&String(song.id||"").startsWith("custom-music-")&&!song.sourceCardId&&(getSongAudioData(song)||song.audioBlob instanceof Blob)
+  );
+}
+function renderMusicDiscLibrary(){
+  const target=$("musicDiscLibraryList");if(!target)return;
+  const discs=getUserCreatedMusicDiscs();
+  if(!discs.length){target.innerHTML='<div class="music-search-empty">Chưa có đĩa nào do bạn tạo. Hãy thêm nhạc ở phía trên để tạo đĩa đầu tiên.</div>';return;}
+  target.innerHTML=discs.map(song=>{
+    const artwork=getMusicPlayerArtwork(song);
+    return '<article class="music-disc-library-item"><span class="music-disc-library-art">'+(artwork?'<img src="'+escapeSongHtml(artwork)+'" alt="">':'<span>♫</span>')+'</span><span class="music-disc-library-copy"><strong>'+escapeSongHtml(song.title||"Không rõ tên đĩa")+'</strong><small>'+escapeSongHtml(song.sourceFileName||"Audio do bạn thêm")+'</small></span></article>';
+  }).join("");
+}
 function renderMusicPlayerResults(query=""){
   const target=$("musicSearchResults");if(!target)return;
   const key=String(query||"").trim().toLocaleLowerCase("vi");
@@ -256,6 +270,7 @@ function initMusicPlayer(){
         songGameData.songs.push(song);
         if(!await saveSongGameData()){songGameData.songs.pop();feedback.textContent="Không lưu được bài hát. Hãy kiểm tra dung lượng trình duyệt.";return;}
         renderMusicPlayerResults($("musicSearchInput").value);
+        renderMusicDiscLibrary();
         renderSongGameLibrary();
         feedback.textContent="Đã thêm “"+title+"” vào thư viện nhạc.";
         addForm.reset();preview.removeAttribute("src");preview.hidden=true;placeholder.hidden=false;refreshPreview();addPanel.hidden=true;openButton?.setAttribute("aria-expanded","false");if(openButton)openButton.textContent="＋ Thêm nhạc";
@@ -264,6 +279,7 @@ function initMusicPlayer(){
     });
   }
   renderMusicPlayerResults();
+  renderMusicDiscLibrary();
   updateMusicRouletteAvailability();
 }
 document.addEventListener("DOMContentLoaded",initMusicPlayer);
