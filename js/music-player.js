@@ -31,8 +31,9 @@ function getMusicPlayerSongs(){
   return list.filter(song=>song&&song.id&&(getSongAudioData(song)||song.audioBlob instanceof Blob));
 }
 function getUserCreatedMusicDiscs(){
+  // "Đĩa" là mọi bài hát trong thư viện không gắn với một thẻ nghệ sĩ.
   return (Array.isArray(songGameData?.songs)?songGameData.songs:[]).filter(song=>
-    song&&String(song.id||"").startsWith("custom-music-")&&!song.sourceCardId&&(getSongAudioData(song)||song.audioBlob instanceof Blob)
+    song&&!song.sourceCardId&&(getSongAudioData(song)||song.audioBlob instanceof Blob)
   );
 }
 function renderMusicDiscLibrary(){
@@ -45,7 +46,7 @@ function renderMusicDiscLibrary(){
   }).join("");
 }
 async function deleteUserCreatedMusicDisc(id){
-  const index=songGameData.songs.findIndex(item=>String(item.id)===String(id)&&String(item.id||"").startsWith("custom-music-")&&!item.sourceCardId);
+  const index=songGameData.songs.findIndex(item=>String(item.id)===String(id)&&!item.sourceCardId&&(getSongAudioData(item)||item.audioBlob instanceof Blob));
   if(index<0)return;
   const song=songGameData.songs[index];
   if(!confirm('Bạn có chắc muốn xóa đĩa "'+(song.title||"Không rõ tên")+'" khỏi thư viện không?'))return;
@@ -68,7 +69,7 @@ async function deleteUserCreatedMusicDisc(id){
   showToast('Đã xóa "'+(song.title||"đĩa nhạc")+'".');
 }
 async function editUserCreatedMusicDisc(id){
-  const song=songGameData.songs.find(item=>String(item.id)===String(id)&&String(item.id||"").startsWith("custom-music-")&&!item.sourceCardId);
+  const song=songGameData.songs.find(item=>String(item.id)===String(id)&&!item.sourceCardId&&(getSongAudioData(item)||item.audioBlob instanceof Blob));
   if(!song)return;
   const title=prompt("Tên bài hát:",String(song.title||""));if(title===null)return;
   const artist=prompt("Tên nghệ sĩ:",String(song.artist||""));if(artist===null)return;
