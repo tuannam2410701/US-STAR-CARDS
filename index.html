@@ -390,9 +390,12 @@
               <input id="musicProgressBar" class="music-progress-bar" type="range" min="0" max="1000" value="0" step="1" aria-label="Tua bài hát" disabled>
               <div class="music-progress-times"><span id="musicCurrentTime">0:00</span><span id="musicRemainingTime">-0:00</span></div>
             </div>
-            <div class="music-playback-controls">
-              <button type="button" id="musicToggleBtn" aria-label="Phát nhạc" title="Phát nhạc" disabled>▶</button>
-
+            <div class="music-playback-controls" role="group" aria-label="Điều khiển phát nhạc">
+              <button type="button" class="music-playback-side-btn" id="musicShuffleBtn" aria-label="Bật phát ngẫu nhiên" title="Bật phát ngẫu nhiên" aria-pressed="false">⤨</button>
+              <button type="button" class="music-playback-side-btn" id="musicPreviousBtn" aria-label="Bài hát trước" title="Bài hát trước" disabled>◀◀</button>
+              <button type="button" class="music-playback-main-btn" id="musicToggleBtn" aria-label="Phát nhạc" title="Phát nhạc" disabled>▶</button>
+              <button type="button" class="music-playback-side-btn" id="musicNextBtn" aria-label="Bài hát tiếp theo" title="Bài hát tiếp theo" disabled>▶▶</button>
+              <button type="button" class="music-playback-side-btn" id="musicRepeatBtn" aria-label="Bật lặp lại" title="Bật lặp lại" aria-pressed="false">↻</button>
             </div>
           </section>
           <section class="music-search-panel">
@@ -514,7 +517,7 @@
       </section>
       <section class="info-card game-version-card" aria-labelledby="gameVersionTitle">
         <span>10</span><h3 id="gameVersionTitle">Phiên bản trò chơi</h3>
-        <div class="game-version-value" id="gameVersionText">v161</div>
+        <div class="game-version-value" id="gameVersionText">v172</div>
         <p id="gameVersionStatus" class="game-version-status" aria-live="polite">Bạn có thể kiểm tra và cập nhật phiên bản mới nhất tại đây.</p>
         <button type="button" class="primary-btn game-version-update-btn" id="settingsUpdateBtn">↻ Cập nhật</button>
       </section>
@@ -614,7 +617,7 @@
   <script src="js/app.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/song-game.js?v=card-audio-artist-2"></script>
-  <script src="js/music-player.js?v=artist-random-filter-1"></script>
+  <script src="js/music-player.js?v=playback-controls-1"></script>
   <script src="js/super-memory.js?v=memory-frame-stable-2"></script>
   <script src="js/vendor/lame.min.js"></script>
   <script src="js/manager.js?v=artist-autofill-existing-name-1"></script>
