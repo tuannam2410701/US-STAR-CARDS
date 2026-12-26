@@ -39,7 +39,7 @@
 
 
 /* Animate only the vinyl's existing grooves; no extra ripple outlines. */
-.vinyl-disc{background-size:100% 100%}
+.vinyl-disc{background-size:100% 100%;background-position:50% 50%;background-repeat:no-repeat}
 .song-quiz-card.is-audio-playing .vinyl-disc{animation:vinylGroovesExpand 1.8s ease-in-out infinite alternate}
-@keyframes vinylGroovesExpand{from{background-size:100% 100%}to{background-size:142% 142%}}
+@keyframes vinylGroovesExpand{from{background-size:100% 100%;background-position:50% 50%}to{background-size:142% 142%;background-position:50% 50%}}
 @media(prefers-reduced-motion:reduce){.song-quiz-card.is-audio-playing .vinyl-disc{animation-duration:3.6s}}
