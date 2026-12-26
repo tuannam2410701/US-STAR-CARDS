@@ -351,17 +351,14 @@ function initMusicPlayer(){
   const addForm=$("musicAddForm");
   if(addForm){
     const artworkInput=$("musicAddArtwork"),preview=$("musicAddArtworkPreview"),placeholder=$("musicAddArtworkPlaceholder");
-    const titleInput=$("musicAddTitle"),audioInput=$("musicAddAudio"),autoTitleInput=$("musicAddAutoTitle"),openButton=$("musicAddOpenBtn"),addPanel=$("musicAddPanel");
-    const feedbackArtistHint=document.createElement("small");
-    feedbackArtistHint.className="music-add-artist-detection";
-    feedbackArtistHint.setAttribute("aria-live","polite");
-    audioInput?.insertAdjacentElement("afterend",feedbackArtistHint);
+    const titleInput=$("musicAddTitle"),audioInput=$("musicAddAudio"),artistInput=$("musicAddArtist"),artistHint=$("musicAddArtistHint"),autoTitleInput=$("musicAddAutoTitle"),openButton=$("musicAddOpenBtn"),addPanel=$("musicAddPanel");
     const syncTitleFromAudio=()=>{
       const file=audioInput?.files?.[0];if(!file)return;
       const filename=String(file.name||"").replace(/\\.[^.]+$/,"").trim();
       const detectedArtist=detectMusicArtistFromFilename(file.name);
       if(autoTitleInput?.checked&&filename){titleInput.value=filename;refreshPreview();}
-      feedbackArtistHint.textContent=detectedArtist?"Đã nhận diện nghệ sĩ: "+detectedArtist:"Chưa nhận diện được nghệ sĩ từ tên tệp.";
+      if(detectedArtist){artistInput.value=detectedArtist;artistHint.textContent="Đã nhận diện nghệ sĩ: "+detectedArtist+" (bạn có thể chỉnh sửa).";}
+      else artistHint.textContent="Chưa nhận diện được nghệ sĩ từ tên tệp. Bạn có thể nhập thủ công.";
     };
     audioInput?.addEventListener("change",syncTitleFromAudio);
     autoTitleInput?.addEventListener("change",syncTitleFromAudio);
@@ -397,7 +394,7 @@ function initMusicPlayer(){
         const sha256=await calculateAudioSha256(audioFile);
         if(songGameData.songs.some(song=>song.sha256===sha256)){feedback.textContent="Bài hát này đã có trong thư viện (trùng nội dung audio).";return;}
         const artworkData=await readImage(imageFile);
-        const song={id:"custom-music-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),title,artist:detectMusicArtistFromFilename(audioFile.name),audioBlob:audioFile,audioData:"",artworkData,sourceCardId:"",sourceFileName:audioFile.name,sourceFileSize:audioFile.size,sha256,correctCount:0,lastAskedDate:""};
+        const song={id:"custom-music-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),title,artist:String(artistInput?.value||"").trim()||detectMusicArtistFromFilename(audioFile.name)||"",audioBlob:audioFile,audioData:"",artworkData,sourceCardId:"",sourceFileName:audioFile.name,sourceFileSize:audioFile.size,sha256,correctCount:0,lastAskedDate:""};
         songGameData.songs.push(song);
         if(!await saveSongGameData()){songGameData.songs.pop();feedback.textContent="Không lưu được bài hát. Hãy kiểm tra dung lượng trình duyệt.";return;}
         renderMusicPlayerResults($("musicSearchInput").value);
