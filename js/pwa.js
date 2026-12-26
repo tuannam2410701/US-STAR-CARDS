@@ -5,6 +5,54 @@
   if(location.protocol!=="https:"&&location.hostname!=="localhost"&&location.hostname!=="127.0.0.1")return;
 
   let registrationRef=null,acceptedUpdate=false,reloading=false,updateResultSuccess=false,banner=null,updateButton=null,updateTitle=null,updateMessage=null,updateActions=null,skipButton=null,activationTimer=null;
+  const settingsUpdateButton=document.getElementById("settingsUpdateBtn");
+  const settingsUpdateStatus=document.getElementById("gameVersionStatus");
+  async function updateFromSettings(){
+    if(!settingsUpdateButton)return;
+    if(!registrationRef){
+      if(settingsUpdateStatus)settingsUpdateStatus.textContent="Trình duyệt chưa sẵn sàng kiểm tra cập nhật. Vui lòng thử lại.";
+      return;
+    }
+    settingsUpdateButton.disabled=true;
+    settingsUpdateButton.textContent="Đang kiểm tra…";
+    if(settingsUpdateStatus)settingsUpdateStatus.textContent="Đang kiểm tra phiên bản mới trên máy chủ…";
+    try{
+      await registrationRef.update();
+      let waiting=registrationRef.waiting;
+      if(!waiting&&registrationRef.installing){
+        const installing=registrationRef.installing;
+        await new Promise(resolve=>{
+          if(installing.state==="installed"||installing.state==="redundant"){resolve();return;}
+          const timer=window.setTimeout(resolve,20000);
+          installing.addEventListener("statechange",()=>{
+            if(installing.state==="installed"||installing.state==="redundant"){
+              window.clearTimeout(timer);resolve();
+            }
+          });
+        });
+        waiting=registrationRef.waiting;
+      }
+      if(!waiting){
+        if(settingsUpdateStatus)settingsUpdateStatus.textContent="Bạn đang sử dụng phiên bản mới nhất.";
+        settingsUpdateButton.textContent="Đã cập nhật";
+        settingsUpdateButton.disabled=false;
+        window.setTimeout(()=>{
+          if(settingsUpdateButton){settingsUpdateButton.textContent="↻ Kiểm tra cập nhật";settingsUpdateButton.disabled=false;}
+        },3500);
+        return;
+      }
+      acceptedUpdate=true;
+      settingsUpdateButton.textContent="Đang cập nhật…";
+      if(settingsUpdateStatus)settingsUpdateStatus.textContent="Đã tìm thấy phiên bản mới. Đang cài đặt và tải lại trò chơi…";
+      waiting.postMessage({type:"SKIP_WAITING"});
+    }catch(error){
+      console.warn("Không thể cập nhật từ Cài đặt:",error);
+      if(settingsUpdateStatus)settingsUpdateStatus.textContent="Không thể cập nhật lúc này. Hãy kiểm tra kết nối rồi thử lại.";
+      settingsUpdateButton.textContent="↻ Thử cập nhật lại";
+      settingsUpdateButton.disabled=false;
+    }
+  }
+  settingsUpdateButton?.addEventListener("click",updateFromSettings);
   function hideBanner(){if(banner)banner.hidden=true;}
   function showUpdateResult(success,detail){
     if(activationTimer){window.clearTimeout(activationTimer);activationTimer=null;}
