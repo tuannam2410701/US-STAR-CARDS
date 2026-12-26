@@ -242,15 +242,25 @@ async function initSongGame(){
   const songAudio=$("songQuizAudio"),songQuizCard=songAudio?.closest(".song-quiz-card");
   const effectToggle=$("songEffectToggleBtn"),effectPanel=$("songEffectPanel"),grooveSpeed=$("songGrooveSpeed"),grooveSpeedValue=$("songGrooveSpeedValue");
   const applyGrooveSpeed=value=>{
-    const speed=Math.min(2,Math.max(0.5,Number(value)||1));
+    // New user scale is inverse to the previous internal speed:
+    // 0.5 on the new scale equals 2.0 on the previous scale.
+    const speed=Math.min(3,Math.max(0.5,Number(value)||0.5));
+    const effectiveOldSpeed=1/speed;
     const disc=$("songQuizAudio")?.closest(".song-quiz-card")?.querySelector(".vinyl-disc");
-    if(disc)disc.style.setProperty("--vinyl-groove-duration",(1.8/speed).toFixed(2)+"s");
+    if(disc)disc.style.setProperty("--vinyl-groove-duration",(1.8/effectiveOldSpeed).toFixed(2)+"s");
     if(grooveSpeed)grooveSpeed.value=String(speed);
     if(grooveSpeedValue)grooveSpeedValue.textContent=speed.toFixed(1)+"×";
-    try{localStorage.setItem("starryVinylGrooveSpeed",String(speed));}catch(error){}
+    try{localStorage.setItem("starryVinylGrooveSpeedScale",String(speed));}catch(error){}
   };
-  let savedGrooveSpeed=1;
-  try{savedGrooveSpeed=Number(localStorage.getItem("starryVinylGrooveSpeed"))||1;}catch(error){}
+  let savedGrooveSpeed=0.5;
+  try{
+    const newScale=localStorage.getItem("starryVinylGrooveSpeedScale");
+    if(newScale!==null)savedGrooveSpeed=Number(newScale);
+    else{
+      const oldScale=Number(localStorage.getItem("starryVinylGrooveSpeed"));
+      if(Number.isFinite(oldScale)&&oldScale>0)savedGrooveSpeed=1/oldScale;
+    }
+  }catch(error){}
   applyGrooveSpeed(savedGrooveSpeed);
   effectToggle?.addEventListener("click",()=>{
     const opening=effectPanel?.hidden??true;
