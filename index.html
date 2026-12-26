@@ -396,7 +396,15 @@
               <button type="button" class="music-playback-main-btn" id="musicToggleBtn" aria-label="Phát nhạc" title="Phát nhạc" disabled>▶</button>
               <button type="button" class="music-playback-side-btn" id="musicNextBtn" aria-label="Bài hát tiếp theo" title="Bài hát tiếp theo" disabled>▶▶</button>
               <button type="button" class="music-playback-side-btn" id="musicRepeatBtn" aria-label="Bật lặp lại" title="Bật lặp lại" aria-pressed="false">↻</button>
+              <button type="button" class="music-playback-settings-btn" id="musicRepeatSettingsBtn" aria-label="Cài đặt phạm vi lặp lại" title="Cài đặt phạm vi lặp lại" aria-expanded="false" aria-controls="musicRepeatSettingsPanel">⚙</button>
             </div>
+            <section class="music-random-settings-panel music-repeat-settings-panel" id="musicRepeatSettingsPanel" hidden aria-label="Cài đặt lặp lại">
+              <p class="music-random-settings-title">Phạm vi lặp lại</p>
+              <label class="music-random-mode"><input type="radio" name="musicRepeatScope" value="all" checked><span>Lặp lại toàn bộ danh sách</span></label>
+              <label class="music-random-mode"><input type="radio" name="musicRepeatScope" value="selected"><span>Chọn nghệ sĩ</span></label>
+              <div class="music-random-artist-list" id="musicRepeatArtistList" hidden></div>
+              <p class="music-random-settings-note" id="musicRepeatSettingsNote">Khi bật lặp, trình phát sẽ lặp qua toàn bộ danh sách bài hát.</p>
+            </section>
           </section>
           <section class="music-search-panel">
             <label class="music-search-label" for="musicSearchInput">Tìm bài hát hoặc nghệ sĩ</label>
@@ -517,7 +525,7 @@
       </section>
       <section class="info-card game-version-card" aria-labelledby="gameVersionTitle">
         <span>10</span><h3 id="gameVersionTitle">Phiên bản trò chơi</h3>
-        <div class="game-version-value" id="gameVersionText">v173</div>
+        <div class="game-version-value" id="gameVersionText">v174</div>
         <p id="gameVersionStatus" class="game-version-status" aria-live="polite">Bạn có thể kiểm tra và cập nhật phiên bản mới nhất tại đây.</p>
         <button type="button" class="primary-btn game-version-update-btn" id="settingsUpdateBtn">↻ Cập nhật</button>
       </section>
@@ -617,7 +625,7 @@
   <script src="js/app.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/song-game.js?v=card-audio-artist-2"></script>
-  <script src="js/music-player.js?v=history-controls-1"></script>
+  <script src="js/music-player.js?v=repeat-settings-1"></script>
   <script src="js/super-memory.js?v=memory-frame-stable-2"></script>
   <script src="js/vendor/lame.min.js"></script>
   <script src="js/manager.js?v=artist-autofill-existing-name-1"></script>
