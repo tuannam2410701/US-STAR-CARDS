@@ -33,7 +33,8 @@ Nếu dữ liệu hiện có không đủ để tạo ba đáp án nhiễu khác
 - Nguồn bài hát có thể liên kết với âm thanh của thẻ hoặc được thêm từ tệp âm thanh riêng, tùy lựa chọn nhập trong giao diện.
 - Người chơi nghe, xem đáp án rồi tự xác nhận mình đoán đúng hay sai.
 - Một bài hát được đánh dấu **Đã thành thạo** sau khi được xác nhận đúng đủ **5 lần**.
-- Dữ liệu bài hát và tiến độ được lưu riêng trong kho dữ liệu của trình duyệt.\n- Trong mục **Hưởng thụ âm nhạc**, nút **Phát ngẫu nhiên** có cài đặt phạm vi gồm **Tất cả nghệ sĩ** hoặc **Chọn nghệ sĩ**; lựa chọn nghệ sĩ được lưu trên thiết bị. Danh sách bài hát phân biệt nguồn **Đĩa/Thẻ** (không có nút xóa); mục **Sửa đĩa** hiển thị toàn bộ bài hát có nguồn **Đĩa** (không gắn với thẻ nghệ sĩ) và cho phép chỉnh sửa hoặc xóa từng đĩa. Chỉnh sửa đĩa dùng biểu mẫu cùng giao diện Thêm nhạc, giữ audio/ảnh hiện tại nếu không chọn tệp thay thế. Biểu mẫu Thêm nhạc có trường Tên nghệ sĩ ngay dưới Tên audio; trường này được tự điền khi nhận diện được nghệ sĩ từ tên tệp và cho phép người dùng chỉnh sửa trước khi lưu. Hai danh sách được làm mới sau khi thư viện IndexedDB tải xong để tránh trạng thái danh sách nhạc có dữ liệu nhưng mục Sửa đĩa vẫn trống.
+- Dữ liệu bài hát và tiến độ được lưu riêng trong kho dữ liệu của trình duyệt.\n- Trình phát nhạc có các nút **Phát ngẫu nhiên**, **Bài hát trước**, **Phát/Tạm dừng**, **Bài hát tiếp theo** và **Lặp lại** (tắt/lặp toàn bộ/lặp một bài).
+- Trong mục **Hưởng thụ âm nhạc**, nút **Phát ngẫu nhiên** có cài đặt phạm vi gồm **Tất cả nghệ sĩ** hoặc **Chọn nghệ sĩ**; lựa chọn nghệ sĩ được lưu trên thiết bị. Danh sách bài hát phân biệt nguồn **Đĩa/Thẻ** (không có nút xóa); mục **Sửa đĩa** hiển thị toàn bộ bài hát có nguồn **Đĩa** (không gắn với thẻ nghệ sĩ) và cho phép chỉnh sửa hoặc xóa từng đĩa. Chỉnh sửa đĩa dùng biểu mẫu cùng giao diện Thêm nhạc, giữ audio/ảnh hiện tại nếu không chọn tệp thay thế. Biểu mẫu Thêm nhạc có trường Tên nghệ sĩ ngay dưới Tên audio; trường này được tự điền khi nhận diện được nghệ sĩ từ tên tệp và cho phép người dùng chỉnh sửa trước khi lưu. Hai danh sách được làm mới sau khi thư viện IndexedDB tải xong để tránh trạng thái danh sách nhạc có dữ liệu nhưng mục Sửa đĩa vẫn trống.
 - Khi nhập tệp, trò chơi dùng mã SHA-256 để nhận diện và bỏ qua âm thanh trùng nội dung.
 
 ### 4. Siêu trí nhớ
@@ -155,7 +156,7 @@ Nếu một tệp CSS hoặc JavaScript có tham số phiên bản riêng trong 
 
 **Quan trọng:** Chỉ tăng tên cache để làm mới mã nguồn và giao diện; không xóa `localStorage` hoặc IndexedDB. Đây là nơi lưu bộ sưu tập, thẻ cá nhân, ảnh, âm thanh và tiến độ của người chơi.
 
-Phiên bản cache hiện tại của dự án: `starry-hollywood-shell-v171`.
+Phiên bản cache hiện tại của dự án: `starry-hollywood-shell-v172`.
 
 ## Lưu ý nội dung
 
