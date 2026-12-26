@@ -58,14 +58,15 @@
 .vinyl-disc:before{z-index:1}
 .vinyl-disc span{z-index:2}
 .song-quiz-card.is-audio-playing .vinyl-disc:after{
-  animation:vinylGroovesTravel 1.25s cubic-bezier(.2,.65,.35,1) infinite;
-  will-change:transform;
+  animation:vinylGroovesTravel 1.7s linear infinite;
+  will-change:transform,opacity;
 }
 @keyframes vinylGroovesTravel{
-  0%{transform:scale(1)}
-  78%{transform:scale(1.42)}
-  100%{transform:scale(1.42)}
+  0%{transform:scale(1);opacity:0}
+  10%{transform:scale(1.12);opacity:1}
+  88%{transform:scale(2.25);opacity:.82}
+  100%{transform:scale(2.48);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){
-  .song-quiz-card.is-audio-playing .vinyl-disc:after{animation-duration:2.5s}
+  .song-quiz-card.is-audio-playing .vinyl-disc:after{animation-duration:3.4s}
 }
