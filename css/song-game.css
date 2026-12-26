@@ -53,10 +53,10 @@
   --vinyl-groove-phase:0px;
   background:repeating-radial-gradient(
     circle at 50% 50%,
-    #343748 calc(0px + var(--vinyl-groove-phase)) calc(1px + var(--vinyl-groove-phase)),
-    #111421 calc(1.5px + var(--vinyl-groove-phase)) calc(4px + var(--vinyl-groove-phase)),
-    #292d3e calc(4.5px + var(--vinyl-groove-phase)) calc(5.5px + var(--vinyl-groove-phase)),
-    #101321 calc(6px + var(--vinyl-groove-phase)) calc(9px + var(--vinyl-groove-phase))
+    #555b70 calc(0px + var(--vinyl-groove-phase)) calc(1px + var(--vinyl-groove-phase)),
+    #090c17 calc(1.5px + var(--vinyl-groove-phase)) calc(4px + var(--vinyl-groove-phase)),
+    #3b4158 calc(4.5px + var(--vinyl-groove-phase)) calc(5.5px + var(--vinyl-groove-phase)),
+    #080b15 calc(6px + var(--vinyl-groove-phase)) calc(9px + var(--vinyl-groove-phase))
   );
   will-change:--vinyl-groove-phase;
 }
@@ -81,3 +81,14 @@
 @media(prefers-reduced-motion:reduce){
   .song-quiz-card.is-audio-playing .vinyl-disc:after{animation-duration:3.6s}
 }
+
+/* Compact vinyl effect controls */
+.song-effect-toggle{border:1px solid #d8ae7355;background:#d8ae7310;color:var(--gold);border-radius:999px;padding:7px 11px;font:inherit;font-size:9px;letter-spacing:.8px;cursor:pointer;white-space:nowrap}
+.song-effect-toggle:hover{background:#d8ae7320;border-color:#d8ae73aa}
+.song-effect-panel{margin:13px 0 0 auto;padding:12px 14px;max-width:280px;text-align:left;border:1px solid #d8ae7333;border-radius:12px;background:#101321}
+.song-effect-panel[hidden]{display:none}
+.song-effect-panel label{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:10px;margin-bottom:9px}
+.song-effect-panel output{color:var(--gold);font-variant-numeric:tabular-nums}
+.song-effect-panel input{width:100%;accent-color:var(--gold);cursor:pointer}
+.vinyl-disc:after{filter:contrast(var(--vinyl-groove-contrast,1.3))}
+@media(max-width:420px){.song-effect-panel{max-width:100%}.song-effect-toggle{font-size:8px;padding:7px 9px}}
