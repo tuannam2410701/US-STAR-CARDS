@@ -33,7 +33,7 @@ Nếu dữ liệu hiện có không đủ để tạo ba đáp án nhiễu khác
 - Nguồn bài hát có thể liên kết với âm thanh của thẻ hoặc được thêm từ tệp âm thanh riêng, tùy lựa chọn nhập trong giao diện.
 - Người chơi nghe, xem đáp án rồi tự xác nhận mình đoán đúng hay sai.
 - Một bài hát được đánh dấu **Đã thành thạo** sau khi được xác nhận đúng đủ **5 lần**.
-- Dữ liệu bài hát và tiến độ được lưu riêng trong kho dữ liệu của trình duyệt.\n- Trong mục **Hưởng thụ âm nhạc**, danh sách bài hát phân biệt nguồn **Đĩa/Thẻ** (không có nút xóa); mục **Sửa đĩa** hiển thị toàn bộ bài hát có nguồn **Đĩa** (không gắn với thẻ nghệ sĩ) và cho phép chỉnh sửa hoặc xóa từng đĩa. Hai danh sách được làm mới sau khi thư viện IndexedDB tải xong để tránh trạng thái danh sách nhạc có dữ liệu nhưng mục Sửa đĩa vẫn trống. Khi thêm audio, hệ thống tự nhận diện nghệ sĩ nếu tên tệp trùng với nghệ sĩ đã có trong dữ liệu thẻ hoặc thư viện.
+- Dữ liệu bài hát và tiến độ được lưu riêng trong kho dữ liệu của trình duyệt.\n- Trong mục **Hưởng thụ âm nhạc**, danh sách bài hát phân biệt nguồn **Đĩa/Thẻ** (không có nút xóa); mục **Sửa đĩa** hiển thị toàn bộ bài hát có nguồn **Đĩa** (không gắn với thẻ nghệ sĩ) và cho phép chỉnh sửa hoặc xóa từng đĩa. Chỉnh sửa đĩa dùng biểu mẫu cùng giao diện Thêm nhạc, giữ audio/ảnh hiện tại nếu không chọn tệp thay thế. Hai danh sách được làm mới sau khi thư viện IndexedDB tải xong để tránh trạng thái danh sách nhạc có dữ liệu nhưng mục Sửa đĩa vẫn trống. Khi thêm audio trong form Thêm thẻ, hệ thống tự nhận diện nghệ sĩ nếu tên tệp chứa tên nghệ sĩ đã có và điền kết quả vào trường Tên nghệ sĩ của audio; người dùng có thể sửa thủ công. Khi thêm audio, hệ thống cũng lưu tên nghệ sĩ riêng cho bản audio.
 - Khi nhập tệp, trò chơi dùng mã SHA-256 để nhận diện và bỏ qua âm thanh trùng nội dung.
 
 ### 4. Siêu trí nhớ
@@ -70,7 +70,7 @@ Có thể lọc danh sách theo giới tính và tìm kiếm nghệ sĩ.
 
 ### 8. Cài đặt
 
-- Hiển thị phiên bản trò chơi (ví dụ `v163`) và có nút kiểm tra/cài đặt bản cập nhật mới ngay trong Cài đặt; thao tác cập nhật không xóa dữ liệu người chơi.
+- Hiển thị phiên bản trò chơi (ví dụ `v164`) và có nút kiểm tra/cài đặt bản cập nhật mới ngay trong Cài đặt; thao tác cập nhật không xóa dữ liệu người chơi.
 - Chọn giao diện màu.
 - Chọn bộ lọc giới tính nghệ sĩ.
 - Bật hoặc tắt tự phát âm thanh khi mở thẻ.
@@ -145,7 +145,7 @@ https://tuannam2410701.github.io/US-STAR-CARDS/
 
 Mỗi khi có thay đổi mã nguồn và phát hành phiên bản mới của website, **bắt buộc tăng phiên bản cache trong `service-worker.js`** để trình duyệt nhận diện đây là một bản phát hành mới:
 
-1. Tìm dòng `const CACHE_NAME = "starry-hollywood-shell-v163";`.
+1. Tìm dòng `const CACHE_NAME = "starry-hollywood-shell-v164";`.
 2. Tăng số phiên bản lên một bậc cho lần cập nhật tiếp theo, ví dụ `v151` → `v152`. Không giữ nguyên tên cache cũ sau khi đã sửa website.
 3. Commit và đẩy toàn bộ thay đổi lên nhánh đang triển khai GitHub Pages.
 4. Chờ GitHub Pages cập nhật. Trình duyệt sẽ phát hiện service worker mới và hiển thị thông báo để người dùng chủ động cập nhật, sau đó tải lại trang để dùng phiên bản mới.
@@ -154,7 +154,7 @@ Nếu một tệp CSS hoặc JavaScript có tham số phiên bản riêng trong 
 
 **Quan trọng:** Chỉ tăng tên cache để làm mới mã nguồn và giao diện; không xóa `localStorage` hoặc IndexedDB. Đây là nơi lưu bộ sưu tập, thẻ cá nhân, ảnh, âm thanh và tiến độ của người chơi.
 
-Phiên bản cache hiện tại của dự án: `starry-hollywood-shell-v163`.
+Phiên bản cache hiện tại của dự án: `starry-hollywood-shell-v164`.
 
 ## Lưu ý nội dung
 
