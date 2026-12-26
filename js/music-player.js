@@ -4,6 +4,8 @@ let musicPlayerCurrentId=null;
 let musicPlaybackHistory=[];
 let musicPlaybackHistoryIndex=-1;
 let musicPlayerShuffleEnabled=localStorage.getItem("musicPlayerShuffleEnabled")==="true";
+let musicShuffleQueue=[];
+let musicShuffleQueueScopeKey="";
 let musicPlayerRepeatMode=["off","all","one"].includes(localStorage.getItem("musicPlayerRepeatMode"))?localStorage.getItem("musicPlayerRepeatMode"):"off";
 const MUSIC_REPEAT_SCOPE_KEY="musicPlayerRepeatScope";
 const MUSIC_REPEAT_ARTISTS_KEY="musicPlayerRepeatArtists";
@@ -334,6 +336,10 @@ async function playMusicLibrarySong(id,options={}){
     musicPlaybackHistoryIndex=musicPlaybackHistory.length-1;
   }
   musicPlayerCurrentId=selectedId;
+  if(musicPlayerShuffleEnabled){
+    const queuedIndex=musicShuffleQueue.indexOf(selectedId);
+    if(queuedIndex>=0)musicShuffleQueue.splice(queuedIndex,1);
+  }
   $("musicNowTitle").textContent=song.title||"Không rõ tên bài hát";
   $("musicNowArtist").textContent=song.artist||"Chưa rõ nghệ sĩ";
   setMusicPlayerArtwork(song);
@@ -409,17 +415,41 @@ function playPreviousMusicSong(){
 function playForwardMusicSong(){
   if(musicPlaybackHistoryIndex>=0&&musicPlaybackHistoryIndex<musicPlaybackHistory.length-1)playMusicHistoryEntry(musicPlaybackHistoryIndex+1);
 }
+function getMusicShuffleEligibleSongs(){
+  return musicPlayerRepeatMode==="all"?getMusicRepeatEligibleSongs():getMusicPlayerSongs();
+}
+function getMusicShuffleScopeKey(songs){
+  return songs.map(song=>String(song.id)).sort().join("|");
+}
+function refillMusicShuffleQueue(songs,excludeCurrent=true){
+  const scopeKey=getMusicShuffleScopeKey(songs);
+  const currentId=String(musicPlayerCurrentId||"");
+  const pool=songs.filter(song=>!excludeCurrent||songs.length<=1||String(song.id)!==currentId);
+  for(let i=pool.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [pool[i],pool[j]]=[pool[j],pool[i]];
+  }
+  musicShuffleQueue=pool.map(song=>String(song.id));
+  musicShuffleQueueScopeKey=scopeKey;
+}
+function getNextMusicShuffleSong(){
+  const eligible=getMusicShuffleEligibleSongs();
+  if(!eligible.length){musicShuffleQueue=[];musicShuffleQueueScopeKey="";return null;}
+  const scopeKey=getMusicShuffleScopeKey(eligible);
+  if(scopeKey!==musicShuffleQueueScopeKey){
+    refillMusicShuffleQueue(eligible,true);
+  }
+  if(!musicShuffleQueue.length)refillMusicShuffleQueue(eligible,true);
+  const nextId=musicShuffleQueue.shift();
+  return eligible.find(song=>String(song.id)===nextId)||null;
+}
 function handleMusicTrackEnded(){
   if(musicPlayerRepeatMode==="one"&&musicPlayerCurrentId){
     const audio=$("musicPlayerAudio");audio.currentTime=0;audio.play().catch(()=>updateMusicPlayerState());return;
   }
-  // Shuffle is an independent playback mode: when enabled, automatically choose
-  // another random song as soon as the current track ends, even if repeat is off.
+  // Shuffle uses a no-repeat bag: every eligible song is played once per cycle.
   if(musicPlayerShuffleEnabled){
-    const eligible=musicPlayerRepeatMode==="all"?getMusicRepeatEligibleSongs():getMusicPlayerSongs();
-    if(!eligible.length){updateMusicPlayerState();return;}
-    const alternatives=eligible.filter(song=>String(song.id)!==String(musicPlayerCurrentId));
-    const nextSong=alternatives[Math.floor(Math.random()*alternatives.length)]||eligible[0];
+    const nextSong=getNextMusicShuffleSong();
     if(nextSong)playMusicLibrarySong(nextSong.id);
     else updateMusicPlayerState();
     return;
@@ -525,6 +555,9 @@ function initMusicPlayer(){
   });
   $("musicShuffleBtn")?.addEventListener("click",()=>{
     musicPlayerShuffleEnabled=!musicPlayerShuffleEnabled;
+    musicShuffleQueue=[];
+    musicShuffleQueueScopeKey="";
+    if(musicPlayerShuffleEnabled)refillMusicShuffleQueue(getMusicShuffleEligibleSongs(),true);
     localStorage.setItem("musicPlayerShuffleEnabled",String(musicPlayerShuffleEnabled));
     updateMusicPlaybackControls();
   });
