@@ -117,7 +117,7 @@ async function chooseSongQuestion(){
     $("songAnswerArea").hidden=true;$("songRevealPanel").hidden=true;$("songStartBtn").hidden=false;$("songNextBtn").hidden=true;
     $("songStartBtn").disabled=false;
     $("songStartBtn").textContent=unfinished.length?"✦ Hôm nay đã hết câu hỏi":"✦ Đã thành thạo tất cả";
-    $("songQuestionNumber").textContent="SONG QUIZ";
+    $("songQuestionNumber").textContent="LƯỢT "+songQuestionCount;
     setSongQuizMessage(unfinished.length?"Bạn đã làm hết các câu hỏi có thể chơi hôm nay. Hãy quay lại vào ngày mai để tiếp tục.":"Tuyệt vời! Bạn đã thành thạo tất cả bài hát trong thư viện.");
     return;
   }
@@ -240,24 +240,24 @@ async function syncCardAudiosToSongLibrary(){
 
 async function initSongGame(){
   const songAudio=$("songQuizAudio"),songQuizCard=songAudio?.closest(".song-quiz-card");
-  const effectToggle=$("songEffectToggleBtn"),effectPanel=$("songEffectPanel"),grooveStrength=$("songGrooveStrength"),grooveStrengthValue=$("songGrooveStrengthValue");
-  const applyGrooveStrength=value=>{
-    const strength=Math.min(1.8,Math.max(1,Number(value)||1.3));
+  const effectToggle=$("songEffectToggleBtn"),effectPanel=$("songEffectPanel"),grooveSpeed=$("songGrooveSpeed"),grooveSpeedValue=$("songGrooveSpeedValue");
+  const applyGrooveSpeed=value=>{
+    const speed=Math.min(2,Math.max(0.5,Number(value)||1));
     const disc=$("songQuizAudio")?.closest(".song-quiz-card")?.querySelector(".vinyl-disc");
-    if(disc)disc.style.setProperty("--vinyl-groove-contrast",String(strength));
-    if(grooveStrength)grooveStrength.value=String(strength);
-    if(grooveStrengthValue)grooveStrengthValue.textContent=strength.toFixed(1)+"×";
-    try{localStorage.setItem("starryVinylGrooveStrength",String(strength));}catch(error){}
+    if(disc)disc.style.setProperty("--vinyl-groove-duration",(1.8/speed).toFixed(2)+"s");
+    if(grooveSpeed)grooveSpeed.value=String(speed);
+    if(grooveSpeedValue)grooveSpeedValue.textContent=speed.toFixed(1)+"×";
+    try{localStorage.setItem("starryVinylGrooveSpeed",String(speed));}catch(error){}
   };
-  let savedGrooveStrength=1.3;
-  try{savedGrooveStrength=Number(localStorage.getItem("starryVinylGrooveStrength"))||1.3;}catch(error){}
-  applyGrooveStrength(savedGrooveStrength);
+  let savedGrooveSpeed=1;
+  try{savedGrooveSpeed=Number(localStorage.getItem("starryVinylGrooveSpeed"))||1;}catch(error){}
+  applyGrooveSpeed(savedGrooveSpeed);
   effectToggle?.addEventListener("click",()=>{
     const opening=effectPanel?.hidden??true;
     if(effectPanel)effectPanel.hidden=!opening;
     effectToggle.setAttribute("aria-expanded",String(opening));
   });
-  grooveStrength?.addEventListener("input",event=>applyGrooveStrength(event.target.value));
+  grooveSpeed?.addEventListener("input",event=>applyGrooveSpeed(event.target.value));
   if(songAudio&&songQuizCard&&!songAudio.dataset.rippleEventsBound){
     songAudio.dataset.rippleEventsBound="true";
     songAudio.addEventListener("play",()=>songQuizCard.classList.add("is-audio-playing"));
