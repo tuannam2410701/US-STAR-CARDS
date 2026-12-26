@@ -79,13 +79,20 @@
 }
 
 
-/* Hypnotic concentric rings: clean outward motion, synchronized with audio playback. */
+/* Vinyl grooves themselves flow outward while audio is playing.
+   Keep the record's original dark, finely grooved appearance; no glowing ring overlay. */
 .vinyl-disc{
   position:relative;
   isolation:isolate;
   overflow:hidden;
-  background:#101321;
-  box-shadow:0 0 0 1px #e7c58c55,0 0 34px #d8ae7322,inset 0 0 22px #0008;
+  background:repeating-radial-gradient(
+    circle at 50% 50%,
+    #292c3b 0 1.5px,
+    #111421 2px 5px,
+    #202435 5.5px 6.5px,
+    #101321 7px 10px
+  );
+  box-shadow:0 0 0 1px #e7c58c55,0 0 34px #d8ae7318,inset 0 0 22px #0008;
 }
 .vinyl-wave{
   position:absolute;
@@ -97,8 +104,10 @@
   opacity:0;
   background:repeating-radial-gradient(
     circle at 50% 50%,
-    rgba(231,197,140,.78) 0 1.25px,
-    rgba(231,197,140,0) 1.7px 9px
+    #292c3b 0 1.5px,
+    #111421 2px 5px,
+    #202435 5.5px 6.5px,
+    #101321 7px 10px
   );
   transform:translate3d(0,0,0) scale(.12);
   transform-origin:50% 50%;
@@ -108,21 +117,19 @@
 .vinyl-disc:before{z-index:2}
 .vinyl-disc span{position:relative;z-index:3}
 .song-quiz-card.is-audio-playing .vinyl-wave{
-  animation:hypnoticRingsOutward 4.8s linear infinite;
+  animation:vinylGroovesOutward 4.8s linear infinite;
 }
 .song-quiz-card.is-audio-playing .vinyl-wave--second{animation-delay:-1.2s}
 .song-quiz-card.is-audio-playing .vinyl-wave--third{animation-delay:-2.4s}
 .song-quiz-card.is-audio-playing .vinyl-wave--fourth{animation-delay:-3.6s}
-@keyframes hypnoticRingsOutward{
+@keyframes vinylGroovesOutward{
   0%{transform:translate3d(0,0,0) scale(.12);opacity:0}
-  8%{opacity:.18}
-  22%{opacity:.62}
-  72%{opacity:.46}
+  8%{opacity:.94}
+  22%{opacity:1}
+  72%{opacity:.92}
   100%{transform:translate3d(0,0,0) scale(3.5);opacity:0}
 }
-.song-quiz-card:not(.is-audio-playing) .vinyl-wave{
-  animation-play-state:paused;
-}
+.song-quiz-card:not(.is-audio-playing) .vinyl-wave{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){
   .song-quiz-card.is-audio-playing .vinyl-wave{animation-duration:9.6s}
 }
