@@ -42,7 +42,7 @@ function renderMusicDiscLibrary(){
   if(!discs.length){target.innerHTML='<div class="music-search-empty">Chưa có đĩa nào do bạn tạo. Hãy thêm nhạc ở phía trên để tạo đĩa đầu tiên.</div>';return;}
   target.innerHTML=discs.map(song=>{
     const artwork=getMusicPlayerArtwork(song);
-    return '<article class="music-disc-library-item"><span class="music-disc-library-art">'+(artwork?'<img src="'+escapeSongHtml(artwork)+'" alt="">':'<span>♫</span>')+'</span><span class="music-disc-library-copy"><strong>'+escapeSongHtml(song.title||"Không rõ tên đĩa")+'</strong><small>'+escapeSongHtml(song.artist||"Chưa rõ nghệ sĩ")+'</small></span><button type="button" class="music-disc-edit-btn" data-edit-music-disc="'+escapeSongHtml(song.id)+'" title="Sửa đĩa">Sửa</button><button type="button" class="music-disc-delete-btn" data-delete-music-disc="'+escapeSongHtml(song.id)+'" aria-label="Xóa '+escapeSongHtml(song.title||"đĩa nhạc")+'" title="Xóa đĩa">×</button></article>';
+    return '<article class="music-disc-library-item"><span class="music-disc-library-art">'+(artwork?'<img src="'+escapeSongHtml(artwork)+'" alt="">':'<span>♫</span>')+'</span><span class="music-disc-library-copy"><strong>'+escapeSongHtml(song.title||"Không rõ tên đĩa")+'</strong><small>'+escapeSongHtml(song.artist||"Chưa rõ nghệ sĩ")+' <span class="music-source-tag">Đĩa</span></small></span><button type="button" class="music-disc-edit-btn" data-edit-music-disc="'+escapeSongHtml(song.id)+'" title="Sửa đĩa">Sửa</button><button type="button" class="music-disc-delete-btn" data-delete-music-disc="'+escapeSongHtml(song.id)+'" aria-label="Xóa '+escapeSongHtml(song.title||"đĩa nhạc")+'" title="Xóa đĩa">×</button></article>';
   }).join("");
 }
 async function deleteUserCreatedMusicDisc(id){
