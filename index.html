@@ -362,7 +362,11 @@
             <label class="music-search-label" for="musicSearchInput">Tìm bài hát hoặc nghệ sĩ</label>
             <div class="music-search-box"><span>⌕</span><input id="musicSearchInput" type="search" placeholder="Nhập tên bài hát hoặc nghệ sĩ…" autocomplete="off" /></div>
             <p class="music-search-note" id="musicSearchNote">Danh sách lấy từ audio trong thẻ và các file nhạc đã thêm vào thư viện Đoán bài hát.</p>
-            <div class="music-search-results" id="musicSearchResults" aria-live="polite"><div class="music-search-empty">Nhập tên bài hát hoặc nghệ sĩ để tìm kiếm.</div></div>
+            <div class="music-roulette-wrap">
+              <span class="music-roulette-arrow" aria-hidden="true">➜</span>
+              <div class="music-search-results" id="musicSearchResults" aria-live="polite"><div class="music-search-empty">Nhập tên bài hát hoặc nghệ sĩ để tìm kiếm.</div></div>
+            </div>
+            <button type="button" class="music-random-play-btn" id="musicRandomPlayBtn" disabled>✦ PHÁT NGẪU NHIÊN</button>
           </section>
         </div>
       </section>
