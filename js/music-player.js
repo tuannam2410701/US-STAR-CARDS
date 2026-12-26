@@ -12,6 +12,20 @@ function getMusicPlayerArtwork(song){
   const card=(Array.isArray(characters)?characters:[]).find(item=>String(item.id)===String(song.sourceCardId));
   return typeof card?.photo==="string"&&card.photo?card.photo:(typeof card?.photoFallback==="string"?card.photoFallback:"");
 }
+function normalizeMusicArtistName(value){
+  return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("vi").replace(/[^a-z0-9]+/g," ").trim();
+}
+function detectMusicArtistFromFilename(filename){
+  const normalized=normalizeMusicArtistName(String(filename||"").replace(/\.[^.]+$/,""));
+  if(!normalized)return "";
+  const known=new Set();
+  (Array.isArray(characters)?characters:[]).forEach(card=>{if(card?.name)known.add(String(card.name).trim());});
+  (Array.isArray(songGameData?.songs)?songGameData.songs:[]).forEach(song=>{if(song?.artist)known.add(String(song.artist).trim());});
+  return Array.from(known).filter(Boolean).sort((a,b)=>b.length-a.length).find(name=>{
+    const candidate=normalizeMusicArtistName(name);
+    return candidate&&(" "+normalized+" ").includes(" "+candidate+" ");
+  })||"";
+}
 function getMusicPlayerSongs(){
   const list=Array.isArray(songGameData?.songs)?songGameData.songs:[];
   return list.filter(song=>song&&song.id&&(getSongAudioData(song)||song.audioBlob instanceof Blob));
@@ -27,8 +41,21 @@ function renderMusicDiscLibrary(){
   if(!discs.length){target.innerHTML='<div class="music-search-empty">Chưa có đĩa nào do bạn tạo. Hãy thêm nhạc ở phía trên để tạo đĩa đầu tiên.</div>';return;}
   target.innerHTML=discs.map(song=>{
     const artwork=getMusicPlayerArtwork(song);
-    return '<article class="music-disc-library-item"><span class="music-disc-library-art">'+(artwork?'<img src="'+escapeSongHtml(artwork)+'" alt="">':'<span>♫</span>')+'</span><span class="music-disc-library-copy"><strong>'+escapeSongHtml(song.title||"Không rõ tên đĩa")+'</strong><small>'+escapeSongHtml(song.sourceFileName||"Audio do bạn thêm")+'</small></span><button type="button" class="music-disc-delete-btn" data-delete-music-disc="'+escapeSongHtml(song.id)+'" aria-label="Xóa đĩa" title="Xóa đĩa">×</button></article>';
+    return '<article class="music-disc-library-item"><span class="music-disc-library-art">'+(artwork?'<img src="'+escapeSongHtml(artwork)+'" alt="">':'<span>♫</span>')+'</span><span class="music-disc-library-copy"><strong>'+escapeSongHtml(song.title||"Không rõ tên đĩa")+'</strong><small>'+escapeSongHtml(song.artist||"Chưa rõ nghệ sĩ")+'</small></span><button type="button" class="music-disc-edit-btn" data-edit-music-disc="'+escapeSongHtml(song.id)+'" title="Sửa đĩa">Sửa</button></article>';
   }).join("");
+}
+async function editUserCreatedMusicDisc(id){
+  const song=songGameData.songs.find(item=>String(item.id)===String(id)&&String(item.id||"").startsWith("custom-music-")&&!item.sourceCardId);
+  if(!song)return;
+  const title=prompt("Tên bài hát:",String(song.title||""));if(title===null)return;
+  const artist=prompt("Tên nghệ sĩ:",String(song.artist||""));if(artist===null)return;
+  const nextTitle=title.trim(),nextArtist=artist.trim();
+  if(!nextTitle){showToast("Tên bài hát không được để trống.");return;}
+  const previous={title:song.title,artist:song.artist};song.title=nextTitle;song.artist=nextArtist;
+  if(!await saveSongGameData()){song.title=previous.title;song.artist=previous.artist;renderMusicDiscLibrary();return;}
+  renderMusicDiscLibrary();renderMusicPlayerResults($("musicSearchInput")?.value||"");
+  if(typeof renderSongGameLibrary==="function")renderSongGameLibrary();
+  showToast("Đã cập nhật thông tin đĩa.");
 }
 async function deleteUserCreatedMusicDisc(id){
   const index=songGameData.songs.findIndex(song=>String(song.id)===String(id)&&String(song.id||"").startsWith("custom-music-")&&!song.sourceCardId);
@@ -62,8 +89,8 @@ function renderMusicPlayerResults(query=""){
   }
   target.innerHTML=songs.map(song=>{
     const artwork=getMusicPlayerArtwork(song);
-    const isUserCreated=String(song.id||"").startsWith("custom-music-")&&!song.sourceCardId;
-    return '<div class="music-result-row"><button type="button" class="music-result-item" data-music-song="'+escapeSongHtml(song.id)+'"><span class="music-result-art">'+(artwork?'<img src="'+escapeSongHtml(artwork)+'" alt="">':'<span>♫</span>')+'</span><span class="music-result-copy"><strong>'+escapeSongHtml(song.title)+'</strong><small>'+escapeSongHtml(song.artist||"Chưa rõ nghệ sĩ")+'</small></span><span class="music-result-play">▶</span></button>'+(isUserCreated?'<button type="button" class="music-result-delete-btn" data-delete-music-disc="'+escapeSongHtml(song.id)+'" aria-label="Xóa '+escapeSongHtml(song.title||"đĩa nhạc")+'" title="Xóa đĩa">×</button>':'')+'</div>';
+    const sourceLabel=song.sourceCardId?"Thẻ":"Đĩa";
+    return '<button type="button" class="music-result-item" data-music-song="'+escapeSongHtml(song.id)+'"><span class="music-result-art">'+(artwork?'<img src="'+escapeSongHtml(artwork)+'" alt="">':'<span>♫</span>')+'</span><span class="music-result-copy"><strong>'+escapeSongHtml(song.title)+'</strong><small>'+escapeSongHtml(song.artist||"Chưa rõ nghệ sĩ")+' <span class="music-source-tag">'+sourceLabel+'</span></small></span><span class="music-result-play">▶</span></button>';
   }).join("");
   updateMusicRouletteAvailability();
 }
@@ -214,14 +241,12 @@ function initMusicPlayer(){
   const audio=$("musicPlayerAudio");if(!audio)return;
   $("musicSearchInput").addEventListener("input",event=>renderMusicPlayerResults(event.target.value));
   $("musicSearchResults").addEventListener("click",event=>{
-    const deleteButton=event.target.closest("[data-delete-music-disc]");
-    if(deleteButton){event.preventDefault();event.stopPropagation();deleteUserCreatedMusicDisc(deleteButton.dataset.deleteMusicDisc);return;}
     const item=event.target.closest("[data-music-song]");if(item)playMusicLibrarySong(item.dataset.musicSong);
   });
   $("musicRandomPlayBtn")?.addEventListener("click",startMusicRoulette);
   $("musicDiscLibraryList")?.addEventListener("click",event=>{
-    const button=event.target.closest("[data-delete-music-disc]");
-    if(button)deleteUserCreatedMusicDisc(button.dataset.deleteMusicDisc);
+    const button=event.target.closest("[data-edit-music-disc]");
+    if(button)editUserCreatedMusicDisc(button.dataset.editMusicDisc);
   });
   const record=$("musicRecord"),adjustBtn=$("musicDiscAdjustBtn"),adjustPanel=$("musicDiscAdjustPanel"),speedInput=$("musicDiscSpeed"),speedValue=$("musicDiscSpeedValue"),keepRotationInput=$("musicDiscKeepRotation");
   if(keepRotationInput){
@@ -256,10 +281,16 @@ function initMusicPlayer(){
   if(addForm){
     const artworkInput=$("musicAddArtwork"),preview=$("musicAddArtworkPreview"),placeholder=$("musicAddArtworkPlaceholder");
     const titleInput=$("musicAddTitle"),audioInput=$("musicAddAudio"),autoTitleInput=$("musicAddAutoTitle"),openButton=$("musicAddOpenBtn"),addPanel=$("musicAddPanel");
+    const feedbackArtistHint=document.createElement("small");
+    feedbackArtistHint.className="music-add-artist-detection";
+    feedbackArtistHint.setAttribute("aria-live","polite");
+    audioInput?.insertAdjacentElement("afterend",feedbackArtistHint);
     const syncTitleFromAudio=()=>{
-      const file=audioInput?.files?.[0];if(!file||!autoTitleInput?.checked)return;
+      const file=audioInput?.files?.[0];if(!file)return;
       const filename=String(file.name||"").replace(/\\.[^.]+$/,"").trim();
-      if(filename){titleInput.value=filename;refreshPreview();}
+      const detectedArtist=detectMusicArtistFromFilename(file.name);
+      if(autoTitleInput?.checked&&filename){titleInput.value=filename;refreshPreview();}
+      feedbackArtistHint.textContent=detectedArtist?"Đã nhận diện nghệ sĩ: "+detectedArtist:"Chưa nhận diện được nghệ sĩ từ tên tệp.";
     };
     audioInput?.addEventListener("change",syncTitleFromAudio);
     autoTitleInput?.addEventListener("change",syncTitleFromAudio);
@@ -295,13 +326,13 @@ function initMusicPlayer(){
         const sha256=await calculateAudioSha256(audioFile);
         if(songGameData.songs.some(song=>song.sha256===sha256)){feedback.textContent="Bài hát này đã có trong thư viện (trùng nội dung audio).";return;}
         const artworkData=await readImage(imageFile);
-        const song={id:"custom-music-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),title,artist:"",audioBlob:audioFile,audioData:"",artworkData,sourceCardId:"",sourceFileName:audioFile.name,sourceFileSize:audioFile.size,sha256,correctCount:0,lastAskedDate:""};
+        const song={id:"custom-music-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),title,artist:detectMusicArtistFromFilename(audioFile.name),audioBlob:audioFile,audioData:"",artworkData,sourceCardId:"",sourceFileName:audioFile.name,sourceFileSize:audioFile.size,sha256,correctCount:0,lastAskedDate:""};
         songGameData.songs.push(song);
         if(!await saveSongGameData()){songGameData.songs.pop();feedback.textContent="Không lưu được bài hát. Hãy kiểm tra dung lượng trình duyệt.";return;}
         renderMusicPlayerResults($("musicSearchInput").value);
         renderMusicDiscLibrary();
         renderSongGameLibrary();
-        feedback.textContent="Đã thêm “"+title+"” vào thư viện nhạc.";
+        feedback.textContent="Đã thêm “"+title+"” vào thư viện nhạc."+(song.artist?" Đã nhận diện nghệ sĩ: "+song.artist+".":"");
         addForm.reset();preview.removeAttribute("src");preview.hidden=true;placeholder.hidden=false;refreshPreview();addPanel.hidden=true;openButton?.setAttribute("aria-expanded","false");if(openButton)openButton.textContent="＋ Thêm nhạc";
       }catch(error){console.error("Không thể thêm nhạc:",error);feedback.textContent=error.message||"Không thể thêm bài hát.";}
       finally{submit.disabled=false;}
