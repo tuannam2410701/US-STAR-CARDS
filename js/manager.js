@@ -508,7 +508,9 @@ $("fieldPhotoYear").addEventListener("input",()=>{
 function detectCardAudioArtist(filename){
   const normalized=normalizedSearchKey(String(filename||"").replace(/\.[^.]+$/,""));
   if(!normalized)return "";
-  const known=[...new Map((Array.isArray(characters)?characters:[]).filter(card=>card?.name).map(card=>[normalizedSearchKey(card.name),String(card.name).trim()])).values()];
+  const currentArtist=String($("fieldName")?.value||"").trim();
+  const artistNames=[...(Array.isArray(characters)?characters:[]).map(card=>card?.name),currentArtist].filter(Boolean);
+  const known=[...new Map(artistNames.map(name=>[normalizedSearchKey(name),String(name).trim()])).values()];
   return known.sort((a,b)=>normalizedSearchKey(b).length-normalizedSearchKey(a).length).find(name=>{
     const key=normalizedSearchKey(name);return key&&(" "+normalized+" ").includes(" "+key+" ");
   })||"";
