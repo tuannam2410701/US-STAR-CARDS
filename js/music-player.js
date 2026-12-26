@@ -153,9 +153,38 @@ let musicRouletteTimer=null;
 let musicRouletteFrameId=null;
 let musicRouletteRunning=false;
 let musicRouletteTarget=null;
+const MUSIC_RANDOM_MODE_KEY="musicPlayerRandomMode";
+const MUSIC_RANDOM_ARTISTS_KEY="musicPlayerRandomArtists";
+let musicRandomMode=localStorage.getItem(MUSIC_RANDOM_MODE_KEY)==="selected"?"selected":"all";
+let musicRandomArtists=[];
+try{const parsed=JSON.parse(localStorage.getItem(MUSIC_RANDOM_ARTISTS_KEY)||"[]");if(Array.isArray(parsed))musicRandomArtists=parsed.map(String);}catch(error){}
+function getMusicRandomArtists(){
+  return [...new Set(getMusicPlayerSongs().map(song=>String(song.artist||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"vi"));
+}
+function getMusicRandomEligibleSongs(){
+  const songs=getMusicPlayerSongs();
+  if(musicRandomMode!=="selected")return songs;
+  const selected=new Set(musicRandomArtists);
+  return songs.filter(song=>selected.has(String(song.artist||"").trim()));
+}
+function renderMusicRandomSettings(){
+  const list=$("musicRandomArtistList"),note=$("musicRandomSettingsNote");
+  if(!list)return;
+  const artists=getMusicRandomArtists();
+  list.innerHTML=artists.length?artists.map(artist=>'<label class="music-random-artist-option"><input type="checkbox" value="'+escapeSongHtml(artist)+'" '+(musicRandomArtists.includes(artist)?"checked":"")+'><span>'+escapeSongHtml(artist)+'</span></label>').join(""):'<p class="music-random-settings-empty">Chưa có nghệ sĩ được ghi tên trong thư viện nhạc.</p>';
+  list.hidden=musicRandomMode!=="selected";
+  document.querySelectorAll('input[name="musicRandomMode"]').forEach(input=>{input.checked=input.value===musicRandomMode;});
+  if(note)note.textContent=musicRandomMode==="selected"?(musicRandomArtists.length?"Vòng quay chỉ chọn bài hát của nghệ sĩ đã tích chọn.":"Hãy tích chọn ít nhất một nghệ sĩ để bắt đầu."):"Vòng quay có thể chọn bài hát từ toàn bộ thư viện.";
+}
+function saveMusicRandomSettings(){
+  localStorage.setItem(MUSIC_RANDOM_MODE_KEY,musicRandomMode);
+  localStorage.setItem(MUSIC_RANDOM_ARTISTS_KEY,JSON.stringify(musicRandomArtists));
+  renderMusicRandomSettings();
+  updateMusicRouletteAvailability();
+}
 function updateMusicRouletteAvailability(){
   const button=$("musicRandomPlayBtn"),search=$("musicSearchInput");
-  if(button){button.disabled=musicRouletteRunning||!getMusicPlayerSongs().length;button.textContent=musicRouletteRunning?"✦ ĐANG CHỌN BÀI HÁT…":"✦ PHÁT NGẪU NHIÊN";}
+  if(button){button.disabled=musicRouletteRunning||!getMusicRandomEligibleSongs().length;button.textContent=musicRouletteRunning?"✦ ĐANG CHỌN BÀI HÁT…":"✦ PHÁT NGẪU NHIÊN";}
   if(search)search.disabled=musicRouletteRunning;
 }
 function finishMusicRoulette(song){
@@ -192,7 +221,8 @@ function startMusicRoulette(){
   const target=$("musicSearchResults"),button=$("musicRandomPlayBtn");
   const items=Array.from(target.querySelectorAll("[data-music-song]"));
   const songs=getMusicPlayerSongs();
-  const visibleSongs=items.map(item=>songs.find(song=>String(song.id)===String(item.dataset.musicSong))).filter(Boolean);
+  const eligibleIds=new Set(getMusicRandomEligibleSongs().map(song=>String(song.id)));
+  const visibleSongs=items.map(item=>songs.find(song=>String(song.id)===String(item.dataset.musicSong)&&eligibleIds.has(String(song.id)))).filter(Boolean);
   if(!visibleSongs.length){showToast("Không có bài hát phù hợp trong danh sách hiện tại.");return;}
   musicRouletteRunning=true;musicRouletteTarget=target;updateMusicRouletteAvailability();
   const totalSteps=32+Math.floor(Math.random()*9);
@@ -299,6 +329,25 @@ function initMusicPlayer(){
     const item=event.target.closest("[data-music-song]");if(item)playMusicLibrarySong(item.dataset.musicSong);
   });
   $("musicRandomPlayBtn")?.addEventListener("click",startMusicRoulette);
+  const randomSettingsBtn=$("musicRandomSettingsBtn"),randomSettingsPanel=$("musicRandomSettingsPanel");
+  randomSettingsBtn?.addEventListener("click",()=>{
+    const opening=randomSettingsPanel.hidden;
+    randomSettingsPanel.hidden=!opening;
+    randomSettingsBtn.setAttribute("aria-expanded",String(opening));
+    if(opening)renderMusicRandomSettings();
+  });
+  document.querySelectorAll('input[name="musicRandomMode"]').forEach(input=>input.addEventListener("change",()=>{
+    if(!input.checked)return;
+    musicRandomMode=input.value==="selected"?"selected":"all";
+    saveMusicRandomSettings();
+  }));
+  $("musicRandomArtistList")?.addEventListener("change",event=>{
+    const input=event.target.closest('input[type="checkbox"]');if(!input)return;
+    if(input.checked){if(!musicRandomArtists.includes(input.value))musicRandomArtists.push(input.value);}
+    else musicRandomArtists=musicRandomArtists.filter(name=>name!==input.value);
+    saveMusicRandomSettings();
+  });
+  renderMusicRandomSettings();
   $("musicDiscLibraryList")?.addEventListener("click",event=>{
     const deleteButton=event.target.closest("[data-delete-music-disc]");
     if(deleteButton){deleteUserCreatedMusicDisc(deleteButton.dataset.deleteMusicDisc);return;}
