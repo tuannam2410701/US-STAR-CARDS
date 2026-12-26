@@ -38,7 +38,7 @@
 
 
 
-/* Three softly staggered waves keep the outward motion flowing without a visible reset. */
+/* Four softly staggered waves create a slower, seamless outward flow. */
 .vinyl-disc{
   position:relative;
   isolation:isolate;
@@ -53,28 +53,27 @@
   pointer-events:none;
   opacity:0;
   background:repeating-radial-gradient(circle,#25283a 0 3px,#111421 4px 7px);
-  transform:scale(1);
+  transform:translate3d(0,0,0) scale(1);
   transform-origin:50% 50%;
+  backface-visibility:hidden;
 }
 .vinyl-disc:before{z-index:1}
 .vinyl-disc span{position:relative;z-index:2}
 .song-quiz-card.is-audio-playing .vinyl-wave{
-  animation:vinylGroovesFlow 2.7s linear infinite;
+  animation:vinylGroovesFlow 3.6s linear infinite;
   will-change:transform,opacity;
 }
-.song-quiz-card.is-audio-playing .vinyl-wave--second{
-  animation-delay:-.9s;
-}
-.song-quiz-card.is-audio-playing .vinyl-wave--third{
-  animation-delay:-1.8s;
-}
+.song-quiz-card.is-audio-playing .vinyl-wave--second{animation-delay:-.9s}
+.song-quiz-card.is-audio-playing .vinyl-wave--third{animation-delay:-1.8s}
+.song-quiz-card.is-audio-playing .vinyl-wave--fourth{animation-delay:-2.7s}
 @keyframes vinylGroovesFlow{
-  0%{transform:scale(1);opacity:0}
-  5%{opacity:.42}
-  13%{opacity:.88}
-  78%{transform:scale(2.55);opacity:.78}
-  100%{transform:scale(3.05);opacity:0}
+  0%{transform:translate3d(0,0,0) scale(1);opacity:0}
+  7%{opacity:.5}
+  16%{opacity:.82}
+  68%{opacity:.72}
+  86%{opacity:.34}
+  100%{transform:translate3d(0,0,0) scale(3.6);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){
-  .song-quiz-card.is-audio-playing .vinyl-wave{animation-duration:5.4s}
+  .song-quiz-card.is-audio-playing .vinyl-wave{animation-duration:7.2s}
 }
