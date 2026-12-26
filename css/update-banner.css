@@ -15,3 +15,10 @@
 .app-update-banner[hidden]{display:none!important}
 
 .app-update-actions[hidden]{display:none!important}
+
+/* Version and manual update controls inside Settings */
+.game-version-card{margin:0 0 14px}
+.game-version-value{display:inline-flex;align-items:center;margin:2px 0 9px;padding:5px 11px;border:1px solid rgba(184,147,255,.42);border-radius:999px;background:rgba(169,121,255,.1);color:var(--gold);font-size:15px;font-weight:800;letter-spacing:.04em}
+.game-version-card .game-version-status{margin:0 0 13px}
+.game-version-update-btn{min-width:150px}
+.game-version-update-btn:disabled{opacity:.65;cursor:wait}
