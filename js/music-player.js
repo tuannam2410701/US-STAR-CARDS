@@ -413,17 +413,22 @@ function handleMusicTrackEnded(){
   if(musicPlayerRepeatMode==="one"&&musicPlayerCurrentId){
     const audio=$("musicPlayerAudio");audio.currentTime=0;audio.play().catch(()=>updateMusicPlayerState());return;
   }
+  // Shuffle is an independent playback mode: when enabled, automatically choose
+  // another random song as soon as the current track ends, even if repeat is off.
+  if(musicPlayerShuffleEnabled){
+    const eligible=musicPlayerRepeatMode==="all"?getMusicRepeatEligibleSongs():getMusicPlayerSongs();
+    if(!eligible.length){updateMusicPlayerState();return;}
+    const alternatives=eligible.filter(song=>String(song.id)!==String(musicPlayerCurrentId));
+    const nextSong=alternatives[Math.floor(Math.random()*alternatives.length)]||eligible[0];
+    if(nextSong)playMusicLibrarySong(nextSong.id);
+    else updateMusicPlayerState();
+    return;
+  }
   if(musicPlayerRepeatMode==="all"){
     const eligible=getMusicRepeatEligibleSongs();
     if(!eligible.length){updateMusicPlayerState();return;}
-    let nextSong=null;
-    if(musicPlayerShuffleEnabled&&eligible.length>1){
-      const alternatives=eligible.filter(song=>String(song.id)!==String(musicPlayerCurrentId));
-      nextSong=alternatives[Math.floor(Math.random()*alternatives.length)]||eligible[0];
-    }else{
-      const index=eligible.findIndex(song=>String(song.id)===String(musicPlayerCurrentId));
-      nextSong=eligible[index<0?0:(index+1)%eligible.length];
-    }
+    const index=eligible.findIndex(song=>String(song.id)===String(musicPlayerCurrentId));
+    const nextSong=eligible[index<0?0:(index+1)%eligible.length];
     if(nextSong)playMusicLibrarySong(nextSong.id);
     else updateMusicPlayerState();
     return;
