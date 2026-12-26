@@ -140,3 +140,5 @@
 .music-disc-delete-btn{flex:none;width:29px;height:29px;display:grid;place-items:center;border:1px solid #d9797966;border-radius:9px;background:#d94f4f12;color:#e58b8b;font:500 21px/1 var(--sans);cursor:pointer;transition:background .18s,border-color .18s,color .18s}
 .music-disc-delete-btn:hover{background:#d94f4f2b;border-color:#e58b8b;color:#ffb0b0}
 .music-disc-delete-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.music-disc-edit-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.music-disc-edit-heading h3{margin:0;font-family:var(--serif);font-size:22px;font-weight:500;color:var(--text)}.music-disc-edit-layout{margin:22px 0 28px}.music-disc-edit-layout[hidden]{display:none!important}
