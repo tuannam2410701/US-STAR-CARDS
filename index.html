@@ -403,7 +403,17 @@
               <span class="music-roulette-arrow" aria-hidden="true">➜</span>
               <div class="music-search-results" id="musicSearchResults" aria-live="polite"><div class="music-search-empty">Nhập tên bài hát hoặc nghệ sĩ để tìm kiếm.</div></div>
             </div>
-            <button type="button" class="music-random-play-btn" id="musicRandomPlayBtn" disabled>✦ PHÁT NGẪU NHIÊN</button>
+            <div class="music-random-controls">
+              <button type="button" class="music-random-play-btn" id="musicRandomPlayBtn" disabled>✦ PHÁT NGẪU NHIÊN</button>
+              <button type="button" class="music-random-settings-btn" id="musicRandomSettingsBtn" aria-label="Cài đặt phát ngẫu nhiên" title="Cài đặt phát ngẫu nhiên" aria-expanded="false">⚙</button>
+            </div>
+            <section class="music-random-settings-panel" id="musicRandomSettingsPanel" hidden aria-label="Cài đặt phát ngẫu nhiên">
+              <p class="music-random-settings-title">Phạm vi phát ngẫu nhiên</p>
+              <label class="music-random-mode"><input type="radio" name="musicRandomMode" value="all" checked><span>Tất cả nghệ sĩ</span></label>
+              <label class="music-random-mode"><input type="radio" name="musicRandomMode" value="selected"><span>Chọn nghệ sĩ</span></label>
+              <div class="music-random-artist-list" id="musicRandomArtistList" hidden></div>
+              <p class="music-random-settings-note" id="musicRandomSettingsNote">Vòng quay có thể chọn bài hát từ toàn bộ thư viện.</p>
+            </section>
           </section>
         </div>
         <section class="music-disc-library-section" aria-labelledby="musicDiscLibraryTitle">
@@ -604,7 +614,7 @@
   <script src="js/app.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/song-game.js?v=card-audio-artist-2"></script>
-  <script src="js/music-player.js?v=music-add-artist-field-1"></script>
+  <script src="js/music-player.js?v=artist-random-filter-1"></script>
   <script src="js/super-memory.js?v=memory-frame-stable-2"></script>
   <script src="js/vendor/lame.min.js"></script>
   <script src="js/manager.js?v=artist-autofill-existing-name-1"></script>
