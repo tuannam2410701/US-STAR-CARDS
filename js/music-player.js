@@ -57,28 +57,6 @@ async function editUserCreatedMusicDisc(id){
   if(typeof renderSongGameLibrary==="function")renderSongGameLibrary();
   showToast("Đã cập nhật thông tin đĩa.");
 }
-async function deleteUserCreatedMusicDisc(id){
-  const index=songGameData.songs.findIndex(song=>String(song.id)===String(id)&&String(song.id||"").startsWith("custom-music-")&&!song.sourceCardId);
-  if(index<0)return;
-  const song=songGameData.songs[index];
-  if(!confirm("Bạn có chắc muốn xóa đĩa “"+String(song.title||"Không rõ tên đĩa")+"”? Đĩa cũng sẽ bị xóa khỏi thư viện Đoán bài hát."))return;
-  if(musicPlayerCurrentId===String(id)){
-    const audio=$("musicPlayerAudio");
-    audio?.pause();audio?.removeAttribute("src");audio?.load();
-    clearMusicPlayerObjectUrl();musicPlayerCurrentId=null;updateMusicPlayerState();
-  }
-  songGameData.songs.splice(index,1);
-  if(!await saveSongGameData()){
-    songGameData.songs.splice(index,0,song);
-    renderMusicDiscLibrary();
-    return;
-  }
-  renderMusicDiscLibrary();
-  renderMusicPlayerResults($("musicSearchInput")?.value||"");
-  if(typeof renderSongGameLibrary==="function")renderSongGameLibrary();
-  if(typeof updateSongStorageStats==="function")updateSongStorageStats(null);
-  showToast("Đã xóa đĩa “"+(song.title||"Không rõ tên đĩa")+"”.");
-}
 function renderMusicPlayerResults(query=""){
   const target=$("musicSearchResults");if(!target)return;
   const key=String(query||"").trim().toLocaleLowerCase("vi");
