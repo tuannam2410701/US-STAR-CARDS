@@ -53,10 +53,10 @@
   --vinyl-groove-phase:0px;
   background:repeating-radial-gradient(
     circle at 50% 50%,
-    #343748 calc(0px - var(--vinyl-groove-phase)) calc(1px - var(--vinyl-groove-phase)),
-    #111421 calc(1.5px - var(--vinyl-groove-phase)) calc(4px - var(--vinyl-groove-phase)),
-    #292d3e calc(4.5px - var(--vinyl-groove-phase)) calc(5.5px - var(--vinyl-groove-phase)),
-    #101321 calc(6px - var(--vinyl-groove-phase)) calc(9px - var(--vinyl-groove-phase))
+    #343748 calc(0px + var(--vinyl-groove-phase)) calc(1px + var(--vinyl-groove-phase)),
+    #111421 calc(1.5px + var(--vinyl-groove-phase)) calc(4px + var(--vinyl-groove-phase)),
+    #292d3e calc(4.5px + var(--vinyl-groove-phase)) calc(5.5px + var(--vinyl-groove-phase)),
+    #101321 calc(6px + var(--vinyl-groove-phase)) calc(9px + var(--vinyl-groove-phase))
   );
   will-change:--vinyl-groove-phase;
 }
