@@ -13,7 +13,7 @@ function clearCharacterForm(){
   for(const fieldId of ["fieldName","fieldMovie","fieldRole"]){
     const config=AUTOCOMPLETE_CONFIG[fieldId];if(config){closeAutocomplete(fieldId);const note=$(config.noteId);note.textContent="";note.classList.remove("has-match");}
   }
-  $("formTitle").textContent="Thêm thẻ mới";$("saveCharacterBtn").textContent="Lưu thẻ";$("imageRequiredLabel").textContent="(bắt buộc khi thêm)";$("photoStatus").textContent="Ảnh đại diện thuộc về thẻ này.";buildPreview(null);$("fieldAudio").value="";$("fieldAudioArtist").value="";$("fieldAudioArtistHint").textContent="Có thể tự nhận diện từ tên tệp audio nếu trùng với nghệ sĩ đã có.";stopAudioPreview();$("audioPreview").removeAttribute("src");$("audioPreview").load();$("audioPreviewWrap").hidden=true;$("characterForm").hidden=true;$("managerToggle").textContent="＋ Thêm thẻ";
+  $("formTitle").textContent="Thêm thẻ mới";$("saveCharacterBtn").textContent="Lưu thẻ";$("imageRequiredLabel").textContent="(bắt buộc khi thêm)";$("photoStatus").textContent="Ảnh đại diện thuộc về thẻ này.";buildPreview(null);$("fieldAudio").value="";stopAudioPreview();$("audioPreview").removeAttribute("src");$("audioPreview").load();$("audioPreviewWrap").hidden=true;$("characterForm").hidden=true;$("managerToggle").textContent="＋ Thêm thẻ";
 }
 function startAddCharacter(){clearCharacterForm();$("characterForm").hidden=false;$("managerToggle").textContent="＋ Đang thêm thẻ";$("characterForm").scrollIntoView({behavior:"smooth",block:"start"});$("fieldName").focus();}
 function getNextPhotoYearForArtist(artistName){
@@ -97,7 +97,7 @@ function editCharacter(id){
   for(const fieldId of ["fieldName","fieldMovie","fieldRole"]){const config=AUTOCOMPLETE_CONFIG[fieldId];if(config){closeAutocomplete(fieldId);const note=$(config.noteId);note.textContent="";note.classList.remove("has-match");}}
   $("fieldGender").value=card.gender||"female";
   $("fieldStyle").value=card.style||"";
-  $("fieldRarity").value=card.rarity||"R";$("fieldPhoto").value="";$("fieldAudio").value="";$("fieldAudioArtist").value=card.audioArtist||card.name||"";$("fieldAudioArtistHint").textContent=card.audioArtist?"Tên nghệ sĩ đã lưu cho audio.":"Có thể tự nhận diện từ tên tệp audio nếu trùng với nghệ sĩ đã có.";
+  $("fieldRarity").value=card.rarity||"R";$("fieldPhoto").value="";$("fieldAudio").value="";
   $("formTitle").textContent="Sửa thẻ: "+card.name;$("saveCharacterBtn").textContent="Lưu thay đổi";$("imageRequiredLabel").textContent="(để trống nếu giữ ảnh hiện tại)";$("photoStatus").textContent=card.photo?"Đang dùng ảnh của thẻ này. Chọn ảnh mới nếu muốn thay.":"Chưa có ảnh; bạn có thể thêm ở đây.";
   buildPreview(card.photo,card.name);
   if(card.audioData&&!card.audioData.startsWith("youtube:")){
@@ -505,21 +505,8 @@ $("fieldPhotoYear").addEventListener("input",()=>{
   if(isLatestPhotoYear($("fieldPhotoYear").value))$("fieldRarity").value="SSR";
   else if($("fieldPhotoYear").value.trim()&&isSingerCard({style:$("fieldStyle").value}))$("fieldRarity").value="R";
 });
-function detectCardAudioArtist(filename){
-  const normalized=normalizedSearchKey(String(filename||"").replace(/\.[^.]+$/,""));
-  if(!normalized)return "";
-  const currentArtist=String($("fieldName")?.value||"").trim();
-  const artistNames=[...(Array.isArray(characters)?characters:[]).map(card=>card?.name),currentArtist].filter(Boolean);
-  const known=[...new Map(artistNames.map(name=>[normalizedSearchKey(name),String(name).trim()])).values()];
-  return known.sort((a,b)=>normalizedSearchKey(b).length-normalizedSearchKey(a).length).find(name=>{
-    const key=normalizedSearchKey(name);return key&&(" "+normalized+" ").includes(" "+key+" ");
-  })||"";
-}
 $("fieldAudio").addEventListener("change",async event=>{
   const file=event.target.files?.[0];if(!file)return;
-  const detectedArtist=detectCardAudioArtist(file.name);
-  if(detectedArtist){$("fieldAudioArtist").value=detectedArtist;$("fieldAudioArtistHint").textContent="Đã nhận diện nghệ sĩ từ tên audio: "+detectedArtist+".";}
-  else $("fieldAudioArtistHint").textContent="Chưa nhận diện được nghệ sĩ từ tên tệp. Bạn có thể nhập thủ công.";
   $("audioStatus").textContent="Đang phân tích bitrate âm thanh…";
   try{
     const result=await normalizeAudioTo128(file);
@@ -578,7 +565,7 @@ $("characterForm").addEventListener("submit",async event=>{
   const wasEditing=Boolean(editingId),rarity=$("fieldRarity").value,current=editingId?getAnyCharacter(editingId):null,art=makeArt(rarity);
   const artistKey=normalizedSearchKey(name),isNewArtist=!wasEditing&&!characters.some(card=>normalizedSearchKey(card.name)===artistKey);
   const changedPhoto=Boolean(pendingPhotoData);
-  const fields={name,chinese:$("fieldChinese").value.trim(),movie,photoYear,role,gender:$("fieldGender").value,style,rarity,initials:makeInitials($("fieldChinese").value,name),photo:pendingPhotoData||current?.photo||"",photoFallback:changedPhoto?null:(current?.photoFallback||null),audioData:pendingAudioData||(audioRemoved||current?.audioData?.startsWith("youtube:")?"":(current?.audioData||"")),audioName:pendingAudioData?($("fieldAudio").files?.[0]?.name||"audio"):(audioRemoved||current?.audioData?.startsWith("youtube:")?"":(current?.audioName||"")),audioArtist:String($("fieldAudioArtist").value||"").trim()||name,...art};
+  const fields={name,chinese:$("fieldChinese").value.trim(),movie,photoYear,role,gender:$("fieldGender").value,style,rarity,initials:makeInitials($("fieldChinese").value,name),photo:pendingPhotoData||current?.photo||"",photoFallback:changedPhoto?null:(current?.photoFallback||null),audioData:pendingAudioData||(audioRemoved||current?.audioData?.startsWith("youtube:")?"":(current?.audioData||"")),audioName:pendingAudioData?($("fieldAudio").files?.[0]?.name||"audio"):(audioRemoved||current?.audioData?.startsWith("youtube:")?"":(current?.audioName||"")),...art};
   const previous=JSON.parse(JSON.stringify(managerData));
   if(editingId){
     if(managerData.custom.some(card=>card.id===editingId))managerData.custom=managerData.custom.map(card=>{
