@@ -277,6 +277,10 @@ async function initSongGame(){
   catch(error){console.warn("Không đọc được dữ liệu game âm nhạc:",error);songGameData={songs:[],listenOnlySongs:[]};}
   await syncCardAudiosToSongLibrary();
   renderSongGameLibrary();updateSongStorageStats(null);
+  // The music player initializes before this async IndexedDB load completes.
+  // Refresh both music-player lists now that the persisted songs are available.
+  if(typeof renderMusicPlayerResults==="function")renderMusicPlayerResults($("musicSearchInput")?.value||"");
+  if(typeof renderMusicDiscLibrary==="function")renderMusicDiscLibrary();
   if(typeof updateStats==="function")updateStats();
   $("songModeCardsBtn")?.addEventListener("click",()=>setSongImportMode("cards"));
   $("songModeAllBtn")?.addEventListener("click",()=>setSongImportMode("cards-and-files"));
