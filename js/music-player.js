@@ -27,8 +27,30 @@ function renderMusicDiscLibrary(){
   if(!discs.length){target.innerHTML='<div class="music-search-empty">Chưa có đĩa nào do bạn tạo. Hãy thêm nhạc ở phía trên để tạo đĩa đầu tiên.</div>';return;}
   target.innerHTML=discs.map(song=>{
     const artwork=getMusicPlayerArtwork(song);
-    return '<article class="music-disc-library-item"><span class="music-disc-library-art">'+(artwork?'<img src="'+escapeSongHtml(artwork)+'" alt="">':'<span>♫</span>')+'</span><span class="music-disc-library-copy"><strong>'+escapeSongHtml(song.title||"Không rõ tên đĩa")+'</strong><small>'+escapeSongHtml(song.sourceFileName||"Audio do bạn thêm")+'</small></span></article>';
+    return '<article class="music-disc-library-item"><span class="music-disc-library-art">'+(artwork?'<img src="'+escapeSongHtml(artwork)+'" alt="">':'<span>♫</span>')+'</span><span class="music-disc-library-copy"><strong>'+escapeSongHtml(song.title||"Không rõ tên đĩa")+'</strong><small>'+escapeSongHtml(song.sourceFileName||"Audio do bạn thêm")+'</small></span><button type="button" class="music-disc-delete-btn" data-delete-music-disc="'+escapeSongHtml(song.id)+'" aria-label="Xóa đĩa" title="Xóa đĩa">×</button></article>';
   }).join("");
+}
+async function deleteUserCreatedMusicDisc(id){
+  const index=songGameData.songs.findIndex(song=>String(song.id)===String(id)&&String(song.id||"").startsWith("custom-music-")&&!song.sourceCardId);
+  if(index<0)return;
+  const song=songGameData.songs[index];
+  if(!confirm("Bạn có chắc muốn xóa đĩa “"+String(song.title||"Không rõ tên đĩa")+"”? Đĩa cũng sẽ bị xóa khỏi thư viện Đoán bài hát."))return;
+  if(musicPlayerCurrentId===String(id)){
+    const audio=$("musicPlayerAudio");
+    audio?.pause();audio?.removeAttribute("src");audio?.load();
+    clearMusicPlayerObjectUrl();musicPlayerCurrentId=null;updateMusicPlayerState();
+  }
+  songGameData.songs.splice(index,1);
+  if(!await saveSongGameData()){
+    songGameData.songs.splice(index,0,song);
+    renderMusicDiscLibrary();
+    return;
+  }
+  renderMusicDiscLibrary();
+  renderMusicPlayerResults($("musicSearchInput")?.value||"");
+  if(typeof renderSongGameLibrary==="function")renderSongGameLibrary();
+  if(typeof updateSongStorageStats==="function")updateSongStorageStats(null);
+  showToast("Đã xóa đĩa “"+(song.title||"Không rõ tên đĩa")+"”.");
 }
 function renderMusicPlayerResults(query=""){
   const target=$("musicSearchResults");if(!target)return;
@@ -194,6 +216,10 @@ function initMusicPlayer(){
     const item=event.target.closest("[data-music-song]");if(item)playMusicLibrarySong(item.dataset.musicSong);
   });
   $("musicRandomPlayBtn")?.addEventListener("click",startMusicRoulette);
+  $("musicDiscLibraryList")?.addEventListener("click",event=>{
+    const button=event.target.closest("[data-delete-music-disc]");
+    if(button)deleteUserCreatedMusicDisc(button.dataset.deleteMusicDisc);
+  });
   const record=$("musicRecord"),adjustBtn=$("musicDiscAdjustBtn"),adjustPanel=$("musicDiscAdjustPanel"),speedInput=$("musicDiscSpeed"),speedValue=$("musicDiscSpeedValue"),keepRotationInput=$("musicDiscKeepRotation");
   if(keepRotationInput){
     keepRotationInput.checked=musicPlayerKeepRotationOnPause;
