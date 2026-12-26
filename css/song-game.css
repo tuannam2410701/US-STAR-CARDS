@@ -38,35 +38,37 @@
 
 
 
-/* Animate the record's existing groove pattern itself, not the whole disc. */
+/* Two staggered groove waves hand off continuously, so the outward motion never visibly resets. */
 .vinyl-disc{
   position:relative;
   isolation:isolate;
   overflow:hidden;
   background:#111421;
 }
-.vinyl-disc:after{
-  content:"";
+.vinyl-wave{
   position:absolute;
   inset:0;
   z-index:0;
   border-radius:50%;
+  pointer-events:none;
+  opacity:0;
   background:repeating-radial-gradient(circle,#25283a 0 3px,#111421 4px 7px);
   transform:scale(1);
   transform-origin:50% 50%;
 }
+.vinyl-wave--second{animation-delay:-.85s!important}
 .vinyl-disc:before{z-index:1}
-.vinyl-disc span{z-index:2}
-.song-quiz-card.is-audio-playing .vinyl-disc:after{
+.vinyl-disc span{position:relative;z-index:2}
+.song-quiz-card.is-audio-playing .vinyl-wave{
   animation:vinylGroovesTravel 1.7s linear infinite;
   will-change:transform,opacity;
 }
 @keyframes vinylGroovesTravel{
   0%{transform:scale(1);opacity:0}
-  10%{transform:scale(1.12);opacity:1}
-  88%{transform:scale(2.25);opacity:.82}
-  100%{transform:scale(2.48);opacity:0}
+  8%{opacity:1}
+  82%{transform:scale(2.35);opacity:.9}
+  100%{transform:scale(2.85);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){
-  .song-quiz-card.is-audio-playing .vinyl-disc:after{animation-duration:3.4s}
+  .song-quiz-card.is-audio-playing .vinyl-wave{animation-duration:3.4s}
 }
