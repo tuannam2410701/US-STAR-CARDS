@@ -219,10 +219,10 @@ function animateMusicRouletteScroll(target,destination,duration,done){
 function startMusicRoulette(){
   if(musicRouletteRunning)return;
   const target=$("musicSearchResults"),button=$("musicRandomPlayBtn");
-  const items=Array.from(target.querySelectorAll("[data-music-song]"));
   const songs=getMusicPlayerSongs();
   const eligibleIds=new Set(getMusicRandomEligibleSongs().map(song=>String(song.id)));
-  const visibleSongs=items.map(item=>songs.find(song=>String(song.id)===String(item.dataset.musicSong)&&eligibleIds.has(String(song.id)))).filter(Boolean);
+  const items=Array.from(target.querySelectorAll("[data-music-song]")).filter(item=>eligibleIds.has(String(item.dataset.musicSong)));
+  const visibleSongs=items.map(item=>songs.find(song=>String(song.id)===String(item.dataset.musicSong))).filter(Boolean);
   if(!visibleSongs.length){showToast("Không có bài hát phù hợp trong danh sách hiện tại.");return;}
   musicRouletteRunning=true;musicRouletteTarget=target;updateMusicRouletteAvailability();
   const totalSteps=32+Math.floor(Math.random()*9);
