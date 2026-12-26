@@ -33,7 +33,7 @@ Nếu dữ liệu hiện có không đủ để tạo ba đáp án nhiễu khác
 - Nguồn bài hát có thể liên kết với âm thanh của thẻ hoặc được thêm từ tệp âm thanh riêng, tùy lựa chọn nhập trong giao diện.
 - Người chơi nghe, xem đáp án rồi tự xác nhận mình đoán đúng hay sai.
 - Một bài hát được đánh dấu **Đã thành thạo** sau khi được xác nhận đúng đủ **5 lần**.
-- Dữ liệu bài hát và tiến độ được lưu riêng trong kho dữ liệu của trình duyệt.\n- Trong mục **Hưởng thụ âm nhạc**, có thể xóa đĩa do người chơi tự thêm ngay trong danh sách tìm kiếm hoặc tại **Sửa đĩa**; thao tác xóa cũng gỡ đĩa khỏi thư viện Đoán bài hát.
+- Dữ liệu bài hát và tiến độ được lưu riêng trong kho dữ liệu của trình duyệt.\n- Trong mục **Hưởng thụ âm nhạc**, danh sách bài hát phân biệt nguồn **Đĩa/Thẻ**; mục **Sửa đĩa** cho phép chỉnh tên bài hát và nghệ sĩ. Khi thêm audio, hệ thống tự nhận diện nghệ sĩ nếu tên tệp trùng với nghệ sĩ đã có trong dữ liệu thẻ hoặc thư viện.
 - Khi nhập tệp, trò chơi dùng mã SHA-256 để nhận diện và bỏ qua âm thanh trùng nội dung.
 
 ### 4. Siêu trí nhớ
