@@ -124,7 +124,7 @@ async function chooseSongQuestion(){
   const song=candidates[Math.floor(Math.random()*candidates.length)];
   clearSongQuestionAudio();currentSongQuestionId=song.id;songAnswerRevealed=false;songQuestionCount++;
   const audio=$("songQuizAudio");currentSongQuestionUrl=song.audioBlob?URL.createObjectURL(song.audioBlob):null;audio.src=getSongAudioData(song)||currentSongQuestionUrl||"";audio.load();updateSongStorageStats(song);
-  $("songQuestionNumber").textContent="SONG QUIZ";
+  $("songQuestionNumber").textContent="LƯỢT "+songQuestionCount;
   $("songAnswerArea").hidden=false;$("songRevealPanel").hidden=true;$("songNextBtn").hidden=true;$("songStartBtn").hidden=true;
   $("songGuessInput").value="";$("songCheckBtn").disabled=false;
   $("songCorrectBtn").disabled=false;$("songWrongBtn").disabled=false;
