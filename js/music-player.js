@@ -100,11 +100,11 @@ function startMusicRoulette(){
     const itemRect=item.getBoundingClientRect(),targetRect=target.getBoundingClientRect();
     const destination=target.scrollTop+itemRect.top-targetRect.top-(target.clientHeight-itemRect.height)/2;
     const progress=step/Math.max(1,totalSteps-1);
-    const duration=85+Math.pow(progress,2.35)*365;
+    const duration=48+Math.pow(progress,2.2)*205;
     step++;
     animateMusicRouletteScroll(target,destination,duration,()=>{
       if(step>=totalSteps){finishMusicRoulette(visibleSongs[songIndex]);return;}
-      musicRouletteTimer=setTimeout(tick,8);
+      musicRouletteTimer=setTimeout(tick,5);
     });
   };
   if(button)button.blur();
