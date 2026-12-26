@@ -98,3 +98,15 @@
 @media(prefers-reduced-motion:reduce){.music-record.is-spinning{animation:none}}
 
 .music-disc-pause-option{display:flex;align-items:center;gap:9px;margin-top:13px;font-size:12px;color:var(--muted,#b8b8c5);cursor:pointer;text-align:left}.music-disc-pause-option input{width:16px;height:16px;accent-color:var(--gold);flex:0 0 auto}.music-record.is-paused{animation-play-state:paused}
+
+
+/* Vòng quay chọn bài hát trong thư viện */
+.music-roulette-wrap{position:relative;min-width:0}
+.music-search-results{padding-left:0;scroll-behavior:auto;scrollbar-gutter:stable}
+.music-roulette-arrow{position:absolute;z-index:3;left:0;top:50%;transform:translateY(-50%);width:34px;height:38px;display:grid;place-items:center;color:var(--gold);font-size:27px;font-weight:800;line-height:1;text-shadow:0 0 12px #e7c58c88;pointer-events:none}
+.music-roulette-wrap:has(.music-result-item) .music-search-results{padding-left:37px}
+.music-result-item.is-roulette-active{border-color:var(--gold);background:linear-gradient(90deg,#e7c58c24,#e7c58c0b);box-shadow:inset 0 0 0 1px #e7c58c44,0 0 16px #e7c58c1c}
+.music-result-item.is-roulette-active .music-result-copy strong{color:var(--gold)}
+.music-random-play-btn{display:block;width:100%;margin-top:13px;padding:14px 16px;border:1px solid #e7c58c99;border-radius:11px;background:linear-gradient(110deg,#f3d99f,#c99b55);color:#171521;font:800 11px var(--sans);letter-spacing:.5px;cursor:pointer;box-shadow:0 5px 16px #0003;transition:filter .18s,transform .18s}
+.music-random-play-btn:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+.music-random-play-btn:disabled{opacity:.55;cursor:not-allowed}
