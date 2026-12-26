@@ -39,6 +39,14 @@
 .music-playback-controls .music-playback-main-btn:hover:not(:disabled){color:#171521;background:linear-gradient(145deg,#f7e5bb,#d7ad6d)}
 .music-playback-controls .music-playback-main-btn:disabled{opacity:.45}
 .music-playback-controls button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+.music-playback-controls .music-playback-settings-btn{width:30px;height:30px;flex-basis:30px;font-size:15px;color:#aeb2bd}
+.music-playback-controls .music-playback-settings-btn:hover:not(:disabled),.music-playback-controls .music-playback-settings-btn.is-active{color:var(--gold);background:#e7c58c18}
+.music-repeat-settings-panel{width:min(100%,370px);margin:10px auto 0}
+.music-repeat-settings-panel .music-random-mode{display:flex;align-items:center;gap:9px}
+.music-repeat-settings-panel .music-random-mode input{accent-color:var(--gold)}
+.music-repeat-settings-panel .music-random-settings-note{margin-bottom:0}
+
 .music-search-panel{min-height:460px}
 .music-search-label{display:block;font-size:12px;font-weight:600;margin:3px 0 10px}
 .music-search-box{display:flex;align-items:center;gap:10px;padding:0 13px;border:1px solid #ffffff25;border-radius:11px;background:#0c0f1b}
