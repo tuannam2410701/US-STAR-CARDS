@@ -329,6 +329,9 @@
               <label for="musicAddAutoTitle" style="display:flex!important;flex-direction:row!important;align-items:center;gap:9px;cursor:pointer;font-size:12px;color:#e6f3eb"><input id="musicAddAutoTitle" type="checkbox" style="appearance:auto!important;opacity:1!important;position:static!important;width:16px!important;height:16px!important;flex:none!important;margin:0!important;accent-color:#78b894"><span>Tự động lấy tên theo Audio</span></label>
               <small style="font-size:10px;line-height:1.5;color:#aeb4c6">Khi bật, tên audio sẽ tự lấy từ tên tệp âm thanh (không gồm phần mở rộng).</small>
             </div>
+            <label class="music-search-label" for="musicAddArtist">Tên nghệ sĩ</label>
+            <input class="music-add-input" id="musicAddArtist" type="text" maxlength="100" placeholder="Nhập tên nghệ sĩ…">
+            <small id="musicAddArtistHint" class="music-add-artist-detection" aria-live="polite">Có thể tự nhận diện nghệ sĩ từ tên tệp audio; bạn cũng có thể nhập hoặc chỉnh sửa.</small>
             <label class="music-search-label" for="musicAddAudio">Thêm audio</label>
             <input class="music-add-file" id="musicAddAudio" type="file" accept="audio/*" required>
             <label class="music-search-label" for="musicAddArtwork">Thêm ảnh</label>
@@ -600,7 +603,7 @@
   <script src="js/app.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/song-game.js?v=card-audio-artist-2"></script>
-  <script src="js/music-player.js?v=disc-edit-form-4"></script>
+  <script src="js/music-player.js?v=music-add-artist-field-1"></script>
   <script src="js/super-memory.js?v=memory-frame-stable-2"></script>
   <script src="js/vendor/lame.min.js"></script>
   <script src="js/manager.js?v=card-audio-artist-3"></script>
