@@ -242,10 +242,10 @@ async function initSongGame(){
   const songAudio=$("songQuizAudio"),songQuizCard=songAudio?.closest(".song-quiz-card");
   const effectToggle=$("songEffectToggleBtn"),effectPanel=$("songEffectPanel"),grooveSpeed=$("songGrooveSpeed"),grooveSpeedValue=$("songGrooveSpeedValue");
   const applyGrooveSpeed=value=>{
-    // New user scale is inverse to the previous internal speed:
-    // 0.5 on the new scale equals 2.0 on the previous scale.
+    // 0.5 on the new scale matches the previous speed 2.0.
+    // Increasing the slider value now makes the grooves move faster.
     const speed=Math.min(3,Math.max(0.5,Number(value)||0.5));
-    const effectiveOldSpeed=1/speed;
+    const effectiveOldSpeed=speed*4;
     const disc=$("songQuizAudio")?.closest(".song-quiz-card")?.querySelector(".vinyl-disc");
     if(disc)disc.style.setProperty("--vinyl-groove-duration",(1.8/effectiveOldSpeed).toFixed(2)+"s");
     if(grooveSpeed)grooveSpeed.value=String(speed);
