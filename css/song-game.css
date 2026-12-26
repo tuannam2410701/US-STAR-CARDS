@@ -71,7 +71,7 @@
 }
 .vinyl-disc span{position:relative;z-index:3}
 .song-quiz-card.is-audio-playing .vinyl-disc:after{
-  animation:vinylGroovesContinuous 1.8s linear infinite;
+  animation:vinylGroovesContinuous var(--vinyl-groove-duration,1.8s) linear infinite;
 }
 @keyframes vinylGroovesContinuous{
   from{--vinyl-groove-phase:0px}
@@ -90,5 +90,5 @@
 .song-effect-panel label{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:10px;margin-bottom:9px}
 .song-effect-panel output{color:var(--gold);font-variant-numeric:tabular-nums}
 .song-effect-panel input{width:100%;accent-color:var(--gold);cursor:pointer}
-.vinyl-disc:after{filter:contrast(var(--vinyl-groove-contrast,1.3))}
+.vinyl-disc:after{filter:contrast(1.3)}
 @media(max-width:420px){.song-effect-panel{max-width:100%}.song-effect-toggle{font-size:8px;padding:7px 9px}}
