@@ -1,7 +1,9 @@
 /* music-player.js — Thư viện nghe nhạc mở rộng, dùng chung dữ liệu audio của trò Đoán bài hát. */
 let musicPlayerObjectUrl=null;
 let musicPlayerCurrentId=null;
-let musicPlayerRotationSpeed=1;
+const MUSIC_PLAYER_ROTATION_SPEED_KEY="musicPlayerRotationSpeed";
+const savedMusicPlayerRotationSpeed=Number(localStorage.getItem(MUSIC_PLAYER_ROTATION_SPEED_KEY));
+let musicPlayerRotationSpeed=Number.isFinite(savedMusicPlayerRotationSpeed)&&savedMusicPlayerRotationSpeed>=0.1&&savedMusicPlayerRotationSpeed<=3?Math.round(savedMusicPlayerRotationSpeed*10)/10:1;
 let musicPlayerReverseRotation=false;
 let musicPlayerKeepRotationOnPause=localStorage.getItem("musicPlayerKeepRotationOnPause")==="true";
 function getMusicPlayerArtwork(song){
@@ -108,8 +110,11 @@ function initMusicPlayer(){
   const toggleRotationDirection=()=>{musicPlayerReverseRotation=!musicPlayerReverseRotation;record.classList.toggle("is-reversed",musicPlayerReverseRotation);record.setAttribute("aria-label",musicPlayerReverseRotation?"Đĩa nhạc đang xoay ngược chiều":"Đĩa nhạc đang xoay thuận chiều");};
   record?.addEventListener("click",toggleRotationDirection);
   record?.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();toggleRotationDirection();}});
+  if(speedInput){speedInput.min="0.1";speedInput.max="3";speedInput.step="0.1";speedInput.value=String(musicPlayerRotationSpeed);}
+  if(speedValue)speedValue.textContent=musicPlayerRotationSpeed.toFixed(1)+"×";
+  record?.style.setProperty("--music-rotation-duration",(3.2/musicPlayerRotationSpeed)+"s");
   adjustBtn?.addEventListener("click",()=>{const opening=adjustPanel.hidden;adjustPanel.hidden=!opening;adjustBtn.setAttribute("aria-expanded",String(opening));});
-  speedInput?.addEventListener("input",()=>{musicPlayerRotationSpeed=Number(speedInput.value)||1;speedValue.textContent=musicPlayerRotationSpeed.toFixed(1)+"×";record?.style.setProperty("--music-rotation-duration",(3.2/musicPlayerRotationSpeed)+"s");});
+  speedInput?.addEventListener("input",()=>{musicPlayerRotationSpeed=Math.min(3,Math.max(0.1,Number(speedInput.value)||1));speedValue.textContent=musicPlayerRotationSpeed.toFixed(1)+"×";localStorage.setItem(MUSIC_PLAYER_ROTATION_SPEED_KEY,String(musicPlayerRotationSpeed));record?.style.setProperty("--music-rotation-duration",(3.2/musicPlayerRotationSpeed)+"s");});
   $("musicToggleBtn").addEventListener("click",()=>{
     if(!audio.src)return;
     if(!audio.paused&&!audio.ended)audio.pause();
