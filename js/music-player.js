@@ -212,7 +212,25 @@ function initMusicPlayer(){
   const addForm=$("musicAddForm");
   if(addForm){
     const artworkInput=$("musicAddArtwork"),preview=$("musicAddArtworkPreview"),placeholder=$("musicAddArtworkPlaceholder");
-    const titleInput=$("musicAddTitle"),openButton=$("musicAddOpenBtn"),addPanel=$("musicAddPanel");
+    const titleInput=$("musicAddTitle"),audioInput=$("musicAddAudio"),autoTitleInput=$("musicAddAutoTitle"),openButton=$("musicAddOpenBtn"),addPanel=$("musicAddPanel");
+    const syncTitleFromAudio=()=>{
+      const file=audioInput?.files?.[0];if(!file||!autoTitleInput?.checked)return;
+      const filename=String(file.name||"").replace(/\\.[^.]+$/,"").trim();
+      if(filename){titleInput.value=filename;refreshPreview();}
+    };
+    audioInput?.addEventListener("change",syncTitleFromAudio);
+    autoTitleInput?.addEventListener("change",syncTitleFromAudio);
+    addForm.addEventListener("paste",event=>{
+      const items=Array.from(event.clipboardData?.items||[]);
+      const imageItem=items.find(item=>item.type&&item.type.startsWith("image/"));
+      if(!imageItem)return;
+      const file=imageItem.getAsFile();if(!file)return;
+      event.preventDefault();
+      try{
+        const transfer=new DataTransfer();transfer.items.add(new File([file],"pasted-artwork.png",{type:file.type||"image/png"}));
+        artworkInput.files=transfer.files;artworkInput.dispatchEvent(new Event("change",{bubbles:true}));
+      }catch(error){showToast("Không thể nhận ảnh từ clipboard. Hãy thử chọn tệp ảnh.");}
+    });
     openButton?.addEventListener("click",()=>{const opening=addPanel.hidden;addPanel.hidden=!opening;openButton.setAttribute("aria-expanded",String(opening));openButton.textContent=opening?"× Đóng":"＋ Thêm nhạc";if(opening)addPanel.scrollIntoView({behavior:"smooth",block:"nearest"});});
     const readImage=file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("Không đọc được ảnh bìa."));reader.readAsDataURL(file);});
     const refreshPreview=()=>{$("musicAddPreviewTitle").textContent=titleInput.value.trim()||"Tên audio";};
@@ -225,8 +243,8 @@ function initMusicPlayer(){
     });
     addForm.addEventListener("submit",async event=>{
       event.preventDefault();
-      const title=titleInput.value.trim(),audioFile=$("musicAddAudio").files?.[0],imageFile=artworkInput.files?.[0],feedback=$("musicAddFeedback"),submit=$("musicAddSubmit");
-      if(!title||!audioFile||!imageFile){feedback.textContent="Vui lòng nhập tên bài hát và chọn đủ file audio, ảnh bìa.";return;}
+      const title=titleInput.value.trim(),audioFile=audioInput.files?.[0],imageFile=artworkInput.files?.[0],feedback=$("musicAddFeedback"),submit=$("musicAddSubmit");
+      if(!title||!audioFile||!imageFile){feedback.textContent="Vui lòng nhập tên bài hát và chọn đủ file audio, ảnh bìa (hoặc dán ảnh từ clipboard).";return;}
       if(!audioFile.type.startsWith("audio/")||!imageFile.type.startsWith("image/")){feedback.textContent="Định dạng file không hợp lệ.";return;}
       submit.disabled=true;feedback.textContent="Đang kiểm tra và lưu bài hát…";
       try{
