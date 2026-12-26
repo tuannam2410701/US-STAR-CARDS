@@ -64,7 +64,7 @@ Có thể lọc danh sách theo giới tính và tìm kiếm nghệ sĩ.
 - Thêm thẻ mới, chỉnh sửa thẻ, ẩn hoặc xóa thẻ.
 - Nhập nhiều thẻ bằng CSV/TSV hoặc dán dữ liệu dạng bảng.
 - Hỗ trợ lưu thông tin nghệ sĩ, sản phẩm, thể loại/lĩnh vực, năm sinh, năm chụp, độ hiếm, ảnh và âm thanh theo các trường có trong biểu mẫu.
-- Trong **Thêm thẻ**, trường **Tên nghệ sĩ của audio** nằm dưới phần chọn âm thanh. Khi chọn tệp, hệ thống quét tên tệp để nhận diện nghệ sĩ đã có và tự điền kết quả; người dùng có thể chỉnh sửa thủ công trước khi lưu.
+- Trong **Thêm thẻ**, trường **Tên nghệ sĩ** nằm dưới phần chọn âm thanh. Khi chọn tệp, hệ thống quét tên tệp để nhận diện nghệ sĩ đã có và tự điền kết quả; người dùng có thể chỉnh sửa thủ công trước khi lưu.
 - Có thể thêm ảnh từ thiết bị; ảnh và âm thanh cá nhân được lưu trong dữ liệu của trình duyệt.
 - Có chức năng gợi ý/autocomplete một số trường để hỗ trợ nhập liệu.
 - Quy tắc thẻ Đặc biệt được quản lý theo nghệ sĩ trong kho thẻ.
