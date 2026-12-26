@@ -31,6 +31,7 @@ function renderMusicPlayerResults(query=""){
   updateMusicRouletteAvailability();
 }
 let musicRouletteTimer=null;
+let musicRouletteFrameId=null;
 let musicRouletteRunning=false;
 function updateMusicRouletteAvailability(){
   const button=$("musicRandomPlayBtn");
@@ -38,36 +39,52 @@ function updateMusicRouletteAvailability(){
 }
 function finishMusicRoulette(song){
   if(musicRouletteTimer){clearTimeout(musicRouletteTimer);musicRouletteTimer=null;}
+  if(musicRouletteFrameId!==null){cancelAnimationFrame(musicRouletteFrameId);musicRouletteFrameId=null;}
   musicRouletteRunning=false;
   document.querySelectorAll(".music-result-item.is-roulette-active").forEach(item=>item.classList.remove("is-roulette-active"));
   updateMusicRouletteAvailability();
   if(song)playMusicLibrarySong(song.id);
 }
+function animateMusicRouletteScroll(target,destination,duration,done){
+  const from=target.scrollTop,maxScroll=Math.max(0,target.scrollHeight-target.clientHeight);
+  const to=Math.max(0,Math.min(maxScroll,destination)),started=performance.now();
+  const frame=now=>{
+    if(!musicRouletteRunning)return;
+    const progress=Math.min(1,(now-started)/duration);
+    const eased=1-Math.pow(1-progress,3);
+    target.scrollTop=from+(to-from)*eased;
+    if(progress<1)musicRouletteFrameId=requestAnimationFrame(frame);
+    else{musicRouletteFrameId=null;done();}
+  };
+  musicRouletteFrameId=requestAnimationFrame(frame);
+}
 function startMusicRoulette(){
   if(musicRouletteRunning)return;
-  const songs=getMusicPlayerSongs();if(!songs.length)return;
   const target=$("musicSearchResults"),button=$("musicRandomPlayBtn");
   const items=Array.from(target.querySelectorAll("[data-music-song]"));
-  if(!items.length){showToast("Không có bài hát phù hợp trong danh sách hiện tại.");return;}
-  const visibleSongs=items.map(item=>songs.find(song=>String(song.id)===String(item.dataset.musicSong))).filter(Boolean);
-  if(!visibleSongs.length)return;
+  const visibleSongs=items.map(item=>getMusicPlayerSongs().find(song=>String(song.id)===String(item.dataset.musicSong))).filter(Boolean);
+  if(!visibleSongs.length){showToast("Không có bài hát phù hợp trong danh sách hiện tại.");return;}
   musicRouletteRunning=true;updateMusicRouletteAvailability();
-  let step=0;const totalSteps=24+Math.floor(Math.random()*7);
+  const totalSteps=32+Math.floor(Math.random()*9);
+  const startIndex=Math.floor(Math.random()*visibleSongs.length);
+  const finalIndex=(startIndex+totalSteps-1)%visibleSongs.length;
+  let step=0;
   const tick=()=>{
     if(!musicRouletteRunning)return;
-    const index=Math.floor(Math.random()*visibleSongs.length);
-    const item=items.find(node=>String(node.dataset.musicSong)===String(visibleSongs[index].id));
-    if(item){
-      target.querySelectorAll(".music-result-item.is-roulette-active").forEach(node=>node.classList.remove("is-roulette-active"));
-      item.classList.add("is-roulette-active");
-      const top=item.offsetTop-(target.clientHeight-item.offsetHeight)/2;
-      target.scrollTo({top:Math.max(0,top),behavior:"auto"});
-    }
+    const index=(startIndex+step)%visibleSongs.length;
+    const song=visibleSongs[index];
+    const item=items.find(node=>String(node.dataset.musicSong)===String(song.id));
+    if(!item){finishMusicRoulette(null);return;}
+    target.querySelectorAll(".music-result-item.is-roulette-active").forEach(node=>node.classList.remove("is-roulette-active"));
+    item.classList.add("is-roulette-active");
+    const destination=item.offsetTop-(target.clientHeight-item.offsetHeight)/2;
+    const progress=step/Math.max(1,totalSteps-1);
+    const duration=85+Math.pow(progress,2.35)*365;
     step++;
-    if(step>=totalSteps){finishMusicRoulette(visibleSongs[index]);return;}
-    const progress=step/totalSteps;
-    const delay=progress<.45?85:progress<.7?130:progress<.86?210:progress<.95?330:480;
-    musicRouletteTimer=setTimeout(tick,delay);
+    animateMusicRouletteScroll(target,destination,duration,()=>{
+      if(step>=totalSteps){finishMusicRoulette(visibleSongs[finalIndex]);return;}
+      musicRouletteTimer=setTimeout(tick,8);
+    });
   };
   if(button)button.blur();
   tick();
