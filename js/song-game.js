@@ -239,6 +239,12 @@ async function syncCardAudiosToSongLibrary(){
 }
 
 async function initSongGame(){
+  const songAudio=$("songQuizAudio"),songQuizCard=songAudio?.closest(".song-quiz-card");
+  if(songAudio&&songQuizCard&&!songAudio.dataset.rippleEventsBound){
+    songAudio.dataset.rippleEventsBound="true";
+    songAudio.addEventListener("play",()=>songQuizCard.classList.add("is-audio-playing"));
+    ["pause","ended","emptied"].forEach(eventName=>songAudio.addEventListener(eventName,()=>songQuizCard.classList.remove("is-audio-playing")));
+  }
   try{songGameData=normalizeSongGameData(await dbGet(SONG_GAME_DB_KEY));}
   catch(error){console.warn("Không đọc được dữ liệu game âm nhạc:",error);songGameData={songs:[],listenOnlySongs:[]};}
   await syncCardAudiosToSongLibrary();
