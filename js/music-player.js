@@ -62,7 +62,8 @@ function renderMusicPlayerResults(query=""){
   }
   target.innerHTML=songs.map(song=>{
     const artwork=getMusicPlayerArtwork(song);
-    return '<button type="button" class="music-result-item" data-music-song="'+escapeSongHtml(song.id)+'"><span class="music-result-art">'+(artwork?'<img src="'+escapeSongHtml(artwork)+'" alt="">':'<span>♫</span>')+'</span><span class="music-result-copy"><strong>'+escapeSongHtml(song.title)+'</strong><small>'+escapeSongHtml(song.artist||"Chưa rõ nghệ sĩ")+'</small></span><span class="music-result-play">▶</span></button>';
+    const isUserCreated=String(song.id||"").startsWith("custom-music-")&&!song.sourceCardId;
+    return '<div class="music-result-row"><button type="button" class="music-result-item" data-music-song="'+escapeSongHtml(song.id)+'"><span class="music-result-art">'+(artwork?'<img src="'+escapeSongHtml(artwork)+'" alt="">':'<span>♫</span>')+'</span><span class="music-result-copy"><strong>'+escapeSongHtml(song.title)+'</strong><small>'+escapeSongHtml(song.artist||"Chưa rõ nghệ sĩ")+'</small></span><span class="music-result-play">▶</span></button>'+(isUserCreated?'<button type="button" class="music-result-delete-btn" data-delete-music-disc="'+escapeSongHtml(song.id)+'" aria-label="Xóa '+escapeSongHtml(song.title||"đĩa nhạc")+'" title="Xóa đĩa">×</button>':'')+'</div>';
   }).join("");
   updateMusicRouletteAvailability();
 }
@@ -213,6 +214,8 @@ function initMusicPlayer(){
   const audio=$("musicPlayerAudio");if(!audio)return;
   $("musicSearchInput").addEventListener("input",event=>renderMusicPlayerResults(event.target.value));
   $("musicSearchResults").addEventListener("click",event=>{
+    const deleteButton=event.target.closest("[data-delete-music-disc]");
+    if(deleteButton){event.preventDefault();event.stopPropagation();deleteUserCreatedMusicDisc(deleteButton.dataset.deleteMusicDisc);return;}
     const item=event.target.closest("[data-music-song]");if(item)playMusicLibrarySong(item.dataset.musicSong);
   });
   $("musicRandomPlayBtn")?.addEventListener("click",startMusicRoulette);
