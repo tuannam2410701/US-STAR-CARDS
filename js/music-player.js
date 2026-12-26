@@ -33,21 +33,31 @@ function renderMusicPlayerResults(query=""){
 let musicRouletteTimer=null;
 let musicRouletteFrameId=null;
 let musicRouletteRunning=false;
+let musicRouletteTarget=null;
 function updateMusicRouletteAvailability(){
-  const button=$("musicRandomPlayBtn");
+  const button=$("musicRandomPlayBtn"),search=$("musicSearchInput");
   if(button){button.disabled=musicRouletteRunning||!getMusicPlayerSongs().length;button.textContent=musicRouletteRunning?"✦ ĐANG CHỌN BÀI HÁT…":"✦ PHÁT NGẪU NHIÊN";}
+  if(search)search.disabled=musicRouletteRunning;
 }
 function finishMusicRoulette(song){
   if(musicRouletteTimer){clearTimeout(musicRouletteTimer);musicRouletteTimer=null;}
   if(musicRouletteFrameId!==null){cancelAnimationFrame(musicRouletteFrameId);musicRouletteFrameId=null;}
-  musicRouletteRunning=false;
-  document.querySelectorAll(".music-result-item.is-roulette-active").forEach(item=>item.classList.remove("is-roulette-active"));
+  const target=musicRouletteTarget;
+  if(target){
+    target.querySelectorAll('[data-roulette-clone="true"]').forEach(node=>node.remove());
+    target.querySelectorAll(".music-result-item.is-roulette-active").forEach(node=>node.classList.remove("is-roulette-active"));
+    if(song){
+      const selected=Array.from(target.querySelectorAll("[data-music-song]")).find(node=>String(node.dataset.musicSong)===String(song.id));
+      if(selected){selected.classList.add("is-roulette-active");const itemRect=selected.getBoundingClientRect(),targetRect=target.getBoundingClientRect();target.scrollTop+=itemRect.top-targetRect.top-(target.clientHeight-itemRect.height)/2;}
+    }
+  }
+  musicRouletteTarget=null;musicRouletteRunning=false;
   updateMusicRouletteAvailability();
   if(song)playMusicLibrarySong(song.id);
 }
 function animateMusicRouletteScroll(target,destination,duration,done){
-  const from=target.scrollTop,maxScroll=Math.max(0,target.scrollHeight-target.clientHeight);
-  const to=Math.max(0,Math.min(maxScroll,destination)),started=performance.now();
+  const from=target.scrollTop,started=performance.now();
+  const to=Math.max(0,Math.min(target.scrollHeight-target.clientHeight,destination));
   const frame=now=>{
     if(!musicRouletteRunning)return;
     const progress=Math.min(1,(now-started)/duration);
@@ -62,18 +72,26 @@ function startMusicRoulette(){
   if(musicRouletteRunning)return;
   const target=$("musicSearchResults"),button=$("musicRandomPlayBtn");
   const items=Array.from(target.querySelectorAll("[data-music-song]"));
-  const visibleSongs=items.map(item=>getMusicPlayerSongs().find(song=>String(song.id)===String(item.dataset.musicSong))).filter(Boolean);
+  const songs=getMusicPlayerSongs();
+  const visibleSongs=items.map(item=>songs.find(song=>String(song.id)===String(item.dataset.musicSong))).filter(Boolean);
   if(!visibleSongs.length){showToast("Không có bài hát phù hợp trong danh sách hiện tại.");return;}
-  musicRouletteRunning=true;updateMusicRouletteAvailability();
+  musicRouletteRunning=true;musicRouletteTarget=target;updateMusicRouletteAvailability();
   const totalSteps=32+Math.floor(Math.random()*9);
   const startIndex=Math.floor(Math.random()*visibleSongs.length);
-  const finalIndex=(startIndex+totalSteps-1)%visibleSongs.length;
+  const copiesEachSide=Math.ceil(totalSteps/visibleSongs.length)+1;
+  const before=document.createDocumentFragment(),after=document.createDocumentFragment();
+  for(let copy=0;copy<copiesEachSide;copy++){
+    items.forEach(item=>{const clone=item.cloneNode(true);clone.dataset.rouletteClone="true";clone.classList.remove("is-roulette-active");before.append(clone);});
+    items.forEach(item=>{const clone=item.cloneNode(true);clone.dataset.rouletteClone="true";clone.classList.remove("is-roulette-active");after.append(clone);});
+  }
+  target.prepend(before);target.append(after);
+  const visualItems=Array.from(target.querySelectorAll("[data-music-song]"));
+  const middleStart=copiesEachSide*visibleSongs.length;
   let step=0;
   const tick=()=>{
     if(!musicRouletteRunning)return;
-    const index=(startIndex+step)%visibleSongs.length;
-    const song=visibleSongs[index];
-    const item=items.find(node=>String(node.dataset.musicSong)===String(song.id));
+    const songIndex=(startIndex+step)%visibleSongs.length;
+    const item=visualItems[middleStart+startIndex+step];
     if(!item){finishMusicRoulette(null);return;}
     target.querySelectorAll(".music-result-item.is-roulette-active").forEach(node=>node.classList.remove("is-roulette-active"));
     item.classList.add("is-roulette-active");
@@ -83,7 +101,7 @@ function startMusicRoulette(){
     const duration=85+Math.pow(progress,2.35)*365;
     step++;
     animateMusicRouletteScroll(target,destination,duration,()=>{
-      if(step>=totalSteps){finishMusicRoulette(visibleSongs[finalIndex]);return;}
+      if(step>=totalSteps){finishMusicRoulette(visibleSongs[songIndex]);return;}
       musicRouletteTimer=setTimeout(tick,8);
     });
   };
