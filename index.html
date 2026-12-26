@@ -208,7 +208,7 @@
             <label>Giới tính<select id="fieldGender"><option value="female">Nữ</option><option value="male">Nam</option><option value="other">Khác / nhóm</option></select></label>
             <label>Lĩnh vực *<input id="fieldStyle" maxlength="60" placeholder="Ví dụ: Ca sĩ, Rapper, Diễn viên…" required /></label>
             <label>Cấp thẻ<select id="fieldRarity" aria-label="Cấp thẻ"></select></label><label class="wide-field">Ảnh đại diện của thẻ <span class="optional-label" id="imageRequiredLabel">(bắt buộc khi thêm)</span><input id="fieldPhoto" type="file" accept="image/*" /><small>Bạn có thể chọn tệp ảnh hoặc dán ảnh đã sao chép (Ctrl + V) ngay trong biểu mẫu. Ảnh chỉ lưu trên thiết bị này.</small></label>
-            <label class="wide-field">Âm thanh của ca sĩ <span class="optional-label">(không bắt buộc)</span><input id="fieldAudio" type="file" /><small>Chọn tệp âm thanh từ ứng dụng Tệp. Hỗ trợ MP3, M4A, AAC, WAV, FLAC, OGG và các định dạng âm thanh phổ biến.</small></label>
+            <label class="wide-field">Âm thanh của ca sĩ <span class="optional-label">(không bắt buộc)</span><input id="fieldAudio" type="file" accept="audio/*" /><small>Chọn tệp âm thanh từ ứng dụng Tệp. Hỗ trợ MP3, M4A, AAC, WAV, FLAC, OGG và các định dạng âm thanh phổ biến.</small></label><label class="wide-field">Tên nghệ sĩ của audio <span class="optional-label">(không bắt buộc)</span><input id="fieldAudioArtist" maxlength="100" placeholder="Tên nghệ sĩ thể hiện trong audio…" /><small id="fieldAudioArtistHint" aria-live="polite">Có thể tự nhận diện từ tên tệp audio nếu trùng với nghệ sĩ đã có.</small></label>
           </div>
           <div class="photo-preview-wrap"><div class="photo-preview" id="photoPreview"><span>Ảnh xem trước</span></div><p id="photoStatus">Chưa chọn ảnh.</p></div>
           <div class="audio-preview-wrap" id="audioPreviewWrap" hidden><div class="audio-preview-heading"><strong id="audioStatus">Âm thanh</strong><button class="outline-btn compact-btn" id="removeAudioBtn" type="button">Xóa âm thanh</button></div><audio id="audioPreview" controls preload="metadata"></audio></div>
@@ -342,6 +342,27 @@
             <div class="music-add-preview-disc"><img id="musicAddArtworkPreview" alt="Xem trước ảnh bìa" hidden><span id="musicAddArtworkPlaceholder">♫</span></div>
             <strong id="musicAddPreviewTitle">Tên audio</strong>
             <small>Ảnh hiển thị hình tròn và phủ kín bề mặt đĩa.</small>
+          </section>
+        </div>
+        <div class="music-add-layout music-disc-edit-layout" id="musicDiscEditPanel" hidden>
+          <form class="music-add-form" id="musicDiscEditForm">
+            <div class="music-disc-edit-heading"><h3>Chỉnh sửa đĩa</h3><button type="button" class="icon-text-btn" id="musicDiscEditClose">Đóng ✕</button></div>
+            <label class="music-search-label" for="musicDiscEditTitle">Tên audio</label>
+            <input class="music-add-input" id="musicDiscEditTitle" type="text" maxlength="160" required>
+            <label class="music-search-label" for="musicDiscEditArtist">Tên nghệ sĩ</label>
+            <input class="music-add-input" id="musicDiscEditArtist" type="text" maxlength="100" placeholder="Nhập tên nghệ sĩ…">
+            <label class="music-search-label" for="musicDiscEditAudio">Thay audio <span>(không bắt buộc)</span></label>
+            <input class="music-add-file" id="musicDiscEditAudio" type="file" accept="audio/*">
+            <label class="music-search-label" for="musicDiscEditArtwork">Thay ảnh bìa <span>(không bắt buộc)</span></label>
+            <input class="music-add-file" id="musicDiscEditArtwork" type="file" accept="image/*">
+            <button class="music-add-submit" type="submit" id="musicDiscEditSave">Lưu thay đổi</button>
+            <p class="music-add-feedback" id="musicDiscEditFeedback" aria-live="polite">Chỉnh sửa thông tin đĩa. Audio và ảnh hiện tại sẽ được giữ nếu bạn không chọn tệp mới.</p>
+          </form>
+          <section class="music-add-preview-panel">
+            <p class="music-search-label">Ảnh bìa hiện tại</p>
+            <div class="music-add-preview-disc"><img id="musicDiscEditArtworkPreview" alt="Ảnh bìa đĩa" hidden><span id="musicDiscEditArtworkPlaceholder">♫</span></div>
+            <strong id="musicDiscEditPreviewTitle">Tên audio</strong>
+            <small id="musicDiscEditPreviewArtist">Tên nghệ sĩ</small>
           </section>
         </div>
         <div class="music-player-layout">
