@@ -28,6 +28,49 @@ function renderMusicPlayerResults(query=""){
     const artwork=getMusicPlayerArtwork(song);
     return '<button type="button" class="music-result-item" data-music-song="'+escapeSongHtml(song.id)+'"><span class="music-result-art">'+(artwork?'<img src="'+escapeSongHtml(artwork)+'" alt="">':'<span>♫</span>')+'</span><span class="music-result-copy"><strong>'+escapeSongHtml(song.title)+'</strong><small>'+escapeSongHtml(song.artist||"Chưa rõ nghệ sĩ")+'</small></span><span class="music-result-play">▶</span></button>';
   }).join("");
+  updateMusicRouletteAvailability();
+}
+let musicRouletteTimer=null;
+let musicRouletteRunning=false;
+function updateMusicRouletteAvailability(){
+  const button=$("musicRandomPlayBtn");
+  if(button){button.disabled=musicRouletteRunning||!getMusicPlayerSongs().length;button.textContent=musicRouletteRunning?"✦ ĐANG CHỌN BÀI HÁT…":"✦ PHÁT NGẪU NHIÊN";}
+}
+function finishMusicRoulette(song){
+  if(musicRouletteTimer){clearTimeout(musicRouletteTimer);musicRouletteTimer=null;}
+  musicRouletteRunning=false;
+  document.querySelectorAll(".music-result-item.is-roulette-active").forEach(item=>item.classList.remove("is-roulette-active"));
+  updateMusicRouletteAvailability();
+  if(song)playMusicLibrarySong(song.id);
+}
+function startMusicRoulette(){
+  if(musicRouletteRunning)return;
+  const songs=getMusicPlayerSongs();if(!songs.length)return;
+  const target=$("musicSearchResults"),button=$("musicRandomPlayBtn");
+  const items=Array.from(target.querySelectorAll("[data-music-song]"));
+  if(!items.length){showToast("Không có bài hát phù hợp trong danh sách hiện tại.");return;}
+  const visibleSongs=items.map(item=>songs.find(song=>String(song.id)===String(item.dataset.musicSong))).filter(Boolean);
+  if(!visibleSongs.length)return;
+  musicRouletteRunning=true;updateMusicRouletteAvailability();
+  let step=0;const totalSteps=24+Math.floor(Math.random()*7);
+  const tick=()=>{
+    if(!musicRouletteRunning)return;
+    const index=Math.floor(Math.random()*visibleSongs.length);
+    const item=items.find(node=>String(node.dataset.musicSong)===String(visibleSongs[index].id));
+    if(item){
+      target.querySelectorAll(".music-result-item.is-roulette-active").forEach(node=>node.classList.remove("is-roulette-active"));
+      item.classList.add("is-roulette-active");
+      const top=item.offsetTop-(target.clientHeight-item.offsetHeight)/2;
+      target.scrollTo({top:Math.max(0,top),behavior:"auto"});
+    }
+    step++;
+    if(step>=totalSteps){finishMusicRoulette(visibleSongs[index]);return;}
+    const progress=step/totalSteps;
+    const delay=progress<.45?85:progress<.7?130:progress<.86?210:progress<.95?330:480;
+    musicRouletteTimer=setTimeout(tick,delay);
+  };
+  if(button)button.blur();
+  tick();
 }
 function setMusicPlayerArtwork(song){
   const label=$("musicRecordLabel"),art=getMusicPlayerArtwork(song);
@@ -98,6 +141,7 @@ function initMusicPlayer(){
   $("musicSearchResults").addEventListener("click",event=>{
     const item=event.target.closest("[data-music-song]");if(item)playMusicLibrarySong(item.dataset.musicSong);
   });
+  $("musicRandomPlayBtn")?.addEventListener("click",startMusicRoulette);
   const record=$("musicRecord"),adjustBtn=$("musicDiscAdjustBtn"),adjustPanel=$("musicDiscAdjustPanel"),speedInput=$("musicDiscSpeed"),speedValue=$("musicDiscSpeedValue"),keepRotationInput=$("musicDiscKeepRotation");
   if(keepRotationInput){
     keepRotationInput.checked=musicPlayerKeepRotationOnPause;
@@ -164,5 +208,6 @@ function initMusicPlayer(){
     });
   }
   renderMusicPlayerResults();
+  updateMusicRouletteAvailability();
 }
 document.addEventListener("DOMContentLoaded",initMusicPlayer);
