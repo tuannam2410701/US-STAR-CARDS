@@ -325,13 +325,13 @@
           <form class="music-add-form" id="musicAddForm">
             <label class="music-search-label" for="musicAddTitle">Tên audio</label>
             <input class="music-add-input" id="musicAddTitle" type="text" maxlength="160" placeholder="Nhập tên audio…" required>
+            <label class="music-search-label" for="musicAddArtist">Tên nghệ sĩ</label>
+            <input class="music-add-input" id="musicAddArtist" type="text" maxlength="100" placeholder="Nhập tên nghệ sĩ…">
+            <small id="musicAddArtistHint" class="music-add-artist-detection" aria-live="polite">Có thể tự nhận diện nghệ sĩ từ tên tệp audio; bạn cũng có thể nhập hoặc chỉnh sửa.</small>
             <div id="musicAddAutoTitleRow" style="display:flex!important;flex-direction:column;gap:7px;margin-top:2px;padding:9px 10px;border:1px solid #a7d9bd66;border-radius:8px;background:#a7d9bd12">
               <label for="musicAddAutoTitle" style="display:flex!important;flex-direction:row!important;align-items:center;gap:9px;cursor:pointer;font-size:12px;color:#e6f3eb"><input id="musicAddAutoTitle" type="checkbox" style="appearance:auto!important;opacity:1!important;position:static!important;width:16px!important;height:16px!important;flex:none!important;margin:0!important;accent-color:#78b894"><span>Tự động lấy tên theo Audio</span></label>
               <small style="font-size:10px;line-height:1.5;color:#aeb4c6">Khi bật, tên audio sẽ tự lấy từ tên tệp âm thanh (không gồm phần mở rộng).</small>
             </div>
-            <label class="music-search-label" for="musicAddArtist">Tên nghệ sĩ</label>
-            <input class="music-add-input" id="musicAddArtist" type="text" maxlength="100" placeholder="Nhập tên nghệ sĩ…">
-            <small id="musicAddArtistHint" class="music-add-artist-detection" aria-live="polite">Có thể tự nhận diện nghệ sĩ từ tên tệp audio; bạn cũng có thể nhập hoặc chỉnh sửa.</small>
             <label class="music-search-label" for="musicAddAudio">Thêm audio</label>
             <input class="music-add-file" id="musicAddAudio" type="file" accept="audio/*" required>
             <label class="music-search-label" for="musicAddArtwork">Thêm ảnh</label>
