@@ -27,109 +27,56 @@
 .song-storage-stats strong{font-family:var(--serif);font-size:16px;color:var(--gold);overflow-wrap:anywhere}
 @media(max-width:420px){.song-storage-stats{gap:7px}.song-storage-stats>div{padding:9px}.song-storage-stats small{font-size:7px;letter-spacing:.4px}.song-storage-stats strong{font-size:14px}}
 
-/* Expanding concentric sound ripples while the song is playing */
-
-
-
-
-
-
-
-
-
-
-/* Four softly staggered waves create a slower, seamless outward flow. */
+/* A single set of real vinyl grooves expands outward.
+   One groove layer only: no duplicated rings, no overlapping wave layers. */
 .vinyl-disc{
   position:relative;
   isolation:isolate;
   overflow:hidden;
-  background:#111421;
-}
-.vinyl-wave{
-  position:absolute;
-  inset:0;
-  z-index:0;
-  border-radius:50%;
-  pointer-events:none;
-  opacity:0;
-  background:repeating-radial-gradient(circle,#25283a 0 3px,#111421 4px 7px);
-  transform:translate3d(0,0,0) scale(1);
-  transform-origin:50% 50%;
-  backface-visibility:hidden;
-}
-.vinyl-disc:before{z-index:1}
-.vinyl-disc span{position:relative;z-index:2}
-.song-quiz-card.is-audio-playing .vinyl-wave{
-  animation:vinylGroovesFlow 3.6s linear infinite;
-  will-change:transform,opacity;
-}
-.song-quiz-card.is-audio-playing .vinyl-wave--second{animation-delay:-.9s}
-.song-quiz-card.is-audio-playing .vinyl-wave--third{animation-delay:-1.8s}
-.song-quiz-card.is-audio-playing .vinyl-wave--fourth{animation-delay:-2.7s}
-@keyframes vinylGroovesFlow{
-  0%{transform:translate3d(0,0,0) scale(1);opacity:0}
-  7%{opacity:.5}
-  16%{opacity:.82}
-  68%{opacity:.72}
-  86%{opacity:.34}
-  100%{transform:translate3d(0,0,0) scale(3.6);opacity:0}
-}
-@media(prefers-reduced-motion:reduce){
-  .song-quiz-card.is-audio-playing .vinyl-wave{animation-duration:7.2s}
-}
-
-
-/* Vinyl grooves themselves flow outward while audio is playing.
-   Keep the record's original dark, finely grooved appearance; no glowing ring overlay. */
-.vinyl-disc{
-  position:relative;
-  isolation:isolate;
-  overflow:hidden;
-  background:repeating-radial-gradient(
-    circle at 50% 50%,
-    #292c3b 0 1.5px,
-    #111421 2px 5px,
-    #202435 5.5px 6.5px,
-    #101321 7px 10px
-  );
+  background:radial-gradient(circle at 50% 50%,#171a28 0 12%,#101321 13% 100%);
   box-shadow:0 0 0 1px #e7c58c55,0 0 34px #d8ae7318,inset 0 0 22px #0008;
 }
-.vinyl-wave{
+.vinyl-disc .vinyl-wave{display:none!important}
+.vinyl-disc:after{
+  content:"";
   position:absolute;
   inset:0;
-  z-index:0;
-  display:block;
+  z-index:1;
   border-radius:50%;
   pointer-events:none;
-  opacity:0;
+  opacity:.76;
+  transform:scale(.12);
+  transform-origin:50% 50%;
   background:repeating-radial-gradient(
     circle at 50% 50%,
-    #292c3b 0 1.5px,
-    #111421 2px 5px,
-    #202435 5.5px 6.5px,
-    #101321 7px 10px
+    #343748 0 1px,
+    #111421 1.5px 4px,
+    #292d3e 4.5px 5.5px,
+    #101321 6px 9px
   );
-  transform:translate3d(0,0,0) scale(.12);
-  transform-origin:50% 50%;
-  backface-visibility:hidden;
   will-change:transform,opacity;
 }
-.vinyl-disc:before{z-index:2}
+.vinyl-disc:before{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:50px;
+  height:50px;
+  z-index:2;
+}
 .vinyl-disc span{position:relative;z-index:3}
-.song-quiz-card.is-audio-playing .vinyl-wave{
-  animation:vinylGroovesOutward 4.8s linear infinite;
+.song-quiz-card.is-audio-playing .vinyl-disc:after{
+  animation:vinylGroovesExpand 4.8s linear infinite;
 }
-.song-quiz-card.is-audio-playing .vinyl-wave--second{animation-delay:-1.2s}
-.song-quiz-card.is-audio-playing .vinyl-wave--third{animation-delay:-2.4s}
-.song-quiz-card.is-audio-playing .vinyl-wave--fourth{animation-delay:-3.6s}
-@keyframes vinylGroovesOutward{
-  0%{transform:translate3d(0,0,0) scale(.12);opacity:0}
-  8%{opacity:.94}
-  22%{opacity:1}
-  72%{opacity:.92}
-  100%{transform:translate3d(0,0,0) scale(3.5);opacity:0}
+@keyframes vinylGroovesExpand{
+  0%{transform:scale(.12);opacity:0}
+  8%{opacity:.76}
+  22%{opacity:.9}
+  78%{opacity:.76}
+  100%{transform:scale(1);opacity:0}
 }
-.song-quiz-card:not(.is-audio-playing) .vinyl-wave{animation-play-state:paused}
+.song-quiz-card:not(.is-audio-playing) .vinyl-disc:after{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){
-  .song-quiz-card.is-audio-playing .vinyl-wave{animation-duration:9.6s}
+  .song-quiz-card.is-audio-playing .vinyl-disc:after{animation-duration:9.6s}
 }
