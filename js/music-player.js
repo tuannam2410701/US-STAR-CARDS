@@ -77,7 +77,8 @@ function startMusicRoulette(){
     if(!item){finishMusicRoulette(null);return;}
     target.querySelectorAll(".music-result-item.is-roulette-active").forEach(node=>node.classList.remove("is-roulette-active"));
     item.classList.add("is-roulette-active");
-    const destination=item.offsetTop-(target.clientHeight-item.offsetHeight)/2;
+    const itemRect=item.getBoundingClientRect(),targetRect=target.getBoundingClientRect();
+    const destination=target.scrollTop+itemRect.top-targetRect.top-(target.clientHeight-itemRect.height)/2;
     const progress=step/Math.max(1,totalSteps-1);
     const duration=85+Math.pow(progress,2.35)*365;
     step++;
